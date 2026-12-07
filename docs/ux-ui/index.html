@@ -1,0 +1,2805 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2.1 El operador diferencial — labs.gaugelife.me</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400;1,6..72,500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ========================================================================
+       1. DESIGN TOKENS — PALETA A (GRAFITO + NARANJA INTERNACIONAL · LIGHT/DARK)
+       ======================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --col-max: 724px;
+      --drawer-w: 312px;
+      --radius: 3px;
+      --radius-sm: 2px;
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --font-math: 'Newsreader', 'STIX Two Text', Georgia, serif;
+      --transition-theme: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-fast: 120ms ease;
+      --transition-drawer: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-mode="light"] {
+      --bg: #F2F2EF;
+      --bg-subtle: #E8E8E3;
+      --surface: #FCFCFA;
+      --surface-alt: #F6F6F3;
+      --canvas-bg: #FAFAF8;
+      --border: #D4D4CE;
+      --border-strong: #A5A6A0;
+      --hairline: #E2E2DC;
+      --text: #16181C;
+      --text-body: #24272E;
+      --text-muted: #565B64;
+      --text-faint: #848992;
+
+      --input: #1C2026;
+      --input-bg: rgba(28, 32, 38, 0.065);
+      --input-border: rgba(28, 32, 38, 0.24);
+
+      --output: #E84C1E;
+      --output-contrast: #FFFFFF;
+      --output-bg: rgba(232, 76, 30, 0.085);
+      --output-border: rgba(232, 76, 30, 0.34);
+
+      --aux: #1E5AA8;
+      --secant: #69717E;
+      --ok: #1D7A4F;
+      --track-bg: #DADBD6;
+      --track-border: #BDBFB9;
+      --header-bg: rgba(242, 242, 239, 0.92);
+      --scrim: rgba(22, 24, 28, 0.24);
+      --active-chip-bg: #16181C;
+      --active-chip-fg: #FCFCFA;
+      --grain-opacity: 0.028;
+    }
+
+    [data-mode="dark"] {
+      --bg: #141516;
+      --bg-subtle: #1B1C1E;
+      --surface: #1D1E21;
+      --surface-alt: #18191B;
+      --canvas-bg: #151618;
+      --border: #2C2E33;
+      --border-strong: #464952;
+      --hairline: #232529;
+      --text: #EAE8E3;
+      --text-body: #D2D0CB;
+      --text-muted: #9B9C9A;
+      --text-faint: #6D7075;
+
+      --input: #E6E4DF;
+      --input-bg: rgba(230, 228, 223, 0.085);
+      --input-border: rgba(230, 228, 223, 0.26);
+
+      --output: #F26430;
+      --output-contrast: #141516;
+      --output-bg: rgba(242, 100, 48, 0.13);
+      --output-border: rgba(242, 100, 48, 0.42);
+
+      --aux: #6E9EF2;
+      --secant: #8E929A;
+      --ok: #4DB883;
+      --track-bg: #26282C;
+      --track-border: #3B3E45;
+      --header-bg: rgba(20, 21, 22, 0.92);
+      --scrim: rgba(0, 0, 0, 0.52);
+      --active-chip-bg: #EAE8E3;
+      --active-chip-fg: #141516;
+      --grain-opacity: 0.036;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16.5px;
+      line-height: 1.68;
+      transition: background-color var(--transition-theme), color var(--transition-theme), padding-left var(--transition-drawer);
+      overflow-x: hidden;
+    }
+
+    /* When user pins the Index sidebar on wide desktop */
+    @media (min-width: 1260px) {
+      body.toc-pinned {
+        padding-left: var(--drawer-w);
+      }
+    }
+
+    /* ========================================================================
+       2. PHYSICAL SURFACE GRAIN & STATIC HYPERBOLIC CORNER FRAMING
+       ======================================================================== */
+    .surface-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      pointer-events: none;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 220px 220px;
+    }
+
+    .bg-frame-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ========================================================================
+       3. TWO-TIER STICKY HEADER (BRAND + SCALABLE BREADCRUMB + PROGRESS BAR)
+       ======================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--header-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      transition: background-color var(--transition-theme), border-color var(--transition-theme);
+    }
+
+    .header-top {
+      max-width: var(--col-max);
+      margin: 0 auto;
+      padding: 11px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
+      background: var(--output);
+      display: inline-block;
+    }
+
+    .brand-return {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-faint);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+
+    .brand-return:hover { color: var(--text); }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .mode-btn:last-child { border-right: none; }
+    .mode-btn:hover { color: var(--text); }
+    .mode-btn[aria-pressed="true"] {
+      background: var(--active-chip-bg);
+      color: var(--active-chip-fg);
+      font-weight: 500;
+    }
+
+    /* Second Tier: Scalable Breadcrumb + Index Trigger */
+    .header-sub {
+      border-top: 1px solid var(--hairline);
+      position: relative;
+    }
+
+    .header-sub-inner {
+      max-width: var(--col-max);
+      margin: 0 auto;
+      padding: 7px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .breadcrumb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .toc-trigger-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: all var(--transition-fast);
+    }
+
+    .toc-trigger-btn:hover {
+      border-color: var(--text);
+    }
+
+    .toc-trigger-btn[aria-expanded="true"] {
+      background: var(--output);
+      color: var(--output-contrast);
+      border-color: var(--output);
+    }
+
+    .toc-kbd {
+      font-size: 9px;
+      padding: 0 4px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--text-faint);
+      line-height: 1.4;
+    }
+
+    .toc-trigger-btn[aria-expanded="true"] .toc-kbd {
+      border-color: rgba(255, 255, 255, 0.35);
+      color: inherit;
+    }
+
+    .breadcrumb-trail {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .crumb-cap {
+      color: var(--text-faint);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .crumb-sep {
+      color: var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .crumb-sec {
+      color: var(--text);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-progress-count {
+      color: var(--text-faint);
+      font-size: 10.5px;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* Razor-thin reading progress line along bottom edge of header */
+    .reading-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .reading-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--output);
+      transition: width 60ms linear;
+    }
+
+    /* ========================================================================
+       4. COLLAPSIBLE / PINNABLE INDEX DRAWER (SCALES TO 50+ SECTIONS)
+       ======================================================================== */
+    .toc-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--scrim);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-drawer);
+    }
+
+    body.toc-open:not(.toc-pinned) .toc-scrim {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toc-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(var(--drawer-w), 88vw);
+      z-index: 110;
+      background: var(--surface);
+      border-right: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-100%);
+      transition: transform var(--transition-drawer), background-color var(--transition-theme), border-color var(--transition-theme);
+    }
+
+    body.toc-open .toc-drawer,
+    body.toc-pinned .toc-drawer {
+      transform: translateX(0);
+    }
+
+    .toc-head {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toc-head-title {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .toc-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .toc-icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      transition: all var(--transition-fast);
+    }
+
+    .toc-icon-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .toc-icon-btn[aria-pressed="true"] {
+      background: var(--output);
+      color: var(--output-contrast);
+      border-color: var(--output);
+    }
+
+    #btn-pin-toc {
+      display: none;
+    }
+
+    @media (min-width: 1260px) {
+      #btn-pin-toc {
+        display: inline-flex;
+      }
+    }
+
+    .toc-search-wrap {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .toc-search {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      outline: none;
+      transition: border-color var(--transition-fast);
+    }
+
+    .toc-search::placeholder {
+      color: var(--text-faint);
+    }
+
+    .toc-search:focus {
+      border-color: var(--output);
+      background: var(--surface);
+    }
+
+    .toc-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 0 18px;
+    }
+
+    .toc-part-label {
+      padding: 12px 14px 5px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-faint);
+    }
+
+    .toc-part-label:first-child {
+      padding-top: 4px;
+    }
+
+    .toc-chapter {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .toc-chapter:last-child {
+      border-bottom: none;
+    }
+
+    .toc-chapter-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 9px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      color: var(--text);
+      transition: background-color var(--transition-fast);
+    }
+
+    .toc-chapter-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .toc-ch-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .toc-symbol {
+      width: 24px;
+      height: 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .toc-chapter.is-current-ch .toc-symbol {
+      border-color: var(--output-border);
+      background: var(--output-bg);
+      color: var(--output);
+    }
+
+    .toc-ch-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .toc-ch-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-faint);
+      margin-right: 4px;
+    }
+
+    .toc-chevron {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-faint);
+      flex-shrink: 0;
+      transition: transform 140ms ease;
+    }
+
+    .toc-chapter.is-open .toc-chevron {
+      transform: rotate(90deg);
+      color: var(--text-muted);
+    }
+
+    .toc-sections {
+      display: none;
+      list-style: none;
+      margin: 0;
+      padding: 2px 0 8px;
+    }
+
+    .toc-chapter.is-open .toc-sections {
+      display: block;
+    }
+
+    .toc-sec-link {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-left: 2px solid transparent;
+      background: transparent;
+      padding: 6px 14px 6px 45px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: all var(--transition-fast);
+    }
+
+    .toc-sec-link:hover {
+      color: var(--text);
+      background: var(--surface-alt);
+    }
+
+    .toc-sec-link.is-active {
+      border-left-color: var(--output);
+      background: var(--output-bg);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .toc-sec-code {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-faint);
+      margin-right: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toc-sec-link.is-active .toc-sec-code {
+      color: var(--output);
+      font-weight: 600;
+    }
+
+    .toc-visited-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .toc-sec-link.is-active .toc-visited-dot {
+      background: var(--output);
+    }
+
+    .toc-empty {
+      padding: 24px 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-faint);
+      text-align: center;
+    }
+
+    .toc-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-faint);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toc-foot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toc-mini-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 1px;
+      overflow: hidden;
+    }
+
+    .toc-mini-fill {
+      height: 100%;
+      width: 20%;
+      background: var(--output);
+    }
+
+    /* Subtle non-intrusive toast when clicking future sections in this mockup */
+    .nav-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 130;
+      padding: 9px 13px;
+      background: var(--active-chip-bg);
+      color: var(--active-chip-fg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .nav-toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========================================================================
+       5. READING COLUMN & SPLIT HYPERBOLIC HERO
+       ======================================================================== */
+    .page-shell {
+      position: relative;
+      z-index: 10;
+      max-width: var(--col-max);
+      margin: 0 auto;
+      padding: 34px 24px 96px;
+    }
+
+    .chapter-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(226px, 5fr);
+      gap: 24px;
+      align-items: center;
+      padding-bottom: 30px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .spec-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .spec-accent { color: var(--output); font-weight: 600; }
+
+    .chapter-h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.95rem, 4.2vw, 2.5rem);
+      font-weight: 600;
+      line-height: 1.13;
+      letter-spacing: -0.028em;
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+
+    .chapter-lead {
+      font-size: 1.02em;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.56;
+    }
+
+    .hero-emblem-col {
+      padding-left: 24px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .emblem-wrap {
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 240 / 204;
+    }
+
+    .emblem-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .emblem-caption {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-faint);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .emblem-caption strong { color: var(--text-muted); font-weight: 600; }
+
+    /* ========================================================================
+       6. PROSE, MATH & SIMULATOR WIDGET
+       ======================================================================== */
+    .prose p { margin: 0 0 1.24em; color: var(--text-body); }
+
+    .math {
+      font-family: var(--font-math);
+      font-style: italic;
+      font-size: 1.12em;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    .math-upright { font-style: normal; }
+
+    .sem-input {
+      color: var(--input);
+      font-weight: 500;
+      padding: 0 4px;
+      border-radius: 2px;
+      background: var(--input-bg);
+      border-bottom: 1px solid var(--input-border);
+    }
+
+    .sem-output {
+      color: var(--output);
+      font-weight: 500;
+      padding: 0 4px;
+      border-radius: 2px;
+      background: var(--output-bg);
+      border-bottom: 1px solid var(--output-border);
+    }
+
+    .inline-trigger {
+      appearance: none;
+      background: var(--surface);
+      padding: 1px 5px;
+      margin: 0 1px;
+      font: inherit;
+      color: var(--text);
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      border-bottom: 2px solid var(--output);
+      border-radius: 2px;
+      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .inline-trigger:hover {
+      background: var(--output);
+      color: var(--output-contrast);
+      border-color: var(--output);
+    }
+
+    .equation-block {
+      margin: 24px 0 26px;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--output);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      overflow-x: auto;
+    }
+
+    .eq-formula {
+      margin: 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-math);
+      font-size: 1.26em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .eq-lim { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; vertical-align: middle; }
+    .eq-lim-main { font-style: normal; font-size: 0.94em; }
+    .eq-lim-sub { font-size: 0.62em; margin-top: 3px; color: var(--text-muted); }
+    .eq-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; }
+    .eq-frac-num { padding: 0 6px 3px; border-bottom: 1px solid currentColor; line-height: 1.15; }
+    .eq-frac-den { padding: 3px 6px 0; line-height: 1.15; }
+    .eq-num { font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+    .figure-widget {
+      margin: 30px 0 34px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: background-color var(--transition-theme), border-color var(--transition-theme);
+    }
+
+    .operator-pipeline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      flex-wrap: wrap;
+    }
+
+    .pipeline-flow { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 11.5px; flex-wrap: wrap; }
+    .pipe-node { padding: 2px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); white-space: nowrap; }
+    .pipe-node.is-input { color: var(--input); border-color: var(--input-border); background: var(--input-bg); }
+    .pipe-node.is-op { color: var(--output-contrast); background: var(--output); border-color: var(--output); font-weight: 600; }
+    .pipe-node.is-output { color: var(--output); border-color: var(--output-border); background: var(--output-bg); }
+    .pipe-arrow { color: var(--text-faint); font-size: 11px; }
+
+    .pipeline-meta { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.06em; }
+    .snap-pill { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 2px; border: 1px solid var(--border); color: var(--text-faint); background: var(--surface); transition: all var(--transition-fast); }
+    .snap-pill.is-locked { border-color: var(--output); color: var(--output); background: var(--output-bg); font-weight: 600; }
+
+    .canvas-stage { position: relative; width: 100%; height: 440px; background: var(--canvas-bg); touch-action: none; user-select: none; -webkit-user-select: none; }
+    .canvas-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+    .canvas-stage canvas.is-dragging { cursor: grabbing; }
+    .canvas-stage canvas.is-hover-handle { cursor: ew-resize; }
+    .canvas-hint { position: absolute; right: 14px; bottom: 10px; font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); pointer-events: none; padding: 2px 6px; border-radius: 2px; background: var(--surface); border: 1px solid var(--border); opacity: 0.9; }
+
+    .readouts-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
+    .readout-cell { padding: 10px 11px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .readout-cell:last-child { border-right: none; }
+    .readout-label { font-family: var(--font-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .readout-dot { width: 6px; height: 6px; border-radius: 1px; flex-shrink: 0; }
+    .readout-dot.is-input { background: var(--input); }
+    .readout-dot.is-output { background: var(--output); }
+    .readout-dot.is-secant { background: var(--secant); }
+    .readout-value { font-family: var(--font-mono); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); line-height: 1.25; white-space: nowrap; }
+    .readout-value.is-input { color: var(--input); }
+    .readout-value.is-output { color: var(--output); }
+    .readout-value.is-ok { color: var(--ok); }
+    .readout-sub { font-family: var(--font-mono); font-size: 10px; font-variant-numeric: tabular-nums; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .controls-panel { padding: 16px 16px 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; background: var(--surface-alt); }
+    .control-group { display: flex; flex-direction: column; gap: 8px; }
+    .control-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .control-label { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; color: var(--text-muted); display: inline-flex; align-items: center; gap: 5px; }
+    .control-label .math { text-transform: none; letter-spacing: 0; font-size: 13.5px; color: var(--text); }
+    .control-right { display: inline-flex; align-items: center; gap: 6px; }
+    .control-val { font-family: var(--font-mono); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); padding: 2px 6px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border-strong); }
+    .mini-play-btn { appearance: none; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-family: var(--font-mono); font-size: 10.5px; padding: 2px 7px; border-radius: var(--radius-sm); cursor: pointer; transition: all var(--transition-fast); }
+    .mini-play-btn:hover, .mini-play-btn.is-running { background: var(--output); color: var(--output-contrast); border-color: var(--output); }
+
+    .slider-wrap { position: relative; padding-top: 2px; padding-bottom: 18px; }
+    .range-input { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; cursor: pointer; margin: 0; position: relative; z-index: 2; }
+    .range-input:focus { outline: none; }
+    .range-input::-webkit-slider-runnable-track { height: 4px; background: var(--track-bg); border: 1px solid var(--track-border); border-radius: 1px; }
+    .range-input::-moz-range-track { height: 4px; background: var(--track-bg); border: 1px solid var(--track-border); border-radius: 1px; }
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 15px; height: 20px; border-radius: 2px;
+      background: linear-gradient(to right, transparent 44%, var(--output-contrast) 44%, var(--output-contrast) 56%, transparent 56%), var(--output);
+      border: 1px solid var(--output); margin-top: -9px; transition: transform 90ms ease;
+    }
+    .range-input:active::-webkit-slider-thumb { transform: scaleY(1.07); }
+    .range-input::-moz-range-thumb {
+      width: 15px; height: 20px; border-radius: 2px;
+      background: linear-gradient(to right, transparent 44%, var(--output-contrast) 44%, var(--output-contrast) 56%, transparent 56%), var(--output);
+      border: 1px solid var(--output);
+    }
+
+    .slider-ruler { position: absolute; left: 7px; right: 7px; bottom: 0; height: 15px; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-end; }
+    .ruler-ticks-bg {
+      position: absolute; left: 0; right: 0; top: 0; height: 7px; opacity: 0.72;
+      background-image:
+        repeating-linear-gradient(to right, var(--text-muted) 0, var(--text-muted) 1px, transparent 1px, transparent 25%),
+        repeating-linear-gradient(to right, var(--border-strong) 0, var(--border-strong) 1px, transparent 1px, transparent 5%);
+    }
+    .ruler-label { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-faint); font-variant-numeric: tabular-nums; line-height: 1; margin-top: 8px; }
+
+    .widget-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-top: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
+    .presets-group { display: inline-flex; align-items: center; flex-wrap: wrap; }
+    .presets-caption { font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-right: 8px; }
+    .preset-btn { appearance: none; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; padding: 5px 9px; margin-left: -1px; cursor: pointer; transition: all var(--transition-fast); }
+    .preset-btn:first-of-type { margin-left: 0; border-top-left-radius: var(--radius-sm); border-bottom-left-radius: var(--radius-sm); }
+    .preset-btn:last-of-type { border-top-right-radius: var(--radius-sm); border-bottom-right-radius: var(--radius-sm); }
+    .preset-btn:hover { color: var(--text); background: var(--surface); position: relative; z-index: 1; }
+    .preset-btn.is-active { background: var(--active-chip-bg); color: var(--active-chip-fg); border-color: var(--active-chip-bg); position: relative; z-index: 2; }
+
+    .right-tools { display: inline-flex; align-items: center; gap: 8px; }
+    .tool-toggle-btn { appearance: none; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text); font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all var(--transition-fast); }
+    .tool-toggle-btn:hover { border-color: var(--text); }
+    .tool-toggle-btn[aria-pressed="true"], .tool-toggle-btn[aria-expanded="true"] { background: var(--output); color: var(--output-contrast); border-color: var(--output); font-weight: 600; }
+    .tool-toggle-btn.is-aux[aria-pressed="true"] { background: var(--active-chip-bg); color: var(--active-chip-fg); border-color: var(--active-chip-bg); }
+    .led-dot { width: 6px; height: 6px; border-radius: 1px; background: var(--text-faint); }
+    .tool-toggle-btn[aria-pressed="true"] .led-dot, .tool-toggle-btn[aria-expanded="true"] .led-dot { background: currentColor; }
+
+    .lab-drawer { display: none; border-top: 1px solid var(--border); padding: 15px 16px; background: var(--bg-subtle); gap: 14px; flex-direction: column; }
+    .lab-drawer.is-open { display: flex; }
+    .lab-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .lab-row-label { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); }
+    .seg-control { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface); flex-wrap: wrap; }
+    .seg-btn { appearance: none; border: none; border-right: 1px solid var(--border); background: transparent; color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; padding: 5px 9px; cursor: pointer; }
+    .seg-btn:last-child { border-right: none; }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.is-active { background: var(--output); color: var(--output-contrast); font-weight: 600; }
+    .lab-toggles { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .lab-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-muted); cursor: pointer; }
+    .lab-check input { accent-color: var(--output); width: 14px; height: 14px; }
+
+    .figure-caption { margin: -20px 0 32px; font-size: 0.86em; line-height: 1.56; color: var(--text-muted); display: flex; gap: 10px; align-items: baseline; }
+    .figure-code { font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--text); white-space: nowrap; }
+
+    .aside-note { margin: 26px 0 34px; padding: 15px 18px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--output); border-radius: var(--radius); font-size: 0.94em; color: var(--text-muted); }
+    .aside-note strong { color: var(--text); }
+
+    .chapter-footer { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .footer-nav-link { text-decoration: none; display: flex; flex-direction: column; gap: 2px; color: var(--text-muted); }
+    .footer-nav-link:hover .footer-nav-title { color: var(--output); }
+    .footer-nav-link.is-next { text-align: right; }
+    .footer-nav-dir { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); }
+    .footer-nav-title { font-family: var(--font-display); font-size: 15px; font-weight: 500; color: var(--text); transition: color var(--transition-fast); }
+
+    /* ========================================================================
+       7. MOBILE & TABLET RESPONSIVENESS
+       ======================================================================== */
+    @media (max-width: 720px) {
+      .header-top { padding: 10px 16px; }
+      .header-sub-inner { padding: 7px 16px; }
+      .toc-kbd { display: none; }
+      .crumb-cap { display: none; }
+      .crumb-sep { display: none; }
+      .page-shell { padding: 24px 16px 72px; }
+
+      .chapter-hero { grid-template-columns: 1fr; gap: 20px; padding-bottom: 24px; }
+      .hero-emblem-col { padding-left: 0; padding-top: 18px; border-left: none; border-top: 1px solid var(--border); }
+      .emblem-wrap { max-width: 224px; }
+
+      .canvas-stage { height: 396px; }
+      .readouts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .readout-cell { border-bottom: 1px solid var(--border); }
+      .readout-cell:nth-child(even) { border-right: none; }
+      .readout-cell:last-child { grid-column: span 2; border-bottom: none; border-right: none; }
+      .controls-panel { grid-template-columns: 1fr; gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Physical Surface Grain -->
+  <div class="surface-grain" aria-hidden="true"></div>
+
+  <!-- Static Architectural Hyperbolic Corner Arcs (Wide Desktop Only) -->
+  <canvas class="bg-frame-canvas" id="bg-frame-canvas" aria-hidden="true"></canvas>
+
+  <!-- ======================================================================
+       COLLAPSIBLE / PINNABLE BOOK INDEX DRAWER
+       ====================================================================== -->
+  <div class="toc-scrim" id="toc-scrim" aria-hidden="true"></div>
+
+  <aside class="toc-drawer" id="toc-drawer" aria-label="Índice completo del libro">
+    <div class="toc-head">
+      <span class="toc-head-title">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Atlas de Operadores</span>
+      </span>
+      <div class="toc-head-actions">
+        <button class="toc-icon-btn" id="btn-pin-toc" type="button" aria-pressed="false" title="Fijar panel lateral en escritorio">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.5 2.5L13.5 6.5L10.5 9.5L11.5 13L8 9.5L4.5 13L5.5 9.5L2.5 6.5L6.5 2.5Z"/>
+          </svg>
+        </button>
+        <button class="toc-icon-btn" id="btn-close-toc" type="button" aria-label="Cerrar índice" title="Cerrar (Esc)">×</button>
+      </div>
+    </div>
+
+    <div class="toc-search-wrap">
+      <input class="toc-search" id="toc-search" type="search" placeholder="Filtrar capítulo, sección o símbolo..." autocomplete="off" aria-label="Filtrar índice" />
+    </div>
+
+    <nav class="toc-body" id="toc-tree" aria-label="Capítulos y secciones"></nav>
+
+    <div class="toc-foot">
+      <div class="toc-foot-row">
+        <span id="toc-progress-label">Progreso · 4 / 20 secciones</span>
+        <span>Tecla I · Esc</span>
+      </div>
+      <div class="toc-mini-bar">
+        <div class="toc-mini-fill" id="toc-mini-fill"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Subtle navigation feedback toast -->
+  <div class="nav-toast" id="nav-toast" role="status" aria-live="polite"></div>
+
+  <!-- ======================================================================
+       TWO-TIER STICKY BOOK HEADER WITH SCALABLE BREADCRUMB
+       ====================================================================== -->
+  <header class="site-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <a class="brand-title" href="#top" onclick="return false;">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>labs.gaugelife.me</span>
+        </a>
+        <a class="brand-return" href="https://gaugelife.me">← gaugelife.me</a>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Tema visual">
+        <button class="mode-btn" type="button" data-set-mode="light" aria-pressed="true">Claro</button>
+        <button class="mode-btn" type="button" data-set-mode="dark" aria-pressed="false">Grafito</button>
+      </div>
+    </div>
+
+    <div class="header-sub">
+      <div class="header-sub-inner">
+        <div class="breadcrumb-left">
+          <button class="toc-trigger-btn" id="btn-open-toc" type="button" aria-expanded="false" aria-controls="toc-drawer">
+            <span aria-hidden="true">☰</span>
+            <span>Índice</span>
+            <span class="toc-kbd">I</span>
+          </button>
+
+          <nav class="breadcrumb-trail" aria-label="Ubicación actual">
+            <span class="crumb-cap" id="crumb-cap">Cap. 02 · Operadores sobre funciones</span>
+            <span class="crumb-sep" aria-hidden="true">›</span>
+            <span class="crumb-sec" id="crumb-sec">2.1 Operador diferencial D</span>
+          </nav>
+        </div>
+
+        <div class="header-progress-count" id="header-progress-count">04 / 20</div>
+      </div>
+
+      <div class="reading-progress-track" aria-hidden="true">
+        <div class="reading-progress-bar" id="reading-progress-bar"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       MAIN READING COLUMN
+       ====================================================================== -->
+  <main class="page-shell">
+
+    <!-- Split Chapter Hero with Serene Hyperbolic Poincaré Disk 𝔻 -->
+    <section class="chapter-hero" aria-label="Portada del capítulo">
+      <div class="hero-text-col">
+        <div class="spec-strip">
+          <span>Capítulo 2 · Sección 2.1</span>
+          <span class="spec-accent">D = d/dx</span>
+        </div>
+        <h1 class="chapter-h1">El operador diferencial <span class="math">D</span></h1>
+        <p class="chapter-lead">
+          De transformar números individuales a transformar funciones completas: la derivada entendida como un instrumento que asigna a cada curva su campo local de pendientes.
+        </p>
+      </div>
+
+      <div class="hero-emblem-col">
+        <div class="emblem-wrap">
+          <canvas id="emblem-canvas" width="240" height="204" aria-label="Sello geométrico hiperbólico del capítulo"></canvas>
+        </div>
+        <div class="emblem-caption" id="emblem-caption">
+          <strong>Parte I · Cálculo (D)</strong> — cáustica en 𝔻
+        </div>
+      </div>
+    </section>
+
+    <!-- Narrative Block 1 -->
+    <article class="prose">
+      <p>
+        En el capítulo anterior, un operador tomaba un número real <span class="math">x</span> y devolvía otro número. Al dar el salto a espacios de funciones, el objeto de entrada deja de ser un punto aislado y pasa a ser una curva completa, como <span class="sem-input"><span class="math">f(x) = <span class="math-upright">sin</span>(x)</span></span>. Al aplicarle el operador diferencial <span class="math">D = d/dx</span> obtenemos una nueva función: su derivada <span class="sem-output"><span class="math">Df(x) = f'(x) = <span class="math-upright">cos</span>(x)</span></span>.
+      </p>
+
+      <div class="equation-block" aria-label="Definición del operador diferencial">
+        <div class="eq-formula">
+          <span class="sem-output">(<span class="math">Df</span>)(<span class="math">x</span><sub>0</sub>)</span>
+          <span>=</span>
+          <span class="eq-lim">
+            <span class="eq-lim-main">lim</span>
+            <span class="eq-lim-sub"><span class="math">h</span> → 0</span>
+          </span>
+          <span class="eq-frac">
+            <span class="eq-frac-num">
+              <span class="sem-input"><span class="math">f</span>(<span class="math">x</span><sub>0</sub> + <span class="math">h</span>)</span> − <span class="sem-input"><span class="math">f</span>(<span class="math">x</span><sub>0</sub>)</span>
+            </span>
+            <span class="eq-frac-den"><span class="math">h</span></span>
+          </span>
+        </div>
+        <span class="eq-num">(2.1)</span>
+      </div>
+
+      <p>
+        Para construir <span class="sem-output"><span class="math">Df</span></span> punto por punto, fijamos <span class="math">x<sub>0</sub></span> y trazamos la secante hasta un vecino separado una distancia <span class="math">h</span>. Prueba a deslizar la posición hasta la cresta en
+        <button class="inline-trigger" type="button" data-inline-preset="peak"><span class="math">x<sub>0</sub> = π/2</span></button>
+        o haz tender el paso al límite con
+        <button class="inline-trigger" type="button" data-inline-preset="limit"><span class="math">h → 0</span></button>:
+        observa cómo el aro de la secante colapsa sobre la curva de salida y, al activar la <strong>Lupa 6×</strong>, la curva se vuelve indistinguible de su recta tangente.
+      </p>
+    </article>
+
+    <!-- ====================================================================
+         INTERACTIVE CANVAS 2D SIMULATOR WIDGET
+         ==================================================================== -->
+    <section class="figure-widget" aria-label="Simulador interactivo del operador diferencial">
+      <div class="operator-pipeline">
+        <div class="pipeline-flow" aria-label="Esquema de transformación del operador">
+          <span class="pipe-node is-input" id="pipe-input">f(x) = sin(x)</span>
+          <span class="pipe-arrow">──▶</span>
+          <span class="pipe-node is-op">[ D = d/dx ]</span>
+          <span class="pipe-arrow">──▶</span>
+          <span class="pipe-node is-output" id="pipe-output">Df(x) = cos(x)</span>
+        </div>
+        <div class="pipeline-meta">
+          <span class="snap-pill" id="snap-pill">SNAP · LIBRE</span>
+          <span>FIG 02.1</span>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="canvas-stage">
+        <canvas id="operator-canvas" aria-label="Gráfica sincronizada de f(x) y su derivada Df(x)"></canvas>
+        <div class="canvas-hint">Arrastra x₀ o h · topes en ±π/2, 0, ±π</div>
+      </div>
+
+      <div class="readouts-grid" aria-live="polite">
+        <div class="readout-cell">
+          <span class="readout-label">Posición x₀</span>
+          <span class="readout-value" id="val-x0">+0.785</span>
+          <span class="readout-sub" id="val-x0-pi">+0.25π rad</span>
+        </div>
+        <div class="readout-cell">
+          <span class="readout-label"><span class="readout-dot is-input"></span>Entrada f(x₀)</span>
+          <span class="readout-value is-input" id="val-fx">+0.707</span>
+          <span class="readout-sub" id="val-fxh">f(x₀+h) = +0.999</span>
+        </div>
+        <div class="readout-cell">
+          <span class="readout-label"><span class="readout-dot is-secant"></span>Secante Δf/h</span>
+          <span class="readout-value" id="val-sec">+0.388</span>
+          <span class="readout-sub" id="val-scheme">Adelantada · h=0.750</span>
+        </div>
+        <div class="readout-cell">
+          <span class="readout-label"><span class="readout-dot is-output"></span>Salida Df(x₀)</span>
+          <span class="readout-value is-output" id="val-dfx">+0.707</span>
+          <span class="readout-sub">Pendiente exacta</span>
+        </div>
+        <div class="readout-cell">
+          <span class="readout-label">Error |Δf/h − Df|</span>
+          <span class="readout-value" id="val-err">0.319</span>
+          <span class="readout-sub" id="val-err-note">Converge con h → 0</span>
+        </div>
+      </div>
+
+      <div class="controls-panel">
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="slider-x0">Punto <span class="math">x<sub>0</sub></span></label>
+            <div class="control-right">
+              <span class="control-val" id="badge-x0">+0.785 rad</span>
+            </div>
+          </div>
+          <div class="slider-wrap">
+            <input class="range-input" id="slider-x0" type="range" min="-3.14159" max="3.14159" step="0.005" value="0.7854" />
+            <div class="slider-ruler" aria-hidden="true">
+              <div class="ruler-ticks-bg"></div>
+              <span class="ruler-label">−π</span>
+              <span class="ruler-label">−π/2</span>
+              <span class="ruler-label">0</span>
+              <span class="ruler-label">+π/2</span>
+              <span class="ruler-label">+π</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="slider-h">Paso secante <span class="math">h</span></label>
+            <div class="control-right">
+              <button class="mini-play-btn" id="btn-animate-h" type="button" title="Animar h hacia 0">▶ h → 0</button>
+              <span class="control-val" id="badge-h">0.750</span>
+            </div>
+          </div>
+          <div class="slider-wrap">
+            <input class="range-input" id="slider-h" type="range" min="0.001" max="1.500" step="0.001" value="0.750" />
+            <div class="slider-ruler" aria-hidden="true">
+              <div class="ruler-ticks-bg"></div>
+              <span class="ruler-label">0.001</span>
+              <span class="ruler-label">0.375</span>
+              <span class="ruler-label">0.750</span>
+              <span class="ruler-label">1.125</span>
+              <span class="ruler-label">1.500</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="widget-actions">
+        <div class="presets-group" role="group" aria-label="Preajustes rápidos">
+          <span class="presets-caption">Presets</span>
+          <button class="preset-btn" type="button" data-preset="zero">x₀ = 0</button>
+          <button class="preset-btn" type="button" data-preset="peak">x₀ = π/2</button>
+          <button class="preset-btn" type="button" data-preset="inflect">x₀ = π</button>
+          <button class="preset-btn" type="button" data-preset="wide">h = 1.35</button>
+        </div>
+
+        <div class="right-tools">
+          <button class="tool-toggle-btn is-aux" id="btn-lens" type="button" aria-pressed="false" title="Zoom óptico 6× alrededor de x₀">
+            <span class="led-dot" aria-hidden="true"></span>
+            <span>Lupa 6×</span>
+          </button>
+          <button class="tool-toggle-btn" id="btn-lab-mode" type="button" aria-expanded="false" aria-controls="lab-drawer">
+            <span class="led-dot" aria-hidden="true"></span>
+            <span>Laboratorio</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="lab-drawer" id="lab-drawer">
+        <div class="lab-row">
+          <span class="lab-row-label">Función de entrada f(x)</span>
+          <div class="seg-control" role="group" aria-label="Seleccionar función de entrada">
+            <button class="seg-btn is-active" type="button" data-fn="sin">sin(x)</button>
+            <button class="seg-btn" type="button" data-fn="cos">cos(x)</button>
+            <button class="seg-btn" type="button" data-fn="cubic">⅛x³ − x</button>
+            <button class="seg-btn" type="button" data-fn="gauss">e^(−x²/2)</button>
+            <button class="seg-btn" type="button" data-fn="harmonic">sin(x) + ½sin(2x)</button>
+          </div>
+        </div>
+
+        <div class="lab-row">
+          <span class="lab-row-label">Diferencia finita</span>
+          <div class="seg-control" role="group" aria-label="Esquema numérico">
+            <button class="seg-btn is-active" type="button" data-scheme="forward">Adelantada O(h)</button>
+            <button class="seg-btn" type="button" data-scheme="centered">Centrada O(h²)</button>
+          </div>
+        </div>
+
+        <div class="lab-row">
+          <span class="lab-row-label">Capas geométricas</span>
+          <div class="lab-toggles">
+            <label class="lab-check"><input type="checkbox" id="chk-tangent" checked /><span>Tangente exacta</span></label>
+            <label class="lab-check"><input type="checkbox" id="chk-triangle" checked /><span>Triángulo Δf / h</span></label>
+            <label class="lab-check"><input type="checkbox" id="chk-d2" /><span>Superponer D²f(x)</span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="figure-caption">
+      <span class="figure-code">FIG 02.1</span>
+      <span>Arriba: función de entrada <span class="math">f(x)</span> con secante de paso <span class="math">h</span>, triángulo de incrementos y retícula óptica. Abajo: salida <span class="math">Df(x)</span> alineada verticalmente en <span class="math">x<sub>0</sub></span>; el segmento vertical evidencia el error de aproximación.</span>
+    </p>
+
+    <!-- Narrative Block 2 -->
+    <article class="prose">
+      <p>
+        Al recorrer un periodo completo observa la correspondencia vertical: donde <span class="sem-input"><span class="math">f(x)</span></span> alcanza un extremo local (<span class="math">x<sub>0</sub> = ±π/2</span>), la tangente se vuelve horizontal y <span class="sem-output"><span class="math">Df(x)</span></span> cruza por cero; donde la onda asciende con pendiente máxima (<span class="math">x<sub>0</sub> = 0</span>), su derivada alcanza el valor <span class="math">+1</span>.
+      </p>
+
+      <aside class="aside-note">
+        <strong>De una derivada aislada a un operador lineal:</strong> pensar en <span class="math">D</span> como una transformación <span class="math">C<sup>1</sup>(ℝ) → C<sup>0</sup>(ℝ)</span> prepara el terreno para toda la progresión del libro: su inverso acumulado <span class="math">I</span>, el gradiente vectorial <span class="math">∇</span> en <span class="math">ℝ<sup>3</sup></span>, las transformadas espectrales <span class="math">ℱ</span> y el operador de momento <span class="math">p̂ = −iℏ d/dx</span> en <span class="math">ℋ</span>.
+      </aside>
+
+      <p>
+        Más importante aún: la derivada no solo mide una tasa de cambio instantánea, sino que <em>desplaza la fase</em> de las ondas armónicas en exactamente un cuarto de ciclo (<span class="math">π/2</span>). Al aplicar el operador una segunda vez (<span class="math">D<sup>2</sup>f = −sin(x)</span>), recuperamos la función original con signo invertido — la propiedad exacta que convierte a los senos, cosenos y exponenciales complejas en las <strong>autofunciones</strong> naturales del cálculo y de la mecánica cuántica.
+      </p>
+    </article>
+
+    <footer class="chapter-footer">
+      <a class="footer-nav-link" href="#1.3" id="footer-prev">
+        <span class="footer-nav-dir">← Sección anterior</span>
+        <span class="footer-nav-title">1.3 Reflexión y composición</span>
+      </a>
+      <a class="footer-nav-link is-next" href="#2.2" id="footer-next">
+        <span class="footer-nav-dir">Siguiente sección →</span>
+        <span class="footer-nav-title">2.2 Integral acumulada (I)</span>
+      </a>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ======================================================================
+         1. SCALABLE BOOK STRUCTURE (SINGLE SOURCE OF TRUTH: PARTS -> CHAPTERS -> SECTIONS)
+         ====================================================================== */
+      const BOOK_TOC = [
+        {
+          part: 'Parte I · Escalares y Funciones',
+          emblemIdx: 0,
+          chapters: [
+            {
+              id: 'ch1', num: '01', symbol: 'ℝ', title: 'Operadores en los reales', emblemIdx: 0,
+              sections: [
+                { code: '1.1', title: 'Traslación (Tₐ)', visited: true },
+                { code: '1.2', title: 'Escalamiento (Sₖ)', visited: true },
+                { code: '1.3', title: 'Reflexión y composición', visited: true }
+              ]
+            },
+            {
+              id: 'ch2', num: '02', symbol: 'D', title: 'Operadores sobre funciones', emblemIdx: 1,
+              sections: [
+                { code: '2.1', title: 'Operador diferencial D', visited: true, current: true },
+                { code: '2.2', title: 'Integral acumulada (I)' },
+                { code: '2.3', title: 'Segunda derivada y curvatura (D²)' },
+                { code: '2.4', title: 'Autofunciones de D' }
+              ]
+            }
+          ]
+        },
+        {
+          part: 'Parte II · Campos y Espectros',
+          emblemIdx: 2,
+          chapters: [
+            {
+              id: 'ch3', num: '03', symbol: '∇', title: 'Operadores vectoriales', emblemIdx: 2,
+              sections: [
+                { code: '3.1', title: 'El gradiente (∇f)' },
+                { code: '3.2', title: 'Divergencia y fuentes (∇·F)' },
+                { code: '3.3', title: 'Rotacional y circulación (∇×F)' },
+                { code: '3.4', title: 'El Laplaciano (∇²)' }
+              ]
+            },
+            {
+              id: 'ch4', num: '04', symbol: 'ℱ', title: 'Transformadas e invariantes', emblemIdx: 2,
+              sections: [
+                { code: '4.1', title: 'Convolución como operador' },
+                { code: '4.2', title: 'Transformada de Fourier (ℱ)' },
+                { code: '4.3', title: 'Diagonalización en frecuencias' }
+              ]
+            }
+          ]
+        },
+        {
+          part: 'Parte III · Mecánica Cuántica',
+          emblemIdx: 3,
+          chapters: [
+            {
+              id: 'ch5', num: '05', symbol: 'ℋ', title: 'Operadores cuánticos', emblemIdx: 3,
+              sections: [
+                { code: '5.1', title: 'Posición (x̂) y densidad |ψ|²' },
+                { code: '5.2', title: 'Momento (p̂ = −iℏ d/dx)' },
+                { code: '5.3', title: 'Conmutador [x̂, p̂] e incertidumbre' },
+                { code: '5.4', title: 'El Hamiltoniano (Ĥ) y evolución' }
+              ]
+            }
+          ]
+        },
+        {
+          part: 'Parte IV · Teoría de Norma',
+          emblemIdx: 3,
+          chapters: [
+            {
+              id: 'ch6', num: '06', symbol: 'Dμ', title: 'Derivada covariante', emblemIdx: 3,
+              sections: [
+                { code: '6.1', title: 'Invariancia de fase local' },
+                { code: '6.2', title: 'Conexión y curvatura de campo' }
+              ]
+            }
+          ]
+        }
+      ];
+
+      /* ======================================================================
+         2. ANALYTICAL FUNCTIONS, PALETTE A & PART EMBLEMS
+         ====================================================================== */
+      const FUNCTIONS = {
+        sin: {
+          labelF: 'sin(x)', labelDf: 'cos(x)', labelD2f: '−sin(x)',
+          f: (x) => Math.sin(x), df: (x) => Math.cos(x), d2f: (x) => -Math.sin(x),
+          yRangeTop: [-1.5, 1.5], yRangeBot: [-1.5, 1.5]
+        },
+        cos: {
+          labelF: 'cos(x)', labelDf: '−sin(x)', labelD2f: '−cos(x)',
+          f: (x) => Math.cos(x), df: (x) => -Math.sin(x), d2f: (x) => -Math.cos(x),
+          yRangeTop: [-1.5, 1.5], yRangeBot: [-1.5, 1.5]
+        },
+        cubic: {
+          labelF: '⅛x³ − x', labelDf: '⅜x² − 1', labelD2f: '¾x',
+          f: (x) => 0.125 * x * x * x - x, df: (x) => 0.375 * x * x - 1, d2f: (x) => 0.75 * x,
+          yRangeTop: [-2.8, 2.8], yRangeBot: [-2.2, 3.8]
+        },
+        gauss: {
+          labelF: 'e^(−x²/2)', labelDf: '−x·e^(−x²/2)', labelD2f: '(x²−1)·e^(−x²/2)',
+          f: (x) => Math.exp(-0.5 * x * x),
+          df: (x) => -x * Math.exp(-0.5 * x * x),
+          d2f: (x) => (x * x - 1) * Math.exp(-0.5 * x * x),
+          yRangeTop: [-0.35, 1.35], yRangeBot: [-1.05, 1.05]
+        },
+        harmonic: {
+          labelF: 'sin(x) + ½sin(2x)', labelDf: 'cos(x) + cos(2x)', labelD2f: '−sin(x) − 2sin(2x)',
+          f: (x) => Math.sin(x) + 0.5 * Math.sin(2 * x),
+          df: (x) => Math.cos(x) + Math.cos(2 * x),
+          d2f: (x) => -Math.sin(x) - 2 * Math.sin(2 * x),
+          yRangeTop: [-1.85, 1.85], yRangeBot: [-2.4, 2.4]
+        }
+      };
+
+      const MODES = {
+        light: {
+          canvasBg: '#FAFAF8',
+          panelBg: '#FCFCFA',
+          panelBorder: '#D4D4CE',
+          grid: 'rgba(22, 24, 28, 0.065)',
+          axis: 'rgba(22, 24, 28, 0.38)',
+          reticle: 'rgba(22, 24, 28, 0.28)',
+          bgStroke: 'rgba(22, 24, 28, 0.13)',
+          bgStrokeFaint: 'rgba(22, 24, 28, 0.055)',
+          emblemAccentSoft: 'rgba(232, 76, 30, 0.44)',
+          tickText: '#727782',
+          labelText: '#16181C',
+          alignLine: 'rgba(232, 76, 30, 0.44)',
+          input: '#1C2026',
+          inputFill: 'rgba(28, 32, 38, 0.045)',
+          output: '#E84C1E',
+          outputFill: 'rgba(232, 76, 30, 0.07)',
+          aux: '#1E5AA8',
+          secant: '#69717E',
+          tangent: 'rgba(232, 76, 30, 0.80)',
+          triangleFill: 'rgba(232, 76, 30, 0.08)',
+          triangleStroke: '#565B64',
+          errorStroke: 'rgba(232, 76, 30, 0.66)',
+          pointCenter: '#FCFCFA',
+          zoomTagFg: '#FFFFFF'
+        },
+        dark: {
+          canvasBg: '#151618',
+          panelBg: '#191B1E',
+          panelBorder: '#2C2E33',
+          grid: 'rgba(230, 228, 223, 0.06)',
+          axis: 'rgba(230, 228, 223, 0.30)',
+          reticle: 'rgba(230, 228, 223, 0.24)',
+          bgStroke: 'rgba(230, 228, 223, 0.14)',
+          bgStrokeFaint: 'rgba(230, 228, 223, 0.05)',
+          emblemAccentSoft: 'rgba(242, 100, 48, 0.50)',
+          tickText: '#7E8186',
+          labelText: '#EAE8E3',
+          alignLine: 'rgba(242, 100, 48, 0.48)',
+          input: '#E6E4DF',
+          inputFill: 'rgba(230, 228, 223, 0.045)',
+          output: '#F26430',
+          outputFill: 'rgba(242, 100, 48, 0.085)',
+          aux: '#6E9EF2',
+          secant: '#8E929A',
+          tangent: 'rgba(242, 100, 48, 0.84)',
+          triangleFill: 'rgba(242, 100, 48, 0.10)',
+          triangleStroke: '#9B9C9A',
+          errorStroke: 'rgba(242, 100, 48, 0.72)',
+          pointCenter: '#191B1E',
+          zoomTagFg: '#141516'
+        }
+      };
+
+      const PART_EMBLEMS = [
+        { symbol: 'ℝ', ang: -Math.PI / 2, caption: '<strong>Parte I · Escalares (ℝ)</strong> — simetrías en 𝔻' },
+        { symbol: 'D', ang: -Math.PI / 6, caption: '<strong>Parte I · Cálculo (D)</strong> — cáustica en 𝔻' },
+        { symbol: '∇', ang: Math.PI / 3, caption: '<strong>Parte II · Campos (∇)</strong> — flujo en 𝔻' },
+        { symbol: 'Ĥ', ang: (5 * Math.PI) / 6, caption: '<strong>Partes III–IV · Cuántica & Norma</strong> — fase en 𝔻' }
+      ];
+
+      /* ======================================================================
+         3. STATE & CONSTANTS
+         ====================================================================== */
+      const X_DOMAIN = [-4.75, 4.75];
+      const X_SLIDER_MIN = -Math.PI;
+      const X_SLIDER_MAX = Math.PI;
+      const H_MIN = 0.001;
+      const H_MAX = 1.500;
+
+      const DETENTS = [
+        { val: -Math.PI, label: '−π' },
+        { val: -Math.PI / 2, label: '−π/2' },
+        { val: 0, label: '0' },
+        { val: Math.PI / 2, label: '+π/2' },
+        { val: Math.PI, label: '+π' }
+      ];
+      const DETENT_THRESHOLD = 0.048;
+
+      const state = {
+        mode: 'light',
+        tocOpen: false,
+        tocPinned: false,
+        openChapters: new Set(['ch2']),
+        activeSectionCode: '2.1',
+        emblemIdx: 1,
+        emblemHover: -1,
+        fnKey: 'sin',
+        scheme: 'forward',
+        x0: Math.PI / 4,
+        h: 0.75,
+        showTangent: true,
+        showTriangle: true,
+        showD2: false,
+        showLens: false,
+        labOpen: false,
+        activeDrag: null,
+        hoverHandle: null,
+        snapLabel: null
+      };
+
+      let animFrameId = null;
+      let toastTimer = null;
+      let layoutCache = null;
+
+      /* ======================================================================
+         4. DOM REFERENCES
+         ====================================================================== */
+      const rootEl = document.documentElement;
+      const modeBtns = document.querySelectorAll('[data-set-mode]');
+      const btnOpenToc = document.getElementById('btn-open-toc');
+      const btnCloseToc = document.getElementById('btn-close-toc');
+      const btnPinToc = document.getElementById('btn-pin-toc');
+      const tocScrim = document.getElementById('toc-scrim');
+      const tocSearch = document.getElementById('toc-search');
+      const tocTree = document.getElementById('toc-tree');
+      const tocProgressLabel = document.getElementById('toc-progress-label');
+      const tocMiniFill = document.getElementById('toc-mini-fill');
+      const navToast = document.getElementById('nav-toast');
+      const readingProgressBar = document.getElementById('reading-progress-bar');
+
+      const bgFrameCanvas = document.getElementById('bg-frame-canvas');
+      const bgFrameCtx = bgFrameCanvas.getContext('2d');
+
+      const emblemCanvas = document.getElementById('emblem-canvas');
+      const emblemCtx = emblemCanvas.getContext('2d');
+      const emblemCaption = document.getElementById('emblem-caption');
+
+      const canvasStage = document.getElementById('canvas-stage');
+      const canvas = document.getElementById('operator-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const pipeInput = document.getElementById('pipe-input');
+      const pipeOutput = document.getElementById('pipe-output');
+      const snapPill = document.getElementById('snap-pill');
+
+      const sliderX0 = document.getElementById('slider-x0');
+      const sliderH = document.getElementById('slider-h');
+      const badgeX0 = document.getElementById('badge-x0');
+      const badgeH = document.getElementById('badge-h');
+      const btnAnimateH = document.getElementById('btn-animate-h');
+
+      const valX0 = document.getElementById('val-x0');
+      const valX0Pi = document.getElementById('val-x0-pi');
+      const valFx = document.getElementById('val-fx');
+      const valFxh = document.getElementById('val-fxh');
+      const valSec = document.getElementById('val-sec');
+      const valScheme = document.getElementById('val-scheme');
+      const valDfx = document.getElementById('val-dfx');
+      const valErr = document.getElementById('val-err');
+      const valErrNote = document.getElementById('val-err-note');
+
+      const btnLens = document.getElementById('btn-lens');
+      const btnLabMode = document.getElementById('btn-lab-mode');
+      const labDrawer = document.getElementById('lab-drawer');
+      const fnBtns = document.querySelectorAll('[data-fn]');
+      const schemeBtns = document.querySelectorAll('[data-scheme]');
+      const chkTangent = document.getElementById('chk-tangent');
+      const chkTriangle = document.getElementById('chk-triangle');
+      const chkD2 = document.getElementById('chk-d2');
+      const presetBtns = document.querySelectorAll('[data-preset]');
+      const inlineTriggers = document.querySelectorAll('[data-inline-preset]');
+
+      /* ======================================================================
+         5. SCALABLE INDEX DRAWER RENDERING & INTERACTION
+         ====================================================================== */
+      function showToast(msg) {
+        navToast.textContent = msg;
+        navToast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => navToast.classList.remove('is-visible'), 2400);
+      }
+
+      function renderTocTree(filterText = '') {
+        const q = filterText.trim().toLowerCase();
+        tocTree.innerHTML = '';
+
+        let totalSections = 0;
+        let visitedCount = 0;
+        let visibleChapters = 0;
+
+        BOOK_TOC.forEach((group) => {
+          const matchedChapters = [];
+
+          group.chapters.forEach((ch) => {
+            totalSections += ch.sections.length;
+            visitedCount += ch.sections.filter((s) => s.visited).length;
+
+            const chMatches = !q || ch.title.toLowerCase().includes(q) || ch.symbol.toLowerCase().includes(q) || ch.num.includes(q);
+            const matchingSections = ch.sections.filter((s) =>
+              chMatches || s.title.toLowerCase().includes(q) || s.code.includes(q)
+            );
+
+            if (matchingSections.length > 0) {
+              matchedChapters.push({ ch, sections: matchingSections });
+            }
+          });
+
+          if (matchedChapters.length === 0) return;
+
+          const partEl = document.createElement('div');
+          partEl.className = 'toc-part-label';
+          partEl.textContent = group.part;
+          tocTree.appendChild(partEl);
+
+          matchedChapters.forEach(({ ch, sections }) => {
+            visibleChapters++;
+            const isOpen = q.length > 0 || state.openChapters.has(ch.id);
+            const isCurrentCh = ch.sections.some((s) => s.code === state.activeSectionCode);
+
+            const chWrap = document.createElement('div');
+            chWrap.className = `toc-chapter${isOpen ? ' is-open' : ''}${isCurrentCh ? ' is-current-ch' : ''}`;
+
+            const chBtn = document.createElement('button');
+            chBtn.type = 'button';
+            chBtn.className = 'toc-chapter-btn';
+            chBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            chBtn.innerHTML = `
+              <span class="toc-ch-left">
+                <span class="toc-symbol">${ch.symbol}</span>
+                <span class="toc-ch-title"><span class="toc-ch-num">${ch.num}</span>${ch.title}</span>
+              </span>
+              <span class="toc-chevron" aria-hidden="true">▸</span>
+            `;
+
+            chBtn.addEventListener('click', () => {
+              if (state.openChapters.has(ch.id)) state.openChapters.delete(ch.id);
+              else state.openChapters.add(ch.id);
+              renderTocTree(tocSearch.value);
+            });
+
+            const secList = document.createElement('ul');
+            secList.className = 'toc-sections';
+
+            sections.forEach((sec) => {
+              const li = document.createElement('li');
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              const isAct = sec.code === state.activeSectionCode;
+              btn.className = `toc-sec-link${isAct ? ' is-active' : ''}`;
+              if (isAct) btn.setAttribute('aria-current', 'page');
+
+              btn.innerHTML = `
+                <span><span class="toc-sec-code">${sec.code}</span>${sec.title}</span>
+                ${sec.visited || isAct ? '<span class="toc-visited-dot" aria-hidden="true"></span>' : ''}
+              `;
+
+              btn.addEventListener('click', () => {
+                state.emblemIdx = ch.emblemIdx;
+                renderHeroEmblem(MODES[state.mode]);
+                if (sec.code === '2.1') {
+                  showToast('Sección activa · 2.1 Operador diferencial D');
+                } else {
+                  showToast(`Ruta prevista: /cap-${ch.num}/${sec.code} · ${sec.title}`);
+                }
+                if (!state.tocPinned) setTocOpen(false);
+              });
+
+              li.appendChild(btn);
+              secList.appendChild(li);
+            });
+
+            chWrap.appendChild(chBtn);
+            chWrap.appendChild(secList);
+            tocTree.appendChild(chWrap);
+          });
+        });
+
+        if (visibleChapters === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'toc-empty';
+          empty.textContent = `Sin coincidencias para "${filterText}"`;
+          tocTree.appendChild(empty);
+        }
+
+        tocProgressLabel.textContent = `Progreso · ${visitedCount} / ${totalSections} secciones`;
+        tocMiniFill.style.width = `${Math.round((visitedCount / Math.max(1, totalSections)) * 100)}%`;
+      }
+
+      function setTocOpen(open) {
+        state.tocOpen = open;
+        document.body.classList.toggle('toc-open', open);
+        btnOpenToc.setAttribute('aria-expanded', (open || state.tocPinned) ? 'true' : 'false');
+        if (open) {
+          setTimeout(() => tocSearch.focus(), 120);
+        }
+      }
+
+      function setTocPinned(pinned, persist = true) {
+        const canPin = window.innerWidth >= 1260;
+        state.tocPinned = canPin && pinned;
+        document.body.classList.toggle('toc-pinned', state.tocPinned);
+        btnPinToc.setAttribute('aria-pressed', state.tocPinned ? 'true' : 'false');
+        btnOpenToc.setAttribute('aria-expanded', (state.tocOpen || state.tocPinned) ? 'true' : 'false');
+
+        if (state.tocPinned) {
+          state.tocOpen = false;
+          document.body.classList.remove('toc-open');
+        }
+        if (persist) {
+          try { localStorage.setItem('gl_labs_toc_pinned', state.tocPinned ? '1' : '0'); } catch (_) {}
+        }
+        // Recalculate canvases smoothly after layout shift
+        setTimeout(() => {
+          const c = MODES[state.mode];
+          renderBackgroundFrame(c);
+          renderHeroEmblem(c);
+          renderSimulator();
+        }, 230);
+      }
+
+      btnOpenToc.addEventListener('click', () => {
+        if (state.tocPinned) {
+          setTocPinned(false);
+        } else {
+          setTocOpen(!state.tocOpen);
+        }
+      });
+
+      btnCloseToc.addEventListener('click', () => {
+        if (state.tocPinned) setTocPinned(false);
+        setTocOpen(false);
+      });
+
+      btnPinToc.addEventListener('click', () => setTocPinned(!state.tocPinned));
+      tocScrim.addEventListener('click', () => setTocOpen(false));
+      tocSearch.addEventListener('input', () => renderTocTree(tocSearch.value));
+
+      document.getElementById('footer-prev').addEventListener('click', (e) => {
+        e.preventDefault();
+        showToast('Ruta prevista: /cap-01/1.3 · Reflexión y composición');
+      });
+      document.getElementById('footer-next').addEventListener('click', (e) => {
+        e.preventDefault();
+        showToast('Ruta prevista: /cap-02/2.2 · Integral acumulada (I)');
+      });
+
+      /* ======================================================================
+         6. NUMERICAL HELPERS & SCROLL READING PROGRESS
+         ====================================================================== */
+      function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+      function fmtSigned(n, digits = 3) {
+        const clean = Math.abs(n) < 0.0005 ? 0 : n;
+        return (clean >= 0 ? '+' : '−') + Math.abs(clean).toFixed(digits);
+      }
+
+      function applyDetent(rawX) {
+        for (const d of DETENTS) {
+          if (Math.abs(rawX - d.val) <= DETENT_THRESHOLD) {
+            state.snapLabel = d.label;
+            return d.val;
+          }
+        }
+        state.snapLabel = null;
+        return rawX;
+      }
+
+      function detectDetentLabel(xVal) {
+        for (const d of DETENTS) {
+          if (Math.abs(xVal - d.val) < 0.008) return d.label;
+        }
+        return null;
+      }
+
+      function computeMetrics() {
+        const fn = FUNCTIONS[state.fnKey];
+        const x0 = state.x0;
+        const h = state.h;
+        const fx0 = fn.f(x0);
+        const dfx0 = fn.df(x0);
+
+        let xA, xB, yA, yB, secant;
+        if (state.scheme === 'centered') {
+          xA = x0 - h; xB = x0 + h;
+          yA = fn.f(xA); yB = fn.f(xB);
+          secant = (yB - yA) / (2 * h);
+        } else {
+          xA = x0; xB = x0 + h;
+          yA = fx0; yB = fn.f(xB);
+          secant = (yB - yA) / h;
+        }
+        const error = Math.abs(secant - dfx0);
+        return { fn, x0, h, fx0, dfx0, xA, xB, yA, yB, secant, error };
+      }
+
+      function updateReadingProgress() {
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = clamp(window.scrollY / docH, 0, 1) * 100;
+        readingProgressBar.style.width = `${pct.toFixed(1)}%`;
+      }
+
+      window.addEventListener('scroll', updateReadingProgress, { passive: true });
+
+      /* ======================================================================
+         7. STATIC HYPERBOLIC CORNER FRAME & SERENE HERO POINCARÉ DISK 𝔻
+         ====================================================================== */
+      function renderBackgroundFrame(c) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        if (bgFrameCanvas.width !== Math.floor(vw * dpr) || bgFrameCanvas.height !== Math.floor(vh * dpr)) {
+          bgFrameCanvas.width = Math.floor(vw * dpr);
+          bgFrameCanvas.height = Math.floor(vh * dpr);
+        }
+        bgFrameCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bgFrameCtx.clearRect(0, 0, vw, vh);
+
+        const offsetLeft = state.tocPinned && vw >= 1260 ? 312 : 0;
+        const usableW = vw - offsetLeft;
+        const center = offsetLeft + usableW / 2;
+        const colHalf = 376;
+        const leftRail = center - colHalf;
+        const rightRail = center + colHalf;
+
+        if (usableW < 960) return;
+
+        bgFrameCtx.strokeStyle = c.bgStrokeFaint;
+        bgFrameCtx.lineWidth = 1;
+        bgFrameCtx.beginPath();
+        bgFrameCtx.moveTo(Math.round(leftRail) + 0.5, 0);
+        bgFrameCtx.lineTo(Math.round(leftRail) + 0.5, vh);
+        bgFrameCtx.moveTo(Math.round(rightRail) + 0.5, 0);
+        bgFrameCtx.lineTo(Math.round(rightRail) + 0.5, vh);
+        bgFrameCtx.stroke();
+
+        const drawHyperCorner = (ox, oy, sx, sy) => {
+          bgFrameCtx.save();
+          bgFrameCtx.strokeStyle = c.bgStrokeFaint;
+          bgFrameCtx.lineWidth = 1;
+          for (let k = 1; k <= 5; k++) {
+            const a = k * 26;
+            bgFrameCtx.beginPath();
+            for (let i = 0; i <= 40; i++) {
+              const t = -1.3 + (2.6 * i) / 40;
+              const px = ox + sx * a * Math.cosh(t);
+              const py = oy + sy * a * Math.sinh(t + 1.15);
+              if (i === 0) bgFrameCtx.moveTo(px, py); else bgFrameCtx.lineTo(px, py);
+            }
+            bgFrameCtx.stroke();
+          }
+          bgFrameCtx.restore();
+        };
+
+        if (!state.tocPinned) drawHyperCorner(10, 96, 1, 1);
+        drawHyperCorner(vw - 10, vh - 24, -1, -1);
+      }
+
+      function drawPoincareGeodesic(g, cx, cy, R, a1, a2, stroke, width) {
+        let diff = ((a2 - a1 + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        if (Math.abs(Math.abs(diff) - Math.PI) < 0.08 || Math.abs(diff) < 0.04) {
+          g.beginPath();
+          g.strokeStyle = stroke;
+          g.lineWidth = width;
+          g.moveTo(cx + R * Math.cos(a1), cy + R * Math.sin(a1));
+          g.lineTo(cx + R * Math.cos(a2), cy + R * Math.sin(a2));
+          g.stroke();
+          return;
+        }
+        const mid = a1 + diff / 2;
+        const half = Math.abs(diff) / 2;
+        const dist = R / Math.cos(half);
+        const arcR = R * Math.tan(half);
+        const ox = cx + dist * Math.cos(mid);
+        const oy = cy + dist * Math.sin(mid);
+
+        const startA = Math.atan2(cy + R * Math.sin(a1) - oy, cx + R * Math.cos(a1) - ox);
+        const endA = Math.atan2(cy + R * Math.sin(a2) - oy, cx + R * Math.cos(a2) - ox);
+        let dA = ((endA - startA + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+
+        g.beginPath();
+        g.strokeStyle = stroke;
+        g.lineWidth = width;
+        g.arc(ox, oy, arcR, startA, endA, dA < 0);
+        g.stroke();
+      }
+
+      function renderHeroEmblem(c) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const rect = emblemCanvas.getBoundingClientRect();
+        const w = Math.max(180, Math.round(rect.width) || 240);
+        const h = Math.max(150, Math.round(rect.height) || 204);
+
+        if (emblemCanvas.width !== Math.floor(w * dpr) || emblemCanvas.height !== Math.floor(h * dpr)) {
+          emblemCanvas.width = Math.floor(w * dpr);
+          emblemCanvas.height = Math.floor(h * dpr);
+        }
+        emblemCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        emblemCtx.clearRect(0, 0, w, h);
+
+        const cx = w * 0.5, cy = h * 0.5;
+        const R = Math.min(w, h) * 0.375;
+        const ch = state.emblemIdx;
+        const activeAng = PART_EMBLEMS[ch].ang;
+
+        emblemCtx.strokeStyle = c.grid;
+        emblemCtx.lineWidth = 1;
+        emblemCtx.beginPath();
+        emblemCtx.moveTo(cx - R - 20, Math.round(cy) + 0.5); emblemCtx.lineTo(cx + R + 20, Math.round(cy) + 0.5);
+        emblemCtx.moveTo(Math.round(cx) + 0.5, cy - R - 16); emblemCtx.lineTo(Math.round(cx) + 0.5, cy + R + 16);
+        emblemCtx.stroke();
+
+        emblemCtx.beginPath();
+        emblemCtx.setLineDash([3, 3]);
+        emblemCtx.strokeStyle = c.panelBorder;
+        emblemCtx.lineWidth = 1.1;
+        emblemCtx.arc(cx, cy, R, 0, Math.PI * 2);
+        emblemCtx.stroke();
+        emblemCtx.setLineDash([]);
+
+        emblemCtx.beginPath();
+        emblemCtx.strokeStyle = c.grid;
+        emblemCtx.lineWidth = 1;
+        emblemCtx.arc(cx, cy, R * 0.36, 0, Math.PI * 2);
+        emblemCtx.stroke();
+
+        emblemCtx.save();
+        emblemCtx.beginPath();
+        emblemCtx.arc(cx, cy, R - 0.5, 0, Math.PI * 2);
+        emblemCtx.clip();
+
+        for (let k = 0; k < 6; k++) {
+          const base = activeAng + (k * Math.PI) / 3;
+          drawPoincareGeodesic(emblemCtx, cx, cy, R, base - 0.72, base + 0.72, c.bgStroke, 0.85);
+        }
+
+        if (ch === 0) {
+          for (let i = -4; i <= 4; i++) {
+            const u = i / 4;
+            const spread = 0.52 + Math.abs(u) * 0.42;
+            const center = activeAng + (i >= 0 ? Math.PI / 2 : -Math.PI / 2);
+            if (i === 0) drawPoincareGeodesic(emblemCtx, cx, cy, R, activeAng + Math.PI, activeAng, c.output, 1.5);
+            else drawPoincareGeodesic(emblemCtx, cx, cy, R, center - spread, center + spread, c.emblemAccentSoft, 0.9);
+          }
+        } else if (ch === 1) {
+          const rays = 13;
+          for (let i = 0; i < rays; i++) {
+            const u = (i / (rays - 1)) * 2 - 1;
+            const a1 = activeAng + Math.PI + u * 0.94;
+            const deflect = 0.28 + 0.24 * u * u + 0.18 * Math.sin(u * Math.PI);
+            const a2 = activeAng + u * 0.30 + deflect * 0.55;
+            const isCore = Math.abs(u) < 0.22;
+            drawPoincareGeodesic(emblemCtx, cx, cy, R, a1, a2, isCore ? c.output : c.emblemAccentSoft, isCore ? 1.35 : 0.85);
+          }
+        } else if (ch === 2) {
+          for (let i = 0; i < 10; i++) {
+            const u = (i / 9) * 2 - 1;
+            drawPoincareGeodesic(emblemCtx, cx, cy, R, activeAng + Math.PI + u * 1.15, activeAng + u * 0.12, Math.abs(u) < 0.2 ? c.output : c.emblemAccentSoft, Math.abs(u) < 0.2 ? 1.35 : 0.85);
+          }
+          emblemCtx.beginPath();
+          emblemCtx.setLineDash([2, 2]);
+          emblemCtx.strokeStyle = c.output;
+          emblemCtx.lineWidth = 1;
+          emblemCtx.arc(cx + R * 0.26 * Math.cos(activeAng), cy + R * 0.26 * Math.sin(activeAng), R * 0.24, 0, Math.PI * 2);
+          emblemCtx.stroke();
+          emblemCtx.setLineDash([]);
+        } else {
+          const f1x = cx + R * 0.42 * Math.cos(activeAng + 0.65);
+          const f1y = cy + R * 0.42 * Math.sin(activeAng + 0.65);
+          const f2x = cx + R * 0.42 * Math.cos(activeAng - 0.65);
+          const f2y = cy + R * 0.42 * Math.sin(activeAng - 0.65);
+          for (let k = 1; k <= 5; k++) {
+            const rr = k * (R * 0.22);
+            emblemCtx.beginPath();
+            emblemCtx.strokeStyle = k === 2 ? c.output : c.emblemAccentSoft;
+            emblemCtx.lineWidth = k === 2 ? 1.15 : 0.8;
+            emblemCtx.arc(f1x, f1y, rr, 0, Math.PI * 2);
+            emblemCtx.stroke();
+            emblemCtx.beginPath();
+            emblemCtx.arc(f2x, f2y, rr, 0, Math.PI * 2);
+            emblemCtx.stroke();
+          }
+          drawPoincareGeodesic(emblemCtx, cx, cy, R, activeAng + Math.PI, activeAng, c.output, 1.3);
+        }
+
+        emblemCtx.restore();
+
+        emblemCtx.beginPath();
+        emblemCtx.arc(cx, cy, 3, 0, Math.PI * 2);
+        emblemCtx.fillStyle = c.input;
+        emblemCtx.fill();
+
+        PART_EMBLEMS.forEach((nd, idx) => {
+          const nx = cx + R * Math.cos(nd.ang);
+          const ny = cy + R * Math.sin(nd.ang);
+          const isAct = idx === ch;
+          const isHov = idx === state.emblemHover;
+
+          emblemCtx.beginPath();
+          emblemCtx.arc(nx, ny, isAct ? 5.2 : (isHov ? 4.4 : 3.6), 0, Math.PI * 2);
+          emblemCtx.fillStyle = isAct ? c.output : c.canvasBg;
+          emblemCtx.fill();
+          emblemCtx.strokeStyle = (isAct || isHov) ? c.output : c.input;
+          emblemCtx.lineWidth = 1.5;
+          emblemCtx.stroke();
+
+          const lx = cx + (R + 15) * Math.cos(nd.ang);
+          const ly = cy + (R + 14) * Math.sin(nd.ang);
+          emblemCtx.font = `${isAct ? '600' : '400'} 11px "JetBrains Mono", monospace`;
+          emblemCtx.fillStyle = (isAct || isHov) ? c.output : c.tickText;
+          emblemCtx.textAlign = 'center';
+          emblemCtx.textBaseline = 'middle';
+          emblemCtx.fillText(nd.symbol, lx, ly);
+        });
+
+        emblemCaption.innerHTML = PART_EMBLEMS[ch].caption;
+      }
+
+      function hitTestEmblemNode(px, py) {
+        const rect = emblemCanvas.getBoundingClientRect();
+        const cx = rect.width * 0.5, cy = rect.height * 0.5;
+        const R = Math.min(rect.width, rect.height) * 0.375;
+        let hit = -1, best = 24;
+        PART_EMBLEMS.forEach((nd, idx) => {
+          const d = Math.hypot(px - (cx + R * Math.cos(nd.ang)), py - (cy + R * Math.sin(nd.ang)));
+          if (d < best) { best = d; hit = idx; }
+        });
+        return hit;
+      }
+
+      emblemCanvas.addEventListener('pointermove', (e) => {
+        const rect = emblemCanvas.getBoundingClientRect();
+        const hit = hitTestEmblemNode(e.clientX - rect.left, e.clientY - rect.top);
+        if (hit !== state.emblemHover) {
+          state.emblemHover = hit;
+          renderHeroEmblem(MODES[state.mode]);
+        }
+      });
+
+      emblemCanvas.addEventListener('pointerleave', () => {
+        if (state.emblemHover !== -1) {
+          state.emblemHover = -1;
+          renderHeroEmblem(MODES[state.mode]);
+        }
+      });
+
+      emblemCanvas.addEventListener('click', (e) => {
+        const rect = emblemCanvas.getBoundingClientRect();
+        const hit = hitTestEmblemNode(e.clientX - rect.left, e.clientY - rect.top);
+        if (hit !== -1) {
+          state.emblemIdx = hit;
+          renderHeroEmblem(MODES[state.mode]);
+        }
+      });
+
+      /* ======================================================================
+         8. MAIN SIMULATOR CANVAS 2D RENDERER
+         ====================================================================== */
+      function computeLayout(width, height) {
+        const padLeft = width < 480 ? 40 : 48;
+        const padRight = 18, padTop = 16, padBottom = 22, gap = 34;
+        const availH = height - padTop - padBottom - gap;
+        const topH = Math.round(availH * 0.52);
+        const botH = availH - topH;
+        const plotW = Math.max(120, width - padLeft - padRight);
+        const fn = FUNCTIONS[state.fnKey];
+
+        const top = { x: padLeft, y: padTop, w: plotW, h: topH, yMin: fn.yRangeTop[0], yMax: fn.yRangeTop[1] };
+        const bot = { x: padLeft, y: padTop + topH + gap, w: plotW, h: botH, yMin: fn.yRangeBot[0], yMax: fn.yRangeBot[1] };
+
+        const xToPx = (x) => top.x + ((x - X_DOMAIN[0]) / (X_DOMAIN[1] - X_DOMAIN[0])) * top.w;
+        const pxToX = (px) => X_DOMAIN[0] + ((px - top.x) / top.w) * (X_DOMAIN[1] - X_DOMAIN[0]);
+        const yToPx = (box, y) => box.y + box.h - ((y - box.yMin) / (box.yMax - box.yMin)) * box.h;
+        return { width, height, top, bot, xToPx, pxToX, yToPx };
+      }
+
+      function resizeMainCanvas() {
+        const rect = canvasStage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const w = Math.max(1, Math.floor(rect.width));
+        const h = Math.max(1, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        layoutCache = computeLayout(w, h);
+      }
+
+      function drawCornerCrosshairs(box, color) {
+        const m = 8, arm = 3.5;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        [[box.x + m, box.y + m], [box.x + box.w - m, box.y + m], [box.x + m, box.y + box.h - m], [box.x + box.w - m, box.y + box.h - m]].forEach(([cx, cy]) => {
+          const rx = Math.round(cx) + 0.5, ry = Math.round(cy) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(rx - arm, ry); ctx.lineTo(rx + arm, ry);
+          ctx.moveTo(rx, ry - arm); ctx.lineTo(rx, ry + arm);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function drawGridAndAxes(box, layout, c, panelLabel, labelColor) {
+        const { xToPx, yToPx } = layout;
+        ctx.fillStyle = c.panelBg;
+        ctx.fillRect(box.x, box.y, box.w, box.h);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(box.x, box.y, box.w, box.h);
+        ctx.clip();
+
+        ctx.lineWidth = 1;
+        [-Math.PI, -Math.PI / 2, 0, Math.PI / 2, Math.PI].forEach((tx) => {
+          const px = Math.round(xToPx(tx)) + 0.5;
+          ctx.beginPath();
+          ctx.strokeStyle = tx === 0 ? c.axis : c.grid;
+          ctx.moveTo(px, box.y); ctx.lineTo(px, box.y + box.h);
+          ctx.stroke();
+        });
+
+        const yStart = Math.ceil(box.yMin), yEnd = Math.floor(box.yMax);
+        for (let yv = yStart; yv <= yEnd; yv++) {
+          const py = Math.round(yToPx(box, yv)) + 0.5;
+          ctx.beginPath();
+          ctx.strokeStyle = yv === 0 ? c.axis : c.grid;
+          ctx.moveTo(box.x, py); ctx.lineTo(box.x + box.w, py);
+          ctx.stroke();
+
+          if (yv === 0) {
+            ctx.strokeStyle = c.reticle;
+            for (let k = -12; k <= 12; k++) {
+              const rx = Math.round(xToPx(k * Math.PI / 8)) + 0.5;
+              const len = k % 4 === 0 ? 5 : (k % 2 === 0 ? 3.5 : 2);
+              ctx.beginPath();
+              ctx.moveTo(rx, py - len); ctx.lineTo(rx, py + len);
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.restore();
+
+        drawCornerCrosshairs(box, c.reticle);
+
+        ctx.strokeStyle = c.panelBorder;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
+
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = c.tickText;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let yv = yStart; yv <= yEnd; yv++) {
+          const py = yToPx(box, yv);
+          if (py > box.y + 8 && py < box.y + box.h - 8) {
+            ctx.fillText(yv === 0 ? '0' : (yv > 0 ? `+${yv}` : `−${Math.abs(yv)}`), box.x - 8, py);
+          }
+        }
+
+        ctx.font = '600 10.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = labelColor;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(panelLabel, box.x + 18, box.y + 7);
+      }
+
+      function drawCurve(box, layout, fnEval, strokeColor, fillColor, lineWidth, dash = []) {
+        const { xToPx, yToPx } = layout;
+        const samples = Math.max(260, Math.round(box.w * 0.8));
+        const dx = (X_DOMAIN[1] - X_DOMAIN[0]) / samples;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(box.x + 1, box.y + 1, box.w - 2, box.h - 2);
+        ctx.clip();
+
+        if (fillColor) {
+          const yZero = clamp(yToPx(box, 0), box.y, box.y + box.h);
+          ctx.beginPath();
+          for (let i = 0; i <= samples; i++) {
+            const x = X_DOMAIN[0] + i * dx;
+            const px = xToPx(x), py = yToPx(box, fnEval(x));
+            if (i === 0) ctx.moveTo(px, yZero);
+            ctx.lineTo(px, py);
+          }
+          ctx.lineTo(xToPx(X_DOMAIN[1]), yZero);
+          ctx.closePath();
+          ctx.fillStyle = fillColor;
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        for (let i = 0; i <= samples; i++) {
+          const x = X_DOMAIN[0] + i * dx;
+          const px = xToPx(x), py = yToPx(box, fnEval(x));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.setLineDash(dash);
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = lineWidth;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPoint(px, py, radius, fill, stroke, strokeWidth = 2) {
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) {
+          ctx.lineWidth = strokeWidth;
+          ctx.strokeStyle = stroke;
+          ctx.stroke();
+        }
+      }
+
+      function drawMagnifierLens(top, c, m) {
+        const size = top.w < 460 ? 86 : 104;
+        const lx = top.x + top.w - size - 12;
+        const ly = top.y + 12;
+        const zoomSpan = 0.24;
+        const toLX = (x) => lx + ((x - (m.x0 - zoomSpan)) / (2 * zoomSpan)) * size;
+        const toLY = (y) => ly + size - ((y - (m.fx0 - zoomSpan)) / (2 * zoomSpan)) * size;
+
+        ctx.save();
+        ctx.fillStyle = c.panelBg;
+        ctx.fillRect(lx, ly, size, size);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(lx + 1, ly + 1, size - 2, size - 2);
+        ctx.clip();
+
+        const cx = lx + size / 2, cy = ly + size / 2;
+        ctx.strokeStyle = c.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(Math.round(cx) + 0.5, ly); ctx.lineTo(Math.round(cx) + 0.5, ly + size);
+        ctx.moveTo(lx, Math.round(cy) + 0.5); ctx.lineTo(lx + size, Math.round(cy) + 0.5);
+        ctx.stroke();
+
+        if (state.showTangent) {
+          ctx.beginPath();
+          ctx.strokeStyle = c.tangent;
+          ctx.lineWidth = 1.5;
+          ctx.moveTo(toLX(m.x0 - zoomSpan), toLY(m.fx0 - m.dfx0 * zoomSpan));
+          ctx.lineTo(toLX(m.x0 + zoomSpan), toLY(m.fx0 + m.dfx0 * zoomSpan));
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = c.secant;
+        ctx.lineWidth = 1.4;
+        ctx.moveTo(toLX(m.x0 - zoomSpan), toLY(m.yA + m.secant * (m.x0 - zoomSpan - m.xA)));
+        ctx.lineTo(toLX(m.x0 + zoomSpan), toLY(m.yA + m.secant * (m.x0 + zoomSpan - m.xA)));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        for (let i = 0; i <= 60; i++) {
+          const x = (m.x0 - zoomSpan) + (2 * zoomSpan) * (i / 60);
+          const px = toLX(x), py = toLY(m.fn.f(x));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = c.input;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        if (Math.abs(m.xB - m.x0) <= zoomSpan) drawPoint(toLX(m.xB), toLY(m.yB), 3.6, c.pointCenter, c.secant, 1.8);
+        drawPoint(cx, cy, 3.8, c.input, c.pointCenter, 1.6);
+        ctx.restore();
+
+        ctx.strokeStyle = c.aux;
+        ctx.lineWidth = 1.25;
+        ctx.strokeRect(lx + 0.5, ly + 0.5, size - 1, size - 1);
+        ctx.fillStyle = c.aux;
+        ctx.fillRect(lx, ly, 44, 14);
+        ctx.font = '600 9px "JetBrains Mono", monospace';
+        ctx.fillStyle = c.zoomTagFg;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ZOOM 6×', lx + 4, ly + 7.5);
+        ctx.restore();
+      }
+
+      function updateReadouts(m) {
+        sliderX0.value = state.x0.toFixed(5);
+        sliderH.value = state.h.toFixed(3);
+        badgeX0.textContent = `${fmtSigned(state.x0, 3)} rad`;
+        badgeH.textContent = state.h.toFixed(3);
+
+        valX0.textContent = fmtSigned(m.x0, 3);
+        valX0Pi.textContent = `${fmtSigned(m.x0 / Math.PI, 2)}π rad`;
+        valFx.textContent = fmtSigned(m.fx0, 3);
+        valFxh.textContent = state.scheme === 'centered'
+          ? `Δf = ${fmtSigned(m.yB - m.yA, 3)}`
+          : `f(x₀+h) = ${fmtSigned(m.yB, 3)}`;
+        valSec.textContent = fmtSigned(m.secant, 3);
+        valScheme.textContent = `${state.scheme === 'centered' ? 'Centrada' : 'Adelantada'} · h=${m.h.toFixed(3)}`;
+        valDfx.textContent = fmtSigned(m.dfx0, 3);
+        valErr.textContent = m.error < 0.0001 ? m.error.toExponential(1) : Math.abs(m.error).toFixed(4);
+
+        const conv = m.error < 0.005;
+        valErr.classList.toggle('is-ok', conv);
+        valErrNote.textContent = conv ? 'Convergencia tangente' : 'Converge con h → 0';
+
+        pipeInput.textContent = `f(x) = ${m.fn.labelF}`;
+        pipeOutput.textContent = `Df(x) = ${m.fn.labelDf}`;
+
+        const detent = state.snapLabel || detectDetentLabel(m.x0);
+        snapPill.textContent = detent ? `SNAP · ${detent}` : 'SNAP · LIBRE';
+        snapPill.classList.toggle('is-locked', Boolean(detent));
+      }
+
+      function renderSimulator() {
+        resizeMainCanvas();
+        const c = MODES[state.mode];
+        const m = computeMetrics();
+        updateReadouts(m);
+
+        const layout = layoutCache;
+        const { top, bot, xToPx, yToPx } = layout;
+
+        ctx.fillStyle = c.canvasBg;
+        ctx.fillRect(0, 0, layout.width, layout.height);
+
+        drawGridAndAxes(top, layout, c, `IN  f(x) = ${m.fn.labelF}`, c.input);
+        drawGridAndAxes(bot, layout, c, `OUT Df(x) = ${m.fn.labelDf}`, c.output);
+
+        const gapMidY = top.y + top.h + (bot.y - (top.y + top.h)) / 2;
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = c.tickText;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        DETENTS.forEach((t) => ctx.fillText(t.label, xToPx(t.val), gapMidY));
+
+        const pxX0 = xToPx(m.x0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = c.alignLine;
+        ctx.lineWidth = 1.25;
+        ctx.moveTo(Math.round(pxX0) + 0.5, top.y);
+        ctx.lineTo(Math.round(pxX0) + 0.5, bot.y + bot.h);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = c.canvasBg;
+        ctx.fillRect(pxX0 - 13, gapMidY - 8, 26, 16);
+        ctx.strokeStyle = c.output;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(pxX0 - 12.5, gapMidY - 7.5, 25, 15);
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = c.output;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('x₀', pxX0, gapMidY + 0.5);
+
+        drawCurve(top, layout, m.fn.f, c.input, c.inputFill, 2.2);
+
+        const pxA = xToPx(m.xA), pyA = yToPx(top, m.yA);
+        const pxB = xToPx(m.xB), pyB = yToPx(top, m.yB);
+        const pyX0 = yToPx(top, m.fx0);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(top.x + 1, top.y + 1, top.w - 2, top.h - 2);
+        ctx.clip();
+
+        if (state.showTriangle && Math.abs(pxB - pxA) > 4) {
+          ctx.beginPath();
+          ctx.moveTo(pxA, pyA); ctx.lineTo(pxB, pyA); ctx.lineTo(pxB, pyB); ctx.closePath();
+          ctx.fillStyle = c.triangleFill;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.setLineDash([2, 2]);
+          ctx.strokeStyle = c.triangleStroke;
+          ctx.lineWidth = 1.1;
+          ctx.moveTo(pxA, pyA); ctx.lineTo(pxB, pyA); ctx.lineTo(pxB, pyB);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillStyle = c.labelText;
+          if (Math.abs(pxB - pxA) > 30) {
+            const labelBelow = pyB < pyA;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = labelBelow ? 'top' : 'bottom';
+            ctx.fillText(state.scheme === 'centered' ? '2h' : 'h', (pxA + pxB) / 2, pyA + (labelBelow ? 5 : -5));
+          }
+          if (Math.abs(pyB - pyA) > 22) {
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Δf', pxB + 6, (pyA + pyB) / 2);
+          }
+        }
+
+        if (state.showTangent) {
+          const span = 1.35;
+          ctx.beginPath();
+          ctx.strokeStyle = c.tangent;
+          ctx.lineWidth = 1.7;
+          ctx.moveTo(xToPx(m.x0 - span), yToPx(top, m.fx0 - m.dfx0 * span));
+          ctx.lineTo(xToPx(m.x0 + span), yToPx(top, m.fx0 + m.dfx0 * span));
+          ctx.stroke();
+        }
+
+        const extLeft = m.x0 - 1.6;
+        const extRight = m.x0 + 1.6 + (state.scheme === 'forward' ? m.h : 0);
+        ctx.beginPath();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = c.secant;
+        ctx.lineWidth = 1.55;
+        ctx.moveTo(xToPx(extLeft), yToPx(top, m.yA + m.secant * (extLeft - m.xA)));
+        ctx.lineTo(xToPx(extRight), yToPx(top, m.yA + m.secant * (extRight - m.xA)));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        const inTop = (px, py) => px >= top.x && px <= top.x + top.w && py >= top.y && py <= top.y + top.h;
+        if (state.scheme === 'centered' && inTop(pxA, pyA)) {
+          drawPoint(pxA, pyA, state.hoverHandle === 'h-left' || state.activeDrag === 'h-left' ? 6.5 : 4.8, c.pointCenter, c.secant, 2);
+        }
+        if (inTop(pxB, pyB)) {
+          drawPoint(pxB, pyB, state.hoverHandle === 'h' || state.activeDrag === 'h' ? 6.5 : 5, c.pointCenter, c.secant, 2.2);
+        }
+        if (inTop(pxX0, pyX0)) {
+          drawPoint(pxX0, pyX0, state.hoverHandle === 'x0' || state.activeDrag === 'x0' ? 6.8 : 5.5, c.input, c.pointCenter, 2);
+        }
+
+        if (state.showLens) drawMagnifierLens(top, c, m);
+
+        if (state.showD2) {
+          drawCurve(bot, layout, m.fn.d2f, c.aux, null, 1.5, [4, 4]);
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = c.aux;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`D²f(x) = ${m.fn.labelD2f}`, bot.x + bot.w - 18, bot.y + 7);
+        }
+
+        drawCurve(bot, layout, m.fn.df, c.output, c.outputFill, 2.2);
+
+        const pyDfx = yToPx(bot, m.dfx0);
+        const pySec = yToPx(bot, m.secant);
+
+        if (Math.abs(pySec - pyDfx) > 2) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(bot.x + 1, bot.y + 1, bot.w - 2, bot.h - 2);
+          ctx.clip();
+          ctx.beginPath();
+          ctx.strokeStyle = c.errorStroke;
+          ctx.lineWidth = 2;
+          ctx.moveTo(pxX0, pyDfx); ctx.lineTo(pxX0, pySec);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (pySec >= bot.y && pySec <= bot.y + bot.h) drawPoint(pxX0, pySec, 4.8, c.pointCenter, c.secant, 2);
+        if (pyDfx >= bot.y && pyDfx <= bot.y + bot.h) drawPoint(pxX0, pyDfx, 5.8, c.output, c.pointCenter, 2);
+      }
+
+      /* ======================================================================
+         9. THEME, SHORTCUTS & SIMULATOR CONTROLS
+         ====================================================================== */
+      function setMode(mode, persist = true) {
+        state.mode = mode === 'dark' ? 'dark' : 'light';
+        rootEl.setAttribute('data-mode', state.mode);
+        modeBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.setMode === state.mode ? 'true' : 'false'));
+        if (persist) {
+          try { localStorage.setItem('gl_labs_mode', state.mode); } catch (_) {}
+        }
+        const c = MODES[state.mode];
+        renderBackgroundFrame(c);
+        renderHeroEmblem(c);
+        renderSimulator();
+      }
+
+      modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.setMode)));
+
+      // Keyboard shortcuts: I or Cmd/Ctrl+K opens Index, Esc closes, T toggles theme
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (!state.tocPinned) setTocOpen(!state.tocOpen);
+          else tocSearch.focus();
+          return;
+        }
+        if (e.key === 'Escape' && state.tocOpen) {
+          setTocOpen(false);
+          return;
+        }
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        const k = e.key.toLowerCase();
+        if (k === 'i') {
+          e.preventDefault();
+          if (state.tocPinned) setTocPinned(false);
+          else setTocOpen(!state.tocOpen);
+        } else if (k === 't') {
+          setMode(state.mode === 'light' ? 'dark' : 'light');
+        }
+      });
+
+      function stopAnimation() {
+        if (animFrameId !== null) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+          btnAnimateH.classList.remove('is-running');
+          btnAnimateH.textContent = '▶ h → 0';
+        }
+      }
+
+      function animateTo({ targetX0, targetH, duration = 620 }) {
+        stopAnimation();
+        const sX = state.x0, sH = state.h;
+        const eX = targetX0 !== undefined ? targetX0 : sX;
+        const eH = targetH !== undefined ? targetH : sH;
+        const t0 = performance.now();
+
+        function step(now) {
+          const p = clamp((now - t0) / duration, 0, 1);
+          const ease = 1 - Math.pow(1 - p, 3);
+          state.x0 = sX + (eX - sX) * ease;
+          state.h = sH + (eH - sH) * ease;
+          state.snapLabel = detectDetentLabel(state.x0);
+          renderSimulator();
+          if (p < 1) animFrameId = requestAnimationFrame(step);
+          else {
+            animFrameId = null;
+            btnAnimateH.classList.remove('is-running');
+            btnAnimateH.textContent = '▶ h → 0';
+          }
+        }
+        animFrameId = requestAnimationFrame(step);
+      }
+
+      function runLimitAnimation() {
+        stopAnimation();
+        if (state.h < 0.08) { state.h = 1.25; renderSimulator(); }
+        btnAnimateH.classList.add('is-running');
+        btnAnimateH.textContent = '⋯ h → 0';
+        animateTo({ targetH: H_MIN, duration: 1100 });
+      }
+
+      function clearActivePresets() { presetBtns.forEach((b) => b.classList.remove('is-active')); }
+
+      sliderX0.addEventListener('input', () => { stopAnimation(); clearActivePresets(); state.x0 = applyDetent(parseFloat(sliderX0.value)); renderSimulator(); });
+      sliderH.addEventListener('input', () => { stopAnimation(); clearActivePresets(); state.h = parseFloat(sliderH.value); renderSimulator(); });
+      btnAnimateH.addEventListener('click', () => { clearActivePresets(); runLimitAnimation(); });
+
+      function applyPreset(name) {
+        clearActivePresets();
+        presetBtns.forEach((b) => { if (b.dataset.preset === name) b.classList.add('is-active'); });
+        if (name === 'zero') animateTo({ targetX0: 0, targetH: 0.65, duration: 520 });
+        else if (name === 'peak') animateTo({ targetX0: Math.PI / 2, targetH: 0.60, duration: 540 });
+        else if (name === 'inflect') animateTo({ targetX0: Math.PI, targetH: 0.70, duration: 560 });
+        else if (name === 'wide') animateTo({ targetX0: Math.PI / 4, targetH: 1.35, duration: 500 });
+        else if (name === 'limit') runLimitAnimation();
+      }
+
+      presetBtns.forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+      inlineTriggers.forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.inlinePreset)));
+
+      btnLens.addEventListener('click', () => {
+        state.showLens = !state.showLens;
+        btnLens.setAttribute('aria-pressed', state.showLens ? 'true' : 'false');
+        renderSimulator();
+      });
+
+      btnLabMode.addEventListener('click', () => {
+        state.labOpen = !state.labOpen;
+        btnLabMode.setAttribute('aria-expanded', state.labOpen ? 'true' : 'false');
+        labDrawer.classList.toggle('is-open', state.labOpen);
+      });
+
+      fnBtns.forEach((b) => b.addEventListener('click', () => {
+        state.fnKey = b.dataset.fn;
+        fnBtns.forEach((x) => x.classList.toggle('is-active', x === b));
+        renderSimulator();
+      }));
+
+      schemeBtns.forEach((b) => b.addEventListener('click', () => {
+        state.scheme = b.dataset.scheme;
+        schemeBtns.forEach((x) => x.classList.toggle('is-active', x === b));
+        renderSimulator();
+      }));
+
+      chkTangent.addEventListener('change', () => { state.showTangent = chkTangent.checked; renderSimulator(); });
+      chkTriangle.addEventListener('change', () => { state.showTriangle = chkTriangle.checked; renderSimulator(); });
+      chkD2.addEventListener('change', () => { state.showD2 = chkD2.checked; renderSimulator(); });
+
+      // Direct Canvas Pointer Manipulation
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { px: e.clientX - rect.left, py: e.clientY - rect.top };
+      }
+
+      function hitTestHandle(px, py) {
+        if (!layoutCache) return null;
+        const { top, xToPx, yToPx } = layoutCache;
+        const m = computeMetrics();
+        if (Math.hypot(px - xToPx(m.xB), py - yToPx(top, m.yB)) <= 18) return 'h';
+        if (state.scheme === 'centered' && Math.hypot(px - xToPx(m.xA), py - yToPx(top, m.yA)) <= 18) return 'h-left';
+        if (Math.hypot(px - xToPx(m.x0), py - yToPx(top, m.fx0)) <= 18) return 'x0';
+        return null;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!layoutCache) return;
+        stopAnimation();
+        clearActivePresets();
+        const { px, py } = getPointerPos(e);
+        const hit = hitTestHandle(px, py);
+        state.activeDrag = (hit === 'h' || hit === 'h-left') ? hit : 'x0';
+        canvas.setPointerCapture(e.pointerId);
+        canvas.classList.add('is-dragging');
+        updateFromPointer(px);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!layoutCache) return;
+        const { px, py } = getPointerPos(e);
+        if (state.activeDrag) { updateFromPointer(px); return; }
+        const hit = hitTestHandle(px, py);
+        if (hit !== state.hoverHandle) {
+          state.hoverHandle = hit;
+          canvas.classList.toggle('is-hover-handle', hit !== null);
+          renderSimulator();
+        }
+      });
+
+      function endPointerDrag(e) {
+        if (!state.activeDrag) return;
+        state.activeDrag = null;
+        canvas.classList.remove('is-dragging');
+        if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+        renderSimulator();
+      }
+
+      canvas.addEventListener('pointerup', endPointerDrag);
+      canvas.addEventListener('pointercancel', endPointerDrag);
+
+      function updateFromPointer(px) {
+        const xVal = layoutCache.pxToX(px);
+        if (state.activeDrag === 'h') state.h = clamp(xVal - state.x0, H_MIN, H_MAX);
+        else if (state.activeDrag === 'h-left') state.h = clamp(state.x0 - xVal, H_MIN, H_MAX);
+        else state.x0 = applyDetent(clamp(xVal, X_SLIDER_MIN, X_SLIDER_MAX));
+        renderSimulator();
+      }
+
+      /* ======================================================================
+         10. BOOTSTRAP
+         ====================================================================== */
+      const ro = new ResizeObserver(() => {
+        const c = MODES[state.mode];
+        renderBackgroundFrame(c);
+        renderHeroEmblem(c);
+        renderSimulator();
+      });
+      ro.observe(canvasStage);
+
+      window.addEventListener('resize', () => {
+        if (state.tocPinned && window.innerWidth < 1260) {
+          setTocPinned(false, false);
+        }
+        const c = MODES[state.mode];
+        renderBackgroundFrame(c);
+        renderHeroEmblem(c);
+      });
+
+      renderTocTree('');
+
+      let initialMode = 'light';
+      try {
+        const saved = localStorage.getItem('gl_labs_mode');
+        if (saved === 'dark' || saved === 'light') initialMode = saved;
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) initialMode = 'dark';
+        if (localStorage.getItem('gl_labs_toc_pinned') === '1' && window.innerWidth >= 1260) {
+          setTocPinned(true, false);
+        }
+      } catch (_) {}
+
+      setMode(initialMode, false);
+      updateReadingProgress();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          const c = MODES[state.mode];
+          renderHeroEmblem(c);
+          renderSimulator();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
