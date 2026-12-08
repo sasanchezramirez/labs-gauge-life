@@ -1,0 +1,59 @@
+---
+title: "Trazabilidad y alcance acotado"
+subtitle: "Por qué cada iteración deja una especificación verificable en docs/aidlc/ antes de tocar código fuente."
+---
+
+import VideoCompanion from '@/components/media/VideoCompanion.astro';
+
+Uno de los fallos más frecuentes en iteraciones largas es la **deriva de alcance**: una tarea que comienza como un ajuste estructural termina introduciendo dependencias, refactors oportunistas y cambios de contratos no solicitados.
+
+En AI-DLC, el antídoto combina dos prácticas complementarias: **trazabilidad documental** en `docs/aidlc/` y una frontera explícita entre *qué entra* y *qué NO entra*.
+
+## Estructura de trazabilidad en el repositorio
+
+Cada funcionalidad aprobada conserva su especificación como registro permanente:
+
+```text
+docs/
+├── architecture/
+│   └── arquitectura.md            # Decisiones globales del sistema
+├── ux-ui/
+│   └── definiciones-esteticas.md  # Reglas visuales e interacción
+└── aidlc/
+    ├── estructura-carpetas.md     # Iteración 1: esqueleto base
+    ├── base-navegable.md          # Iteración 2: shell multi-libro
+    └── libros-iniciales-y-shell.md
+```
+
+## Medición formal de deriva de alcance
+
+Si $F_{\text{spec}}$ es el conjunto de archivos declarados en la especificación aprobada y $F_{\text{diff}}$ es el conjunto de archivos efectivamente alterados al terminar la fase de **Construction**, definimos la deriva de alcance $\delta$ como:
+
+$$
+\delta = \frac{|F_{\text{diff}} \setminus F_{\text{spec}}|}{|F_{\text{spec}}|}
+$$
+
+El objetivo de una ejecución disciplinada es mantener $\delta = 0$. Cuando una restricción real del entorno exige tocar un archivo o instalar un paquete fuera de $F_{\text{spec}}$, se solicita autorización explícita y se actualiza el documento en `docs/aidlc/` para preservar la trazabilidad completa.
+
+<VideoCompanion
+  youtubeId="M7lc1UVf-VE"
+  title="Recorrido técnico: trazabilidad y control de alcance en AI-DLC"
+  duration="05:18"
+  chapters={[
+    { time: 0, label: "Por qué falla el código sin spec" },
+    { time: 75, label: "Frontera Qué entra / Qué NO entra" },
+    { time: 210, label: "Actualización trazable ante cambios" },
+  ]}
+/>
+
+## Qué incluir siempre en "Qué NO entra"
+
+Nombrar explícitamente lo excluido tiene tanto valor como listar lo incluido:
+
+- **Dependencias postergadas:** librerías o adaptadores de hosting que todavía no son necesarios.
+- **Capas intactas:** módulos del repositorio que no deben alterarse durante la iteración actual.
+- **Funcionalidades adyacentes:** mejoras atractivas pero ajenas al objetivo de la entrega (que merecen su propio ciclo de Inception).
+
+<aside class="aside-note">
+  <strong>Nota de diseño sobre el video embebido:</strong> el componente <code>&lt;VideoCompanion /&gt;</code> anterior carga <strong>0 KB de JavaScript de YouTube</strong> hasta que el lector pulsa <em>Reproducir</em> o selecciona un timestamp, usando <code>youtube-nocookie.com</code> y manteniendo la proporción estricta <code>16:9</code>.
+</aside>

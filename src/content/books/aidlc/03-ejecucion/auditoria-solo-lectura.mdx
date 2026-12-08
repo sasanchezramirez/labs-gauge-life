@@ -1,0 +1,36 @@
+---
+title: "Auditoría en solo lectura y veredicto"
+subtitle: "Evaluación independiente contra la especificación aprobada, clasificación por severidad y cierre."
+---
+
+La **Fase 3: Review** cierra el ciclo AI-DLC con una regla innegociable: **modo estrictamente de solo lectura**. Durante la auditoría no se "arreglan cositas al vuelo", porque mezclar inspección con edición oculta defectos de proceso y rompe la separación de responsabilidades.
+
+## Las tres dimensiones del checklist
+
+Una auditoría rigurosa contrasta el estado real del repositorio contra la especificación en `docs/aidlc/` evaluando tres ejes:
+
+1. **Cumplimiento del Spec:** verificar que cada requisito aprobado esté implementado y que no exista código, archivos o dependencias fuera de alcance.
+2. **Calidad y tipos:** comprobar ausencia de tipos débiles (`any`), manejo correcto de errores (`try/catch`, fallbacks), y ausencia de fugas de estado o memoria en listeners del navegador.
+3. **Casos borde:** validar comportamiento ante colecciones vacías, entradas inválidas, tamaños de pantalla extremos y preferencias del sistema (`prefers-reduced-motion`, tema claro/oscuro).
+
+## Clasificación de hallazgos y veredicto
+
+Todo hallazgo debe reportarse con referencia concreta al archivo afectado y clasificado por severidad:
+
+| Severidad | Significado | Impacto en el veredicto |
+| :--- | :--- | :--- |
+| **Crítico / Alto** | Rompe compilación, contrato, seguridad o requisito obligatorio del spec | Fuerza `REQUIERE CAMBIOS` |
+| **Medio** | Caso borde sin cubrir, deuda de tipos o desviación menor de alcance | Fuerza `REQUIERE CAMBIOS` |
+| **Bajo / Info** | Mejora opcional o nota documental sin impacto funcional | Permite `APROBADO` con observación |
+
+El cierre formal produce un veredicto binario inequívoco:
+
+$$
+\text{Veredicto} = \begin{cases} \text{APROBADO} & \text{si } H_{\text{crítico}} = H_{\text{alto}} = H_{\text{medio}} = 0 \\[4pt] \text{REQUIERE CAMBIOS} & \text{en cualquier otro caso} \end{cases}
+$$
+
+<aside class="aside-note">
+  <strong>Cierre del ciclo:</strong> con el veredicto <code>APROBADO</code>, la iteración queda lista para hacer <em>commit</em> con trazabilidad completa entre especificación, código y pruebas, habilitando la siguiente ronda de <strong>Inception</strong> sobre una base limpia y verificada.
+</aside>
+
+Con esta sección concluye el recorrido completo por las tres fases de **AI-DLC**. Puedes usar el botón **Índice** (`I` o `⌘K`) para saltar a cualquier capítulo, probar el filtro instantáneo o regresar al catálogo general mediante **← Todos los libros**.

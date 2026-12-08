@@ -71,6 +71,14 @@ const countLabel =
             <li class="catalog-item">
               <a class="catalog-card" href={formatBookHref(book.slug)}>
                 <span class="catalog-vol">{book.vol}</span>
+                <span class="catalog-emblem" aria-hidden="true">
+                  <canvas
+                    width="54"
+                    height="54"
+                    data-emblem-type={book.emblemType}
+                    data-emblem-variant="mini"
+                  />
+                </span>
                 <div class="catalog-card-body">
                   <h2 class="catalog-card-title">{book.title}</h2>
                   <p class="catalog-card-summary">{book.summary}</p>
@@ -90,3 +98,9 @@ const countLabel =
     <a href="https://gaugelife.me">gaugelife.me ↗</a>
   </footer>
 </section>
+
+<script>
+  import { initHyperbolicEmblems } from './HyperbolicEmblem';
+
+  initHyperbolicEmblems();
+</script>

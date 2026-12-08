@@ -1,6 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
 import BookLayout from '@/layouts/BookLayout.astro';
+import ChapterHero from '@/components/shell/ChapterHero.astro';
 import {
   flattenBookSections,
   getAllPublishedBooks,
@@ -52,16 +53,16 @@ const leadText = entry.data.subtitle ?? current.section.subtitle;
   current={current}
   showAllBooksLink={showAllBooksLink}
 >
-  <header class="section-header">
-    <div class="spec-strip">
-      <span>
-        Capítulo {current.chapter.code} · Sección {current.section.code}
-      </span>
-      {current.section.symbol && <span class="spec-accent">{current.section.symbol}</span>}
-    </div>
-    <h1 class="chapter-h1">{entry.data.title}</h1>
-    {leadText && <p class="chapter-lead">{leadText}</p>}
-  </header>
+  <ChapterHero
+    chapterCode={current.chapter.code}
+    sectionCode={current.section.code}
+    title={entry.data.title}
+    subtitle={leadText}
+    symbol={current.section.symbol ?? current.chapter.symbol}
+    partCode={current.part.code}
+    partTitle={current.part.title}
+    emblemType={current.part.emblemType}
+  />
 
   <article class="prose">
     <Content />

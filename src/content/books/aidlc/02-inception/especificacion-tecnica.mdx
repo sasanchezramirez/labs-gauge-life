@@ -1,0 +1,50 @@
+---
+title: "Anatomía de la especificación técnica"
+subtitle: "Contratos, inventario exacto de archivos, casos borde y criterios objetivos de verificación."
+---
+
+El entregable central de **Inception** es un documento conciso en `docs/aidlc/<feature>.md`. No busca convertirse en un tratado burocrático, sino en un **contrato ejecutable** lo bastante preciso como para que tanto el constructor como el auditor puedan contrastar cada línea de código contra él.
+
+## Las cuatro secciones obligatorias
+
+Toda especificación AI-DLC debe cubrir cuatro bloques mínimos:
+
+```markdown
+# Especificación AI-DLC: <nombre-feature>
+
+## 1. Objetivo y Alcance
+- Qué entra (lista concreta)
+- Qué NO entra (frontera explícita)
+
+## 2. Archivos a Crear o Modificar
+- Inventario exacto de rutas y propósito
+
+## 3. Contratos, Interfaces Clave y Casos Borde
+- Tipos TypeScript, rutas, eventos y estados vacíos o inválidos
+
+## 4. Criterios de Verificación
+- Comandos exactos (check, test, build) y evidencias esperadas
+```
+
+## Cobertura de criterios verificables
+
+Si una especificación declara $N$ criterios de verificación $\{c_1, c_2, \dots, c_N\}$ y la validación local aporta evidencia reproducible para $N_{\text{pass}}$ de ellos, la cobertura de cierre queda dada por:
+
+$$
+\text{Cobertura} = \frac{N_{\text{pass}}}{N} \times 100\%
+$$
+
+Solo una especificación con criterios observables —por ejemplo, `npm run check` sin errores, `vitest run` al 100% y verificación exacta de rutas generadas en `dist/`— permite que la fase de **Review** sea objetiva en lugar de una opinión estilística.
+
+## Casos borde que conviene declarar desde el inicio
+
+Incluir los casos borde en la especificación evita soluciones frágiles durante la construcción:
+
+- **Estados vacíos:** listas sin elementos (`BOOKS = []`), secciones sin cuerpo o búsquedas sin coincidencias.
+- **Entradas inválidas o degradadas:** `localStorage` bloqueado, JSON corrupto, números negativos o `NaN` en timestamps.
+- **Accesibilidad y ergonomía:** atajos de teclado que respetan inputs activos y preferencia `prefers-reduced-motion`.
+- **Errores de integridad en build-time:** fallar rápido con un mensaje claro si un manifiesto publicado apunta a un archivo `.mdx` inexistente.
+
+<aside class="aside-note">
+  <strong>Compuerta explícita (Gate):</strong> redactar el archivo en <code>docs/aidlc/</code> no autoriza a programar todavía. La fase de Inception concluye exactamente cuando el agente se detiene y pregunta: <em>"¿Apruebas este plan para pasar a Construcción?"</em>
+</aside>

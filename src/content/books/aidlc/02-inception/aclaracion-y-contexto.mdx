@@ -1,0 +1,36 @@
+---
+title: "Contexto y preguntas de aclaración"
+subtitle: "Reducir incertidumbre arquitectónica antes de diseñar mediante preguntas directas y acotadas."
+---
+
+La fase de **Inception** nunca empieza redactando una especificación a ciegas. Comienza leyendo el estado real del repositorio: documentos de arquitectura, definiciones visuales, contratos existentes, configuración de compilación y pruebas vigentes.
+
+Solo después de leer ese contexto tiene sentido distinguir entre lo que ya está decidido en el proyecto y los vacíos reales que requieren criterio humano.
+
+## Cuándo preguntar y cuándo no
+
+Hacer preguntas genéricas desgasta al interlocutor; asumir decisiones estructurales en silencio genera retrabajo. El equilibrio se logra aplicando un filtro estricto de **máximo 5 preguntas directas**:
+
+| Tipo de incertidumbre | ¿Se pregunta en Inception? | Ejemplo concreto |
+| :--- | :--- | :--- |
+| **Decisión de producto o alcance** | Sí | ¿Los dos libros se publican como `published` o uno en `draft`? |
+| **Contrato de datos o ruta pública** | Sí | ¿Cómo debe comportarse `/` cuando hay 0 libros publicados? |
+| **Convención ya escrita en `docs/`** | No (se hereda) | Paleta A, tokens CSS y columna máxima de `724px` |
+| **Detalle mecánico local** | No (se resuelve en diseño) | Nombre interno de una función auxiliar privada |
+
+## Anatomía de una buena pregunta de aclaración
+
+Para acelerar el diálogo, cada pregunta debe cumplir cuatro propiedades:
+
+1. **Contextualizada:** referencia explícitamente qué dice la documentación o qué falta definir.
+2. **Concreta y acotada:** presenta opciones comparables con consecuencias visibles, en lugar de preguntas abiertas difusas.
+3. **Recomendación transparente:** señala cuál opción encaja mejor con la arquitectura existente y por qué.
+4. **Respetuosa del presupuesto cognitivo:** agrupa todas las dudas en una sola ronda en vez de interrumpir en diez micro-turnos.
+
+<aside class="aside-note">
+  <strong>Principio de aclaración antes de asumir:</strong> una sola ronda de 3 a 5 preguntas bien formuladas suele eliminar más del 90% de la ambigüedad de una funcionalidad y permite que la especificación pase el <em>Gate</em> a la primera revisión.
+</aside>
+
+## Del contexto al diseño verificable
+
+Una vez respondidas las preguntas de aclaración, el agente ya no improvisa: sintetiza las respuestas junto con las restricciones técnicas observadas en el repositorio (por ejemplo, versiones instaladas de Node, TypeScript o Astro) y pasa a redactar la especificación formal en `docs/aidlc/`.

@@ -225,6 +225,9 @@ const currentChapterSlug =
         // Ignorar errores de almacenamiento
       }
       syncControls();
+      window.dispatchEvent(
+        new CustomEvent('labs:toc-pin-change', { detail: { pinned: activePin } }),
+      );
     };
 
     // Sincronizar estado inicial del pin

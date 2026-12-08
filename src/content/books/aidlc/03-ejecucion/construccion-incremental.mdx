@@ -1,0 +1,51 @@
+---
+title: "Construcción incremental verificable"
+subtitle: "Implementación paso a paso sin desviaciones silenciosas ni dependencias fuera de contrato."
+---
+
+import VideoCompanion from '@/components/media/VideoCompanion.astro';
+
+Con la especificación aprobada en `docs/aidlc/`, comienza la **Fase 2: Construction**. Aquí la prioridad ya no es explorar ideas abiertas, sino ejecutar el plan con rigor de ingeniería, pasos pequeños verificables y cero sorpresas.
+
+## Principios operativos de Construction
+
+1. **Ejecución incremental:** agrupar el trabajo en hitos lógicos (contratos, componentes, rutas, pruebas) que puedan verificarse de forma ordenada.
+2. **Cero desviaciones silenciosas:** nunca instalar paquetes no contemplados ni cambiar interfaces públicas sin detenerse a consultar al usuario.
+3. **Validación local real:** ejecutar las herramientas reales del proyecto sobre los archivos producidos, nunca asumir que "debería compilar".
+4. **Reporte de cierre honesto:** resumir exactamente qué archivos cambiaron, qué validaciones pasaron y cualquier limitación observada en el entorno.
+
+## Pipeline local de verificación
+
+Antes de dar por cerrada la construcción, el proyecto valida cuatro capas en secuencia:
+
+```bash
+npm run check   # astro check && tsc --noEmit (tipos estrictos)
+npm run test    # vitest run (lógica pura e integridad)
+npm run build   # astro build (generación 100% estática en dist/)
+```
+
+| Validación | Qué defectos detecta | Umbral de aceptación |
+| :--- | :--- | :--- |
+| `astro check` | Props faltantes, rutas mal tipadas, imports rotos en `.astro` | `0 errors`, `0 warnings` |
+| `tsc --noEmit` | Violaciones de TypeScript estricto, contratos desalineados | `0 errors` |
+| `vitest run` | Regresiones en lógica pura, edge cases y manifiestos | `100%` tests en verde |
+| `astro build` | Errores de Content Layer, MDX/KaTeX o rutas estáticas | Todas las rutas generadas |
+
+## Ejemplo de video colapsable en lectura técnica
+
+Cuando un video es opcional para lectores avanzados que prefieren avanzar solo con el texto, `VideoCompanion` admite `collapsible={true}` para mantenerse plegado por defecto:
+
+<VideoCompanion
+  youtubeId="M7lc1UVf-VE"
+  title="Demo de construcción incremental y validación local"
+  duration="03:45"
+  collapsible={true}
+  chapters={[
+    { time: 0, label: "Plan incremental" },
+    { time: 95, label: "Validación check + test + build" },
+  ]}
+/>
+
+<aside class="aside-note">
+  <strong>Manejo de hallazgos inesperados:</strong> si una versión nueva del framework requiere un paquete adicional (como ocurrió al activar <code>@astrojs/markdown-remark</code> en Astro 7), el agente pausa, informa la causa exacta y espera aprobación antes de instalarlo y actualizar el spec.
+</aside>

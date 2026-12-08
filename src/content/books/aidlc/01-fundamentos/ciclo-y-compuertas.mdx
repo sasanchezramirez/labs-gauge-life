@@ -1,0 +1,38 @@
+---
+title: "El ciclo y sus compuertas"
+subtitle: "Cómo transformar solicitudes abiertas en cambios reproducibles mediante tres fases con aprobación explícita."
+---
+
+El desarrollo asistido por agentes suele degradarse cuando se salta directamente de una intención ambigua a la edición masiva de archivos. **AI-DLC** (*AI-Driven Development Life Cycle*) corrige esa deriva imponiendo una máquina de estados estricta con tres fases separadas por **compuertas explícitas** (*gates*).
+
+En lugar de mezclar descubrimiento, diseño, implementación y auditoría en una sola pasada, cada cambio no trivial transforma una <span class="sem-input">intención inicial $I$</span> en un <span class="sem-output">artefacto verificado $A$</span> a través de transiciones auditables:
+
+$$
+I \xrightarrow{\;\text{Inception}\;} S_{\text{aprobada}} \xrightarrow{\;\text{Construction}\;} \Delta C_{\text{validado}} \xrightarrow{\;\text{Review}\;} V \in \{\text{APROBADO},\;\text{REQUIERE CAMBIOS}\}
+$$
+
+## Las tres fases del ciclo
+
+Cada fase tiene un objetivo único y restricciones claras sobre qué puede modificarse en el repositorio:
+
+| Fase | Permiso de escritura | Artefacto principal | Condición de salida |
+| :--- | :--- | :--- | :--- |
+| **1. Inception** | Solo `docs/aidlc/<feature>.md` | Especificación técnica concisa | Aprobación explícita del usuario (*Gate*) |
+| **2. Construction** | Archivos listados en el spec | Código, pruebas y reporte de cierre | Validaciones locales en verde (`check`, `test`, `build`) |
+| **3. Review** | **Solo lectura** (cero ediciones) | Veredicto con hallazgos por severidad | `APROBADO` o retorno controlado a corrección |
+
+## Por qué importan las compuertas
+
+Una compuerta no es burocracia: es el mecanismo que reduce el costo del error en dos órdenes de magnitud. Corregir una suposición incorrecta en un documento de 60 líneas durante **Inception** toma segundos; deshacer una arquitectura equivocada tras modificar veinte archivos durante **Construction** introduce regresiones y ruido en el historial.
+
+<aside class="aside-note">
+  <strong>Regla de oro de gobernanza:</strong> ante cualquier funcionalidad o refactorización no trivial, nunca se edita código fuente sin una especificación aprobada en <code>docs/aidlc/</code>. Si durante la construcción aparece una dependencia nueva o un cambio de contrato, la ejecución se detiene y se consulta primero.
+</aside>
+
+## Señales de un ciclo saludable
+
+Cuando el equipo y el agente respetan las compuertas, se observan tres efectos inmediatos:
+
+1. **Previsibilidad:** el usuario sabe exactamente qué archivos se crearán o modificarán antes de que ocurra el primer cambio.
+2. **Verificabilidad objetiva:** el criterio de "terminado" deja de ser subjetivo y pasa a expresarse en comandos reproducibles.
+3. **Memoria técnica persistente:** las decisiones acordadas sobreviven al cierre de la sesión de chat porque viven versionadas junto al código.

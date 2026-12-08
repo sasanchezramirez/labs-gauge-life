@@ -6,8 +6,10 @@ import {
   formatBookHref,
   formatProgressCounter,
   formatSectionHref,
+  getAllPublishedBooks,
   getBookBySlug,
   getBookStats,
+  getCurrentHomeMode,
   getFirstSectionHref,
   getHomeMode,
   getPublishedBooks,
@@ -94,16 +96,69 @@ const draftBook: BookManifest = {
   status: 'draft',
 };
 
-describe('Registro maestro inicial sin contenido', () => {
-  it('inicia sin libros registrados y en modo home empty', () => {
-    expect(BOOKS).toEqual([]);
-    expect(getPublishedBooks(BOOKS)).toEqual([]);
-    expect(getHomeMode(BOOKS)).toBe('empty');
+describe('Registro maestro actual de libros publicados', () => {
+  it('expone ambos volúmenes iniciales (libro-1 y aidlc) activando el modo catálogo', () => {
+    const published = getAllPublishedBooks();
+    expect(published.map((book) => book.slug)).toEqual(['libro-1', 'aidlc']);
+    expect(getCurrentHomeMode()).toBe('catalog');
+  });
+
+  it('mantiene integridad exacta entre manifiestos y archivos MDX en disco', () => {
+    const mdxModules = import.meta.glob('/src/content/books/**/*.mdx');
+    const availablePaths = new Set(Object.keys(mdxModules));
+    const bookSlugs = new Set<string>();
+
+    for (const book of BOOKS) {
+      expect(bookSlugs.has(book.slug)).toBe(false);
+      bookSlugs.add(book.slug);
+
+      const flat = flattenBookSections(book);
+      expect(flat.length).toBeGreaterThan(0);
+
+      const sectionSlugs = new Set<string>();
+      for (const item of flat) {
+        expect(sectionSlugs.has(item.section.slug)).toBe(false);
+        sectionSlugs.add(item.section.slug);
+
+        const expectedPath = `/src/content/books/${book.slug}/${item.section.slug}.mdx`;
+        expect(availablePaths.has(expectedPath), `Falta archivo MDX: ${expectedPath}`).toBe(true);
+      }
+    }
+  });
+
+  it('registra exactamente 9 secciones en libro-1 y 6 secciones (2 con video) en aidlc', () => {
+    const libro1 = getBookBySlug('libro-1', BOOKS);
+    const aidlc = getBookBySlug('aidlc', BOOKS);
+
+    expect(libro1).toBeDefined();
+    expect(aidlc).toBeDefined();
+
+    if (libro1) {
+      expect(getBookStats(libro1)).toEqual({
+        partsCount: 2,
+        chaptersCount: 3,
+        sectionsCount: 9,
+        simulatorsCount: 0,
+        videosCount: 0,
+      });
+    }
+
+    if (aidlc) {
+      expect(getBookStats(aidlc)).toEqual({
+        partsCount: 2,
+        chaptersCount: 3,
+        sectionsCount: 6,
+        simulatorsCount: 0,
+        videosCount: 2,
+      });
+    }
   });
 });
 
 describe('Comportamiento condicional multi-libro', () => {
-  it('devuelve empty cuando solo existen libros en draft', () => {
+  it('devuelve empty cuando no hay libros o solo existen libros en draft', () => {
+    expect(getPublishedBooks([])).toEqual([]);
+    expect(getHomeMode([])).toBe('empty');
     expect(getPublishedBooks([draftBook])).toEqual([]);
     expect(getHomeMode([draftBook])).toBe('empty');
   });

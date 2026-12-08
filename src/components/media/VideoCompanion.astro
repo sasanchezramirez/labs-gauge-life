@@ -1,0 +1,184 @@
+---
+import {
+  buildYouTubeThumbnailUrl,
+  buildYouTubeWatchUrl,
+  formatTimestamp,
+  sanitizeSeconds,
+  type VideoChapter,
+} from './videoUtils';
+
+export interface Props {
+  youtubeId: string;
+  title: string;
+  duration: string;
+  chapters?: readonly VideoChapter[];
+  thumbnailUrl?: string;
+  collapsible?: boolean;
+}
+
+const {
+  youtubeId,
+  title,
+  duration,
+  chapters = [],
+  thumbnailUrl,
+  collapsible = false,
+} = Astro.props;
+
+const resolvedThumb = thumbnailUrl ?? buildYouTubeThumbnailUrl(youtubeId);
+const watchUrl = buildYouTubeWatchUrl(youtubeId);
+---
+
+<section
+  class:list={['video-companion', { 'is-collapsed': collapsible }]}
+  data-video-companion
+  data-youtube-id={youtubeId}
+  data-video-title={title}
+  aria-label={`Video explicativo: ${title}`}
+>
+  <div class="video-bar">
+    <div class="video-bar-left">
+      <span class="video-badge">VIDEO · {duration}</span>
+      <span class="video-title">{title}</span>
+    </div>
+
+    <div class="video-bar-right">
+      {
+        collapsible && (
+          <button
+            class="video-collapse-btn"
+            type="button"
+            data-video-collapse
+            aria-expanded="false"
+          >
+            Mostrar
+          </button>
+        )
+      }
+      <a
+        class="video-ext-link"
+        href={watchUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Ver en YouTube ↗
+      </a>
+    </div>
+  </div>
+
+  <div class="video-body" data-video-body hidden={collapsible}>
+    <div class="video-stage" data-video-stage>
+      <img
+        class="video-thumb"
+        src={resolvedThumb}
+        alt={`Miniatura del video: ${title}`}
+        loading="lazy"
+        decoding="async"
+        data-video-thumb
+      />
+      <div class="video-scrim" aria-hidden="true"></div>
+      <button
+        class="video-play-btn"
+        type="button"
+        data-video-play
+        data-start="0"
+        aria-label={`Reproducir video: ${title}`}
+      >
+        <span class="video-play-icon" aria-hidden="true">▶</span>
+        <span>Reproducir</span>
+      </button>
+    </div>
+
+    {
+      chapters.length > 0 && (
+        <div class="video-chapters" role="group" aria-label="Capítulos del video">
+          <span class="video-chapters-label">Capítulos</span>
+          <div class="video-chapters-list">
+            {chapters.map((chapter) => {
+              const safeTime = sanitizeSeconds(chapter.time);
+              return (
+                <button
+                  class="video-chapter-btn"
+                  type="button"
+                  data-video-play
+                  data-start={safeTime}
+                >
+                  <span class="video-chapter-time">{formatTimestamp(safeTime)}</span>
+                  <span>{chapter.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  import { buildYouTubeEmbedUrl } from './videoUtils';
+
+  const initialized = new WeakSet<HTMLElement>();
+
+  function mountVideoCompanions(): void {
+    const widgets = document.querySelectorAll<HTMLElement>('[data-video-companion]');
+
+    widgets.forEach((widget) => {
+      if (initialized.has(widget)) return;
+      initialized.add(widget);
+
+      const youtubeId = widget.dataset.youtubeId ?? '';
+      const title = widget.dataset.videoTitle ?? 'Video explicativo';
+      const body = widget.querySelector<HTMLElement>('[data-video-body]');
+      const stage = widget.querySelector<HTMLElement>('[data-video-stage]');
+      const collapseBtn = widget.querySelector<HTMLButtonElement>('[data-video-collapse]');
+      const thumb = widget.querySelector<HTMLImageElement>('[data-video-thumb]');
+
+      thumb?.addEventListener('error', () => {
+        thumb.hidden = true;
+      });
+
+      const setCollapsed = (collapsed: boolean) => {
+        widget.classList.toggle('is-collapsed', collapsed);
+        if (body) body.hidden = collapsed;
+        if (collapseBtn) {
+          collapseBtn.setAttribute('aria-expanded', String(!collapsed));
+          collapseBtn.textContent = collapsed ? 'Mostrar' : 'Ocultar';
+        }
+      };
+
+      collapseBtn?.addEventListener('click', () => {
+        const nextCollapsed = !widget.classList.contains('is-collapsed');
+        setCollapsed(nextCollapsed);
+      });
+
+      const activatePlayer = (startSeconds: number) => {
+        if (!stage || !youtubeId) return;
+        setCollapsed(false);
+
+        const iframe = document.createElement('iframe');
+        iframe.className = 'video-iframe';
+        iframe.src = buildYouTubeEmbedUrl(youtubeId, startSeconds);
+        iframe.title = title;
+        iframe.allow =
+          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        iframe.allowFullscreen = true;
+
+        stage.replaceChildren(iframe);
+        widget.classList.add('is-playing');
+      };
+
+      widget.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const trigger = target.closest<HTMLButtonElement>('[data-video-play]');
+        if (!trigger) return;
+        const start = Number(trigger.dataset.start ?? '0');
+        activatePlayer(start);
+      });
+    });
+  }
+
+  mountVideoCompanions();
+</script>
