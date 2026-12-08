@@ -1,0 +1,78 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SiteHeader from '@/components/shell/SiteHeader.astro';
+import TocDrawer from '@/components/shell/TocDrawer.astro';
+import {
+  formatProgressCounter,
+  type BookManifest,
+  type FlatSection,
+} from '@/data/books';
+
+export interface Props {
+  book: BookManifest;
+  current: FlatSection;
+  showAllBooksLink: boolean;
+  pageTitle?: string;
+  pageDescription?: string;
+}
+
+const {
+  book,
+  current,
+  showAllBooksLink,
+  pageTitle = `${current.section.code} ${current.section.title} — ${book.title} · labs.gaugelife.me`,
+  pageDescription = current.section.subtitle ?? book.summary,
+} = Astro.props;
+
+const chapterLabel = `Cap. ${current.chapter.code} · ${current.chapter.title}`;
+const sectionLabel = `${current.section.code} ${current.section.title}`;
+const progressCounter = formatProgressCounter(current.index, current.total);
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  bodyClass="has-toc"
+  enableTocPin={true}
+>
+  <TocDrawer
+    book={book}
+    currentSectionSlug={current.section.slug}
+    showAllBooksLink={showAllBooksLink}
+  />
+
+  <SiteHeader
+    homeHref={showAllBooksLink ? '/' : `/${book.slug}/`}
+    showBookBar={true}
+    chapterLabel={chapterLabel}
+    sectionLabel={sectionLabel}
+    progressCounter={progressCounter}
+  />
+
+  <main class="page-shell" id="main-content">
+    <slot />
+
+    <footer class="chapter-footer" aria-label="Navegación entre secciones">
+      {
+        current.prev && (
+          <a class="footer-nav-link" href={current.prev.href}>
+            <span class="footer-nav-dir">← Sección anterior</span>
+            <span class="footer-nav-title">
+              {current.prev.code} {current.prev.title}
+            </span>
+          </a>
+        )
+      }
+      {
+        current.next && (
+          <a class="footer-nav-link is-next" href={current.next.href}>
+            <span class="footer-nav-dir">Siguiente sección →</span>
+            <span class="footer-nav-title">
+              {current.next.code} {current.next.title}
+            </span>
+          </a>
+        )
+      }
+    </footer>
+  </main>
+</BaseLayout>

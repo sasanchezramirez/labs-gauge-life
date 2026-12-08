@@ -1,0 +1,150 @@
+---
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/600.css';
+import '@fontsource/space-grotesk/700.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/400-italic.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/newsreader/400.css';
+import '@fontsource/newsreader/400-italic.css';
+import '@fontsource/newsreader/500-italic.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
+import 'katex/dist/katex.min.css';
+import '@/styles/tokens.css';
+import '@/styles/global.css';
+
+export interface Props {
+  title: string;
+  description?: string;
+  bodyClass?: string;
+  enableTocPin?: boolean;
+}
+
+const {
+  title,
+  description = 'Plataforma de libros web interactivos y simuladores científicos en labs.gaugelife.me.',
+  bodyClass = '',
+  enableTocPin = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es" data-mode="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <slot name="head" />
+    <script is:inline>
+      (() => {
+        let mode = 'light';
+        try {
+          const stored = localStorage.getItem('gl_labs_mode');
+          if (stored === 'light' || stored === 'dark') {
+            mode = stored;
+          } else if (
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+          ) {
+            mode = 'dark';
+          }
+        } catch {
+          // localStorage no disponible
+        }
+        document.documentElement.dataset.mode = mode;
+      })();
+    </script>
+  </head>
+  <body class={bodyClass}>
+    {
+      enableTocPin && (
+        <script is:inline>
+          (() => {
+            try {
+              if (
+                localStorage.getItem('gl_labs_toc_pinned') === '1' &&
+                window.innerWidth >= 1260
+              ) {
+                document.body.classList.add('toc-pinned');
+              }
+            } catch {
+              // localStorage no disponible
+            }
+          })();
+        </script>
+      )
+    }
+
+    <a class="skip-link" href="#main-content">Saltar al contenido</a>
+    <div class="surface-grain" aria-hidden="true"></div>
+
+    <slot />
+
+    <script>
+      type ThemeMode = 'light' | 'dark';
+
+      const MODE_STORAGE_KEY = 'gl_labs_mode';
+
+      function getCurrentMode(): ThemeMode {
+        return document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light';
+      }
+
+      function syncModeButtons(mode: ThemeMode): void {
+        const buttons = document.querySelectorAll<HTMLButtonElement>('[data-set-mode]');
+        buttons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.setMode === mode));
+        });
+      }
+
+      function setMode(mode: ThemeMode, persist = true): void {
+        document.documentElement.dataset.mode = mode;
+        syncModeButtons(mode);
+        if (persist) {
+          try {
+            localStorage.setItem(MODE_STORAGE_KEY, mode);
+          } catch {
+            // Ignorar errores de cuota o modo privado
+          }
+        }
+        window.dispatchEvent(new CustomEvent('labs:theme-change', { detail: { mode } }));
+      }
+
+      function isEditableTarget(target: EventTarget | null): boolean {
+        if (!(target instanceof HTMLElement)) return false;
+        const tag = target.tagName;
+        return (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          target.isContentEditable
+        );
+      }
+
+      syncModeButtons(getCurrentMode());
+
+      document.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const button = target.closest<HTMLButtonElement>('[data-set-mode]');
+        if (!button) return;
+        const nextMode = button.dataset.setMode;
+        if (nextMode === 'light' || nextMode === 'dark') {
+          setMode(nextMode);
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        if (isEditableTarget(event.target)) return;
+        if (event.key === 't' || event.key === 'T') {
+          event.preventDefault();
+          setMode(getCurrentMode() === 'dark' ? 'light' : 'dark');
+        }
+      });
+    </script>
+  </body>
+</html>

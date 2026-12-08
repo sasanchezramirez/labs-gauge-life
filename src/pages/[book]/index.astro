@@ -1,0 +1,74 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SiteHeader from '@/components/shell/SiteHeader.astro';
+import {
+  getAllPublishedBooks,
+  getFirstSectionHref,
+  type BookManifest,
+} from '@/data/books';
+
+export function getStaticPaths() {
+  return getAllPublishedBooks().map((book) => ({
+    params: { book: book.slug },
+    props: { book },
+  }));
+}
+
+export interface Props {
+  book: BookManifest;
+}
+
+const { book } = Astro.props;
+const firstSectionHref = getFirstSectionHref(book);
+---
+
+<BaseLayout title={`${book.title} — labs.gaugelife.me`} description={book.summary}>
+  {
+    firstSectionHref && (
+      <Fragment slot="head">
+        <meta http-equiv="refresh" content={`0;url=${firstSectionHref}`} />
+        <link rel="canonical" href={firstSectionHref} />
+      </Fragment>
+    )
+  }
+
+  <SiteHeader homeHref="/" />
+
+  <main class="page-shell" id="main-content">
+    <section class="state-panel" aria-labelledby="book-entry-title">
+      <div class="state-panel-bar">
+        <span>{book.vol}</span>
+        <span class="spec-accent">
+          {firstSectionHref ? 'INICIANDO LECTURA' : 'EN PREPARACIÓN'}
+        </span>
+      </div>
+      <div class="state-panel-body">
+        <h1 class="state-panel-title" id="book-entry-title">
+          {book.title}
+        </h1>
+        <p class="state-panel-copy">{book.summary}</p>
+        <div class="state-actions">
+          {
+            firstSectionHref ? (
+              <a class="action-link is-primary" href={firstSectionHref}>
+                Comenzar lectura →
+              </a>
+            ) : (
+              <a class="action-link" href="/catalogo">
+                ← Volver al catálogo
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+
+  {
+    firstSectionHref && (
+      <script is:inline define:vars={{ firstSectionHref }}>
+        window.location.replace(firstSectionHref);
+      </script>
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,15 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SiteHeader from '@/components/shell/SiteHeader.astro';
+import CatalogHome from '@/components/shell/CatalogHome.astro';
+import { getAllPublishedBooks } from '@/data/books';
+
+const publishedBooks = getAllPublishedBooks();
+---
+
+<BaseLayout title="Catálogo — labs.gaugelife.me">
+  <SiteHeader homeHref="/" />
+  <main class="page-shell" id="main-content">
+    <CatalogHome books={publishedBooks} />
+  </main>
+</BaseLayout>

@@ -1,0 +1,69 @@
+---
+import { getEntry, render } from 'astro:content';
+import BookLayout from '@/layouts/BookLayout.astro';
+import {
+  flattenBookSections,
+  getAllPublishedBooks,
+  type BookManifest,
+  type FlatSection,
+} from '@/data/books';
+
+export function getStaticPaths() {
+  const publishedBooks = getAllPublishedBooks();
+  const showAllBooksLink = publishedBooks.length > 1;
+
+  return publishedBooks.flatMap((book) =>
+    flattenBookSections(book).map((current) => ({
+      params: {
+        book: book.slug,
+        section: current.section.slug,
+      },
+      props: {
+        book,
+        current,
+        showAllBooksLink,
+      },
+    })),
+  );
+}
+
+export interface Props {
+  book: BookManifest;
+  current: FlatSection;
+  showAllBooksLink: boolean;
+}
+
+const { book, current, showAllBooksLink } = Astro.props;
+const entryId = `${book.slug}/${current.section.slug}`;
+const entry = await getEntry('books', entryId);
+
+if (!entry) {
+  throw new Error(
+    `Falta el archivo de contenido MDX para la sección "${entryId}" dentro de src/content/books/.`,
+  );
+}
+
+const { Content } = await render(entry);
+const leadText = entry.data.subtitle ?? current.section.subtitle;
+---
+
+<BookLayout
+  book={book}
+  current={current}
+  showAllBooksLink={showAllBooksLink}
+>
+  <header class="section-header">
+    <div class="spec-strip">
+      <span>
+        Capítulo {current.chapter.code} · Sección {current.section.code}
+      </span>
+      {current.section.symbol && <span class="spec-accent">{current.section.symbol}</span>}
+    </div>
+    <h1 class="chapter-h1">{entry.data.title}</h1>
+    {leadText && <p class="chapter-lead">{leadText}</p>}
+  </header>
+
+  <article class="prose">
+    <Content />
+  </article>
+</BookLayout>

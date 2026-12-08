@@ -1,0 +1,431 @@
+---
+import {
+  flattenBookSections,
+  formatSectionHref,
+  type BookManifest,
+} from '@/data/books';
+
+export interface Props {
+  book: BookManifest;
+  currentSectionSlug: string;
+  showAllBooksLink: boolean;
+}
+
+const { book, currentSectionSlug, showAllBooksLink } = Astro.props;
+const allSections = flattenBookSections(book);
+const totalSections = allSections.length;
+const currentChapterSlug =
+  allSections.find((item) => item.section.slug === currentSectionSlug)?.chapter.slug ??
+  '';
+---
+
+<div class="toc-scrim" id="toc-scrim" aria-hidden="true"></div>
+
+<aside
+  class="toc-drawer"
+  id="toc-drawer"
+  data-book-slug={book.slug}
+  data-current-section={currentSectionSlug}
+  data-total-sections={totalSections}
+  aria-label={`Índice completo de ${book.title}`}
+>
+  <div class="toc-head">
+    <span class="toc-head-title">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="toc-head-title-text">{book.title}</span>
+    </span>
+    <div class="toc-head-actions">
+      <button
+        class="toc-icon-btn"
+        id="btn-pin-toc"
+        type="button"
+        aria-pressed="false"
+        aria-label="Fijar panel lateral en escritorio"
+        title="Fijar panel lateral en escritorio"
+      >
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M9.5 2.5L13.5 6.5L10.5 9.5L11.5 13L8 9.5L4.5 13L5.5 9.5L2.5 6.5L6.5 2.5Z" />
+        </svg>
+      </button>
+      <button
+        class="toc-icon-btn"
+        id="btn-close-toc"
+        type="button"
+        aria-label="Cerrar índice"
+        title="Cerrar (Esc)"
+      >
+        ×
+      </button>
+    </div>
+  </div>
+
+  {
+    showAllBooksLink && (
+      <div class="toc-return-wrap">
+        <a class="toc-return-link" href="/">
+          ← Todos los libros
+        </a>
+      </div>
+    )
+  }
+
+  <div class="toc-search-wrap">
+    <input
+      class="toc-search"
+      id="toc-search"
+      type="search"
+      placeholder="Filtrar capítulo, sección o símbolo..."
+      autocomplete="off"
+      aria-label="Filtrar índice"
+    />
+  </div>
+
+  <nav class="toc-body" id="toc-tree" aria-label="Capítulos y secciones">
+    {
+      book.parts.map((part) => (
+        <div class="toc-part-group" data-toc-part>
+          <div class="toc-part-label">
+            Parte {part.code} · {part.title}
+          </div>
+          {part.chapters.map((chapter) => {
+            const isCurrentChapter = chapter.slug === currentChapterSlug;
+            const chapterSearch =
+              `${chapter.code} ${chapter.title} ${chapter.symbol}`.toLowerCase();
+
+            return (
+              <div
+                class:list={[
+                  'toc-chapter',
+                  { 'is-open': isCurrentChapter, 'is-current-ch': isCurrentChapter },
+                ]}
+                data-toc-chapter
+                data-default-open={isCurrentChapter ? '1' : '0'}
+                data-search={chapterSearch}
+              >
+                <button
+                  class="toc-chapter-btn"
+                  type="button"
+                  aria-expanded={isCurrentChapter ? 'true' : 'false'}
+                  data-toc-chapter-toggle
+                >
+                  <span class="toc-ch-left">
+                    <span class="toc-symbol" aria-hidden="true">
+                      {chapter.symbol}
+                    </span>
+                    <span class="toc-ch-title">
+                      <span class="toc-ch-num">{chapter.code}</span>
+                      {chapter.title}
+                    </span>
+                  </span>
+                  <span class="toc-chevron" aria-hidden="true">
+                    ›
+                  </span>
+                </button>
+
+                <ul class="toc-sections">
+                  {chapter.sections.map((section) => {
+                    const isActive = section.slug === currentSectionSlug;
+                    const sectionSearch =
+                      `${section.code} ${section.title} ${section.symbol ?? ''}`.toLowerCase();
+
+                    return (
+                      <li data-toc-section-item data-search={sectionSearch}>
+                        <a
+                          class:list={['toc-sec-link', { 'is-active': isActive }]}
+                          href={formatSectionHref(book.slug, section.slug)}
+                          data-section-slug={section.slug}
+                          aria-current={isActive ? 'page' : undefined}
+                        >
+                          <span>
+                            <span class="toc-sec-code">{section.code}</span>
+                            {section.title}
+                          </span>
+                          <span class="toc-visited-dot" aria-hidden="true" />
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      ))
+    }
+
+    <div class="toc-empty" id="toc-empty" hidden>
+      Sin resultados para este filtro.
+    </div>
+  </nav>
+
+  <div class="toc-foot">
+    <div class="toc-foot-row">
+      <span id="toc-progress-label">Progreso · 0 / {totalSections} secciones</span>
+      <span>Tecla I · Esc</span>
+    </div>
+    <div class="toc-mini-bar" aria-hidden="true">
+      <div class="toc-mini-fill" id="toc-mini-fill"></div>
+    </div>
+  </div>
+</aside>
+
+<script>
+  const PIN_STORAGE_KEY = 'gl_labs_toc_pinned';
+  const DESKTOP_PIN_MIN_WIDTH = 1260;
+
+  const drawer = document.getElementById('toc-drawer');
+  const scrim = document.getElementById('toc-scrim');
+  const openBtn = document.getElementById('btn-open-toc');
+  const closeBtn = document.getElementById('btn-close-toc');
+  const pinBtn = document.getElementById('btn-pin-toc');
+  const searchInput = document.getElementById('toc-search') as HTMLInputElement | null;
+  const emptyState = document.getElementById('toc-empty');
+  const progressLabel = document.getElementById('toc-progress-label');
+  const progressFill = document.getElementById('toc-mini-fill');
+  const readingBar = document.getElementById('reading-progress-bar');
+
+  if (drawer) {
+    const bookSlug = drawer.dataset.bookSlug ?? '';
+    const currentSection = drawer.dataset.currentSection ?? '';
+    const totalSections = Number(drawer.dataset.totalSections ?? '0');
+
+    const isWideDesktop = () => window.innerWidth >= DESKTOP_PIN_MIN_WIDTH;
+
+    const syncControls = () => {
+      const isPinned = document.body.classList.contains('toc-pinned') && isWideDesktop();
+      const isOpen = document.body.classList.contains('toc-open') || isPinned;
+      openBtn?.setAttribute('aria-expanded', String(isOpen));
+      pinBtn?.setAttribute('aria-pressed', String(isPinned));
+    };
+
+    const setDrawerOpen = (open: boolean) => {
+      document.body.classList.toggle('toc-open', open);
+      syncControls();
+    };
+
+    const setPinned = (pinned: boolean) => {
+      const activePin = pinned && isWideDesktop();
+      document.body.classList.toggle('toc-pinned', activePin);
+      if (activePin) {
+        document.body.classList.remove('toc-open');
+      }
+      try {
+        localStorage.setItem(PIN_STORAGE_KEY, activePin ? '1' : '0');
+      } catch {
+        // Ignorar errores de almacenamiento
+      }
+      syncControls();
+    };
+
+    // Sincronizar estado inicial del pin
+    try {
+      if (localStorage.getItem(PIN_STORAGE_KEY) === '1' && isWideDesktop()) {
+        document.body.classList.add('toc-pinned');
+      }
+    } catch {
+      // Ignorar errores de almacenamiento
+    }
+    syncControls();
+
+    // Progreso persistido por libro
+    const progressKey = `gl_labs_progress_${bookSlug}`;
+    const visited = new Set<string>();
+    try {
+      const raw = localStorage.getItem(progressKey);
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          parsed.forEach((slug) => {
+            if (typeof slug === 'string') visited.add(slug);
+          });
+        }
+      }
+      if (currentSection) {
+        visited.add(currentSection);
+        localStorage.setItem(progressKey, JSON.stringify([...visited]));
+      }
+    } catch {
+      if (currentSection) visited.add(currentSection);
+    }
+
+    const sectionLinks = drawer.querySelectorAll<HTMLAnchorElement>('[data-section-slug]');
+    let visitedCount = 0;
+    sectionLinks.forEach((link) => {
+      const slug = link.dataset.sectionSlug ?? '';
+      if (visited.has(slug)) {
+        link.classList.add('is-visited');
+        visitedCount += 1;
+      }
+    });
+
+    if (progressLabel) {
+      progressLabel.textContent = `Progreso · ${visitedCount} / ${totalSections} secciones`;
+    }
+    if (progressFill) {
+      const pct = totalSections > 0 ? Math.min(100, (visitedCount / totalSections) * 100) : 0;
+      progressFill.style.width = `${pct.toFixed(1)}%`;
+    }
+
+    // Eventos del Drawer
+    openBtn?.addEventListener('click', () => {
+      if (document.body.classList.contains('toc-pinned') && isWideDesktop()) {
+        setPinned(false);
+        setDrawerOpen(false);
+        return;
+      }
+      setDrawerOpen(!document.body.classList.contains('toc-open'));
+    });
+
+    closeBtn?.addEventListener('click', () => {
+      if (document.body.classList.contains('toc-pinned')) {
+        setPinned(false);
+      }
+      setDrawerOpen(false);
+    });
+
+    scrim?.addEventListener('click', () => setDrawerOpen(false));
+
+    pinBtn?.addEventListener('click', () => {
+      setPinned(!document.body.classList.contains('toc-pinned'));
+    });
+
+    // Acordeón de capítulos
+    drawer.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const toggle = target.closest<HTMLButtonElement>('[data-toc-chapter-toggle]');
+      if (!toggle) return;
+      const chapter = toggle.closest<HTMLElement>('[data-toc-chapter]');
+      if (!chapter) return;
+      const nextOpen = !chapter.classList.contains('is-open');
+      chapter.classList.toggle('is-open', nextOpen);
+      toggle.setAttribute('aria-expanded', String(nextOpen));
+    });
+
+    // Filtro instantáneo por título, número o símbolo
+    const applyFilter = (query: string) => {
+      const normalized = query.trim().toLowerCase();
+      const partGroups = drawer.querySelectorAll<HTMLElement>('[data-toc-part]');
+      let visibleSections = 0;
+
+      partGroups.forEach((partEl) => {
+        const chapters = partEl.querySelectorAll<HTMLElement>('[data-toc-chapter]');
+        let visibleChaptersInPart = 0;
+
+        chapters.forEach((chapterEl) => {
+          const chapterMatches =
+            normalized === '' || (chapterEl.dataset.search ?? '').includes(normalized);
+          const items = chapterEl.querySelectorAll<HTMLElement>('[data-toc-section-item]');
+          const toggle = chapterEl.querySelector<HTMLButtonElement>('[data-toc-chapter-toggle]');
+          let visibleInChapter = 0;
+
+          items.forEach((item) => {
+            const match =
+              chapterMatches || (item.dataset.search ?? '').includes(normalized);
+            item.hidden = !match;
+            if (match) {
+              visibleInChapter += 1;
+              visibleSections += 1;
+            }
+          });
+
+          const showChapter = visibleInChapter > 0;
+          chapterEl.hidden = !showChapter;
+
+          if (showChapter) {
+            visibleChaptersInPart += 1;
+            const shouldOpen =
+              normalized !== '' || chapterEl.dataset.defaultOpen === '1';
+            chapterEl.classList.toggle('is-open', shouldOpen);
+            toggle?.setAttribute('aria-expanded', String(shouldOpen));
+          }
+        });
+
+        partEl.hidden = visibleChaptersInPart === 0;
+      });
+
+      if (emptyState) {
+        emptyState.hidden = visibleSections > 0 || totalSections === 0;
+      }
+    };
+
+    searchInput?.addEventListener('input', () => applyFilter(searchInput.value));
+
+    // Atajos de teclado: I, ⌘K / Ctrl+K, Esc
+    const isEditable = (target: EventTarget | null): boolean => {
+      if (!(target instanceof HTMLElement)) return false;
+      const tag = target.tagName;
+      return (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        target.isContentEditable
+      );
+    };
+
+    document.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setDrawerOpen(true);
+        searchInput?.focus();
+        searchInput?.select();
+        return;
+      }
+
+      if (event.key === 'Escape') {
+        if (document.body.classList.contains('toc-open')) {
+          event.preventDefault();
+          setDrawerOpen(false);
+        }
+        return;
+      }
+
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isEditable(event.target)) return;
+
+      if (event.key === 'i' || event.key === 'I') {
+        event.preventDefault();
+        if (document.body.classList.contains('toc-pinned') && isWideDesktop()) {
+          searchInput?.focus();
+          return;
+        }
+        setDrawerOpen(!document.body.classList.contains('toc-open'));
+      }
+    });
+
+    window.addEventListener('resize', syncControls);
+
+    // Barra de progreso de lectura (2px)
+    if (readingBar) {
+      let ticking = false;
+      const updateReadingBar = () => {
+        ticking = false;
+        const maxScroll =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+        readingBar.style.width = `${(ratio * 100).toFixed(2)}%`;
+      };
+
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(updateReadingBar);
+        }
+      };
+
+      updateReadingBar();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+    }
+  }
+</script>

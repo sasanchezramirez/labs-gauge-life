@@ -1,2 +1,14 @@
 # Configuración local de agentes
 .agents/
+
+# Dependencias y build
+node_modules/
+dist/
+.astro/
+coverage/
+
+# Entorno y sistema
+.env
+.env.*
+!.env.example
+.DS_Store

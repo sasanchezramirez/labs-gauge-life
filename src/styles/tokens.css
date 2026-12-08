@@ -1,0 +1,93 @@
+/* ==========================================================================
+   PALETA A — GRAFITO + NARANJA INTERNACIONAL (CLARO / GRAFITO)
+   Basado en docs/ux-ui/definiciones-esteticas.md
+   ========================================================================== */
+
+:root,
+[data-mode='light'] {
+  --col-max: 724px;
+  --drawer-w: 312px;
+  --radius: 3px;
+  --radius-sm: 2px;
+
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-math: 'Newsreader', 'STIX Two Text', Georgia, serif;
+
+  --transition-theme: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 120ms ease;
+  --transition-drawer: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  --bg: #f2f2ef;
+  --bg-subtle: #e8e8e3;
+  --surface: #fcfcfa;
+  --surface-alt: #f6f6f3;
+  --canvas-bg: #fafaf8;
+  --border: #d4d4ce;
+  --border-strong: #a5a6a0;
+  --hairline: #e2e2dc;
+  --text: #16181c;
+  --text-body: #24272e;
+  --text-muted: #565b64;
+  --text-faint: #848992;
+
+  --input: #1c2026;
+  --input-bg: rgba(28, 32, 38, 0.065);
+  --input-border: rgba(28, 32, 38, 0.24);
+
+  --output: #e84c1e;
+  --output-contrast: #ffffff;
+  --output-bg: rgba(232, 76, 30, 0.085);
+  --output-border: rgba(232, 76, 30, 0.34);
+
+  --aux: #1e5aa8;
+  --secant: #69717e;
+  --ok: #1d7a4f;
+  --track-bg: #dadbd6;
+  --track-border: #bdbfb9;
+  --header-bg: rgba(242, 242, 239, 0.92);
+  --scrim: rgba(22, 24, 28, 0.24);
+  --active-chip-bg: #16181c;
+  --active-chip-fg: #fcfcfa;
+  --grain-opacity: 0.028;
+
+  color-scheme: light;
+}
+
+[data-mode='dark'] {
+  --bg: #141516;
+  --bg-subtle: #1b1c1e;
+  --surface: #1d1e21;
+  --surface-alt: #18191b;
+  --canvas-bg: #151618;
+  --border: #2c2e33;
+  --border-strong: #464952;
+  --hairline: #232529;
+  --text: #eae8e3;
+  --text-body: #d2d0cb;
+  --text-muted: #9b9c9a;
+  --text-faint: #6d7075;
+
+  --input: #e6e4df;
+  --input-bg: rgba(230, 228, 223, 0.085);
+  --input-border: rgba(230, 228, 223, 0.26);
+
+  --output: #f26430;
+  --output-contrast: #141516;
+  --output-bg: rgba(242, 100, 48, 0.13);
+  --output-border: rgba(242, 100, 48, 0.42);
+
+  --aux: #6e9ef2;
+  --secant: #8e929a;
+  --ok: #4db883;
+  --track-bg: #26282c;
+  --track-border: #3b3e45;
+  --header-bg: rgba(20, 21, 22, 0.92);
+  --scrim: rgba(0, 0, 0, 0.52);
+  --active-chip-bg: #eae8e3;
+  --active-chip-fg: #141516;
+  --grain-opacity: 0.036;
+
+  color-scheme: dark;
+}

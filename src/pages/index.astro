@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SiteHeader from '@/components/shell/SiteHeader.astro';
+import CatalogHome from '@/components/shell/CatalogHome.astro';
+import {
+  formatBookHref,
+  getAllPublishedBooks,
+  getCurrentHomeMode,
+} from '@/data/books';
+
+const publishedBooks = getAllPublishedBooks();
+const homeMode = getCurrentHomeMode();
+const singleBook = homeMode === 'single' ? publishedBooks[0] : undefined;
+const singleBookHref = singleBook ? formatBookHref(singleBook.slug) : undefined;
+---
+
+{
+  singleBook && singleBookHref ? (
+    <BaseLayout
+      title={`${singleBook.title} — labs.gaugelife.me`}
+      description={singleBook.summary}
+    >
+      <Fragment slot="head">
+        <meta http-equiv="refresh" content={`0;url=${singleBookHref}`} />
+        <link rel="canonical" href={singleBookHref} />
+      </Fragment>
+
+      <SiteHeader homeHref={singleBookHref} />
+
+      <main class="page-shell" id="main-content">
+        <section class="state-panel" aria-label="Redirección al volumen activo">
+          <div class="state-panel-bar">
+            <span>{singleBook.vol}</span>
+            <span class="spec-accent">REDIRIGIENDO</span>
+          </div>
+          <div class="state-panel-body">
+            <h1 class="state-panel-title">{singleBook.title}</h1>
+            <p class="state-panel-copy">
+              Abriendo el volumen activo. Si la redirección automática no ocurre, continúa
+              directamente con el enlace inferior.
+            </p>
+            <div class="state-actions">
+              <a class="action-link is-primary" href={singleBookHref}>
+                Entrar a {singleBook.title} →
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <script is:inline define:vars={{ singleBookHref }}>
+        window.location.replace(singleBookHref);
+      </script>
+    </BaseLayout>
+  ) : (
+    <BaseLayout title="labs.gaugelife.me — Libros interactivos y simuladores">
+      <SiteHeader homeHref="/" />
+      <main class="page-shell" id="main-content">
+        <CatalogHome books={publishedBooks} />
+      </main>
+    </BaseLayout>
+  )
+}

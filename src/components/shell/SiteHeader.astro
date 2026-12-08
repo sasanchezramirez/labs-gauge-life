@@ -1,0 +1,92 @@
+---
+export interface Props {
+  homeHref?: string;
+  showBookBar?: boolean;
+  chapterLabel?: string;
+  sectionLabel?: string;
+  progressCounter?: string;
+}
+
+const {
+  homeHref = '/',
+  showBookBar = false,
+  chapterLabel = '',
+  sectionLabel = '',
+  progressCounter = '',
+} = Astro.props;
+---
+
+<header class="site-header">
+  <div class="header-top">
+    <div class="brand-group">
+      <a class="brand-title" href={homeHref}>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>labs.gaugelife.me</span>
+      </a>
+      <a class="brand-return" href="https://gaugelife.me">← gaugelife.me</a>
+    </div>
+
+    <div class="mode-switch" role="group" aria-label="Tema visual">
+      <button
+        class="mode-btn"
+        type="button"
+        data-set-mode="light"
+        aria-pressed="true"
+        title="Modo Claro (Tecla T)"
+      >
+        Claro
+      </button>
+      <button
+        class="mode-btn"
+        type="button"
+        data-set-mode="dark"
+        aria-pressed="false"
+        title="Modo Grafito (Tecla T)"
+      >
+        Grafito
+      </button>
+    </div>
+  </div>
+
+  {
+    showBookBar && (
+      <div class="header-sub">
+        <div class="header-sub-inner">
+          <div class="breadcrumb-left">
+            <button
+              class="toc-trigger-btn"
+              id="btn-open-toc"
+              type="button"
+              aria-expanded="false"
+              aria-controls="toc-drawer"
+            >
+              <span aria-hidden="true">☰</span>
+              <span>Índice</span>
+              <span class="toc-kbd">I</span>
+            </button>
+
+            <nav class="breadcrumb-trail" aria-label="Ubicación actual">
+              {chapterLabel && <span class="crumb-cap">{chapterLabel}</span>}
+              {chapterLabel && sectionLabel && (
+                <span class="crumb-sep" aria-hidden="true">
+                  ›
+                </span>
+              )}
+              {sectionLabel && <span class="crumb-sec">{sectionLabel}</span>}
+            </nav>
+          </div>
+
+          {progressCounter && (
+            <div class="header-progress-count" aria-label="Progreso del volumen">
+              {progressCounter}
+            </div>
+          )}
+        </div>
+
+        <div class="reading-progress-track" aria-hidden="true">
+          <div class="reading-progress-bar" id="reading-progress-bar" />
+        </div>
+      </div>
+    )
+  }
+</header>

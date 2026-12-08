@@ -1,0 +1,92 @@
+---
+import { formatBookHref, getBookStats, type BookManifest } from '@/data/books';
+
+export interface Props {
+  books: readonly BookManifest[];
+}
+
+const { books } = Astro.props;
+const countLabel =
+  books.length === 1 ? '1 volumen publicado' : `${books.length} volúmenes publicados`;
+---
+
+<section aria-labelledby="catalog-title">
+  <header class="catalog-header">
+    <div class="spec-strip">
+      <span>labs.gaugelife.me</span>
+      <span class="spec-accent">CATÁLOGO</span>
+    </div>
+    <h1 class="catalog-h1" id="catalog-title">Libros interactivos y simuladores</h1>
+    <p class="catalog-lead">
+      Ediciones técnicas y explicaciones explorables construidas sobre narrativa precisa,
+      notación matemática y simuladores interactivos.
+    </p>
+  </header>
+
+  {
+    books.length === 0 ? (
+      <section class="state-panel" aria-label="Estado del catálogo">
+        <div class="state-panel-bar">
+          <span>CATÁLOGO · 0 VOLÚMENES</span>
+          <span class="spec-accent">PRÓXIMAMENTE</span>
+        </div>
+        <div class="state-panel-body">
+          <h2 class="state-panel-title">Próximamente</h2>
+          <p class="state-panel-copy">
+            La plataforma editorial de <strong>labs.gaugelife.me</strong> aún no tiene
+            volúmenes publicados. Cuando se publique el primer libro, aparecerá aquí y
+            quedará accesible desde su ruta dedicada.
+          </p>
+          <div class="state-panel-meta">
+            <span class="meta-chip">{countLabel}</span>
+            <span class="meta-chip">Paleta A · Tecla T (Claro / Grafito)</span>
+          </div>
+          <div class="state-actions">
+            <a class="action-link" href="https://gaugelife.me">
+              ← Volver a gaugelife.me
+            </a>
+          </div>
+        </div>
+      </section>
+    ) : (
+      <ul class="catalog-list">
+        {books.map((book) => {
+          const stats = getBookStats(book);
+          const metaParts = [
+            `${stats.chaptersCount} ${stats.chaptersCount === 1 ? 'capítulo' : 'capítulos'}`,
+            `${stats.sectionsCount} ${stats.sectionsCount === 1 ? 'sección' : 'secciones'}`,
+          ];
+          if (stats.simulatorsCount > 0) {
+            metaParts.push(
+              `${stats.simulatorsCount} ${stats.simulatorsCount === 1 ? 'simulador' : 'simuladores'}`,
+            );
+          }
+          if (stats.videosCount > 0) {
+            metaParts.push(
+              `${stats.videosCount} ${stats.videosCount === 1 ? 'video' : 'videos'}`,
+            );
+          }
+
+          return (
+            <li class="catalog-item">
+              <a class="catalog-card" href={formatBookHref(book.slug)}>
+                <span class="catalog-vol">{book.vol}</span>
+                <div class="catalog-card-body">
+                  <h2 class="catalog-card-title">{book.title}</h2>
+                  <p class="catalog-card-summary">{book.summary}</p>
+                  <div class="catalog-card-meta">{metaParts.join(' · ')}</div>
+                </div>
+                <span class="catalog-card-cta">Explorar →</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+
+  <footer class="site-footer-meta">
+    <span>labs.gaugelife.me · Edición estática</span>
+    <a href="https://gaugelife.me">gaugelife.me ↗</a>
+  </footer>
+</section>
