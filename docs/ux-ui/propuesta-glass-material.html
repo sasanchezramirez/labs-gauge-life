@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="light" data-accent="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Propuesta Refinada (Material × Liquid Glass) — labs.gaugelife.me</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ========================================================================
+       1. BASE TOKENS — BREATHABLE CANVAS + SELECTIVE LIQUID GLASS CHROME
+       ======================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --col-max: 716px;
+      --drawer-w: 312px;
+      --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --font-math: 'Newsreader', Georgia, serif;
+
+      --r-xl: 24px;
+      --r-lg: 18px;
+      --r-pill: 999px;
+
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --t-theme: 220ms var(--ease-spring);
+      --t-fast: 140ms var(--ease-spring);
+    }
+
+    /* Base Neutrals — Light (Warm Stone Ceramic) */
+    [data-mode="light"] {
+      --bg: #F7F6F2;
+      --surface-tint: #EFECE6;
+      --surface: #FFFFFF;
+      --track: #E4E1D9;
+      --plot-bg: #FFFFFF;
+
+      --text: #18191C;
+      --text-body: #33363D;
+      --text-muted: #6C707A;
+      --text-faint: #969BA5;
+      --rule: rgba(24, 25, 28, 0.085);
+      --rule-strong: rgba(24, 25, 28, 0.14);
+
+      /* Optical Liquid Glass (strictly for floating nav, index sheet, lens & thumbs) */
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-bg-strong: rgba(255, 255, 255, 0.84);
+      --glass-edge: rgba(24, 25, 28, 0.08);
+      --glass-spec-top: rgba(255, 255, 255, 0.94);
+      --glass-spec-bot: rgba(24, 25, 28, 0.05);
+      --glass-shadow:
+        0 10px 28px -10px rgba(24, 25, 28, 0.12),
+        0 2px 6px -2px rgba(24, 25, 28, 0.05);
+      --plot-shadow:
+        0 1px 2px rgba(24, 25, 28, 0.04),
+        0 12px 32px -20px rgba(24, 25, 28, 0.10);
+      --scrim: rgba(24, 25, 28, 0.20);
+      --secant: #7D828D;
+    }
+
+    /* Base Neutrals — Dark (Deep Warm Obsidian) */
+    [data-mode="dark"] {
+      --bg: #121315;
+      --surface-tint: #1B1D21;
+      --surface: #22252B;
+      --track: #2B2F36;
+      --plot-bg: #17191D;
+
+      --text: #F2F1EC;
+      --text-body: #CFD1D6;
+      --text-muted: #8E929C;
+      --text-faint: #626670;
+      --rule: rgba(255, 255, 255, 0.075);
+      --rule-strong: rgba(255, 255, 255, 0.13);
+
+      --glass-bg: rgba(30, 33, 39, 0.68);
+      --glass-bg-strong: rgba(26, 29, 35, 0.86);
+      --glass-edge: rgba(255, 255, 255, 0.10);
+      --glass-spec-top: rgba(255, 255, 255, 0.20);
+      --glass-spec-bot: rgba(0, 0, 0, 0.26);
+      --glass-shadow:
+        0 14px 36px -10px rgba(0, 0, 0, 0.54),
+        0 2px 8px -2px rgba(0, 0, 0, 0.30);
+      --plot-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 14px 34px -20px rgba(0, 0, 0, 0.55);
+      --scrim: rgba(0, 0, 0, 0.52);
+      --secant: #9499A4;
+    }
+
+    /* ========================================================================
+       2. 4 FRESH ACCENT PALETTES (ZERO ORANGE, ZERO BLUE, ZERO NEON)
+       ======================================================================== */
+
+    /* 1. Tinta + Esmeralda Botánica (Default — Calm, Refined, Contemporary) */
+    [data-accent="emerald"][data-mode="light"] {
+      --input: #23262B;
+      --input-tint: rgba(35, 38, 43, 0.07);
+      --output: #167A5F;
+      --output-tint: rgba(22, 122, 95, 0.10);
+      --output-contrast: #FFFFFF;
+      --aux: #8D3B56;
+      --ok: #167A5F;
+    }
+    [data-accent="emerald"][data-mode="dark"] {
+      --input: #E2E0DA;
+      --input-tint: rgba(226, 224, 218, 0.10);
+      --output: #54C4A0;
+      --output-tint: rgba(84, 196, 160, 0.14);
+      --output-contrast: #101513;
+      --aux: #DC84A0;
+      --ok: #54C4A0;
+    }
+
+    /* 2. Salvia Mineral + Ciruela / Borgoña (Material 3 Botanical Duo) */
+    [data-accent="sage-plum"][data-mode="light"] {
+      --input: #266A5B;
+      --input-tint: rgba(38, 106, 91, 0.10);
+      --output: #9E3256;
+      --output-tint: rgba(158, 50, 86, 0.10);
+      --output-contrast: #FFFFFF;
+      --aux: #8B6D26;
+      --ok: #266A5B;
+    }
+    [data-accent="sage-plum"][data-mode="dark"] {
+      --input: #6CC4AE;
+      --input-tint: rgba(108, 196, 174, 0.14);
+      --output: #E47B9D;
+      --output-tint: rgba(228, 123, 157, 0.15);
+      --output-contrast: #191014;
+      --aux: #D6B769;
+      --ok: #6CC4AE;
+    }
+
+    /* 3. Tinta + Carmesí / Granate (Editorial Modern / MOMA / Leica) */
+    [data-accent="crimson"][data-mode="light"] {
+      --input: #23252A;
+      --input-tint: rgba(35, 37, 42, 0.07);
+      --output: #B52945;
+      --output-tint: rgba(181, 41, 69, 0.095);
+      --output-contrast: #FFFFFF;
+      --aux: #2B7059;
+      --ok: #2B7059;
+    }
+    [data-accent="crimson"][data-mode="dark"] {
+      --input: #E5E3DD;
+      --input-tint: rgba(229, 227, 221, 0.10);
+      --output: #EC6B82;
+      --output-tint: rgba(236, 107, 130, 0.15);
+      --output-contrast: #181012;
+      --aux: #6AC2A3;
+      --ok: #6AC2A3;
+    }
+
+    /* 4. Oliva Profundo + Berenjena / Ciruela (Organic Contemporary) */
+    [data-accent="olive-plum"][data-mode="light"] {
+      --input: #4D6829;
+      --input-tint: rgba(77, 104, 41, 0.10);
+      --output: #7D2E64;
+      --output-tint: rgba(125, 46, 100, 0.10);
+      --output-contrast: #FFFFFF;
+      --aux: #8D6534;
+      --ok: #4D6829;
+    }
+    [data-accent="olive-plum"][data-mode="dark"] {
+      --input: #A2C46E;
+      --input-tint: rgba(162, 196, 110, 0.14);
+      --output: #DA82BF;
+      --output-tint: rgba(218, 130, 191, 0.15);
+      --output-contrast: #171015;
+      --aux: #D3AC76;
+      --ok: #A2C46E;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16.5px;
+      line-height: 1.74;
+      transition: background-color var(--t-theme), color var(--t-theme), padding-left 260ms var(--ease-spring);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 1280px) {
+      body.toc-pinned {
+        padding-left: calc(var(--drawer-w) + 16px);
+      }
+    }
+
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-edge);
+      box-shadow:
+        inset 0 1px 0 var(--glass-spec-top),
+        inset 0 -1px 0 var(--glass-spec-bot),
+        var(--glass-shadow);
+    }
+
+    /* ========================================================================
+       3. FLOATING LIQUID GLASS TOP BAR
+       ======================================================================== */
+    .floating-nav-wrap {
+      position: sticky;
+      top: 14px;
+      z-index: 80;
+      max-width: calc(var(--col-max) + 28px);
+      margin: 14px auto 0;
+      padding: 0 14px;
+      pointer-events: none;
+    }
+
+    .floating-nav {
+      pointer-events: auto;
+      border-radius: var(--r-pill);
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .toc-pill-btn {
+      appearance: none;
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), inset 0 1px 0 var(--glass-spec-top);
+      transition: transform var(--t-fast), background-color var(--t-fast), color var(--t-fast);
+    }
+
+    .toc-pill-btn:active { transform: scale(0.97); }
+    .toc-pill-btn[aria-expanded="true"] {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .nav-crumb {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .nav-crumb strong {
+      font-family: var(--font-display);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .nav-crumb-sec {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Discreet 4-dot accent evaluator right inside the floating bar */
+    .accent-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: var(--r-pill);
+      background: var(--surface-tint);
+    }
+
+    .accent-dot {
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-spring), border-color 140ms ease;
+    }
+
+    .accent-dot:hover { transform: scale(1.16); }
+    .accent-dot[aria-pressed="true"] {
+      border-color: var(--text);
+      transform: scale(1.12);
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      padding: 2.5px;
+      border-radius: var(--r-pill);
+      background: var(--surface-tint);
+      gap: 2px;
+    }
+
+    .mode-opt {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      width: 28px;
+      height: 26px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      transition: background-color var(--t-fast), color var(--t-fast);
+    }
+
+    .mode-opt[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
+    }
+
+    .nav-progress-track {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 0;
+      height: 2px;
+      pointer-events: none;
+    }
+
+    .nav-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--output);
+      border-radius: 2px;
+      transition: width 70ms linear;
+    }
+
+    /* ========================================================================
+       4. FLOATING LIQUID GLASS INDEX SHEET
+       ======================================================================== */
+    .toc-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--scrim);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-spring);
+    }
+
+    body.toc-open:not(.toc-pinned) .toc-scrim {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toc-sheet {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      bottom: 14px;
+      width: min(var(--drawer-w), calc(100vw - 28px));
+      z-index: 110;
+      border-radius: var(--r-xl);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-edge);
+      box-shadow: inset 0 1px 0 var(--glass-spec-top), var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(calc(-100% - 28px));
+      transition: transform 260ms var(--ease-spring);
+    }
+
+    body.toc-open .toc-sheet,
+    body.toc-pinned .toc-sheet { transform: translateX(0); }
+
+    .toc-head {
+      padding: 16px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toc-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .toc-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .toc-actions { display: inline-flex; gap: 6px; }
+
+    .circle-btn {
+      appearance: none;
+      border: none;
+      background: var(--surface-tint);
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .circle-btn:hover { color: var(--text); }
+    .circle-btn[aria-pressed="true"] { background: var(--output); color: var(--output-contrast); }
+
+    #btn-pin-toc { display: none; }
+    @media (min-width: 1280px) { #btn-pin-toc { display: inline-flex; } }
+
+    .toc-search-wrap { padding: 0 14px 10px; }
+
+    .toc-search {
+      width: 100%;
+      padding: 8px 13px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--rule);
+      background: var(--surface-tint);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .toc-search::placeholder { color: var(--text-faint); }
+    .toc-search:focus { border-color: var(--output); background: var(--surface); }
+
+    .toc-scroll { flex: 1; overflow-y: auto; padding: 4px 10px 16px; }
+    .toc-part { padding: 12px 10px 5px; font-size: 11px; font-weight: 600; color: var(--text-faint); }
+
+    .toc-ch-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 7px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text);
+    }
+    .toc-ch-btn:hover { background: var(--surface-tint); }
+    .toc-ch-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .toc-sym {
+      width: 26px; height: 26px; border-radius: 8px; background: var(--surface-tint);
+      color: var(--text-muted); font-family: var(--font-math); font-style: italic; font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .toc-chapter.is-current .toc-sym { background: var(--output-tint); color: var(--output); }
+    .toc-ch-name { font-family: var(--font-display); font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .toc-chev { font-size: 12px; color: var(--text-faint); transition: transform 150ms var(--ease-spring); }
+    .toc-chapter.is-open .toc-chev { transform: rotate(90deg); }
+
+    .toc-sec-list { display: none; list-style: none; margin: 2px 0 6px; padding: 0 0 0 10px; }
+    .toc-chapter.is-open .toc-sec-list { display: block; }
+
+    .toc-sec-btn {
+      width: 100%; appearance: none; border: none; background: transparent;
+      padding: 6px 12px; margin: 1px 0; border-radius: var(--r-pill); cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-body); font-size: 13px; color: var(--text-muted); text-align: left;
+    }
+    .toc-sec-btn:hover { background: var(--surface-tint); color: var(--text); }
+    .toc-sec-btn.is-active { background: var(--output-tint); color: var(--output); font-weight: 600; }
+    .toc-sec-num { font-family: var(--font-mono); font-size: 10.5px; opacity: 0.7; margin-right: 6px; }
+    .toc-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--rule-strong); }
+    .toc-sec-btn.is-active .toc-dot { background: var(--output); }
+
+    .toc-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--rule);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toc-foot a { color: var(--text-muted); text-decoration: none; }
+    .toc-foot a:hover { color: var(--text); }
+
+    /* ========================================================================
+       5. OPEN, BREATHABLE READING COLUMN (NO BOXES INSIDE BOXES)
+       ======================================================================== */
+    .page-shell {
+      max-width: var(--col-max);
+      margin: 0 auto;
+      padding: 46px 24px 104px;
+    }
+
+    /* Hero: Clean typography + Physical Liquid Glass Optical Lens */
+    .chapter-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(190px, 0.8fr);
+      gap: 32px;
+      align-items: center;
+      padding-bottom: 38px;
+      margin-bottom: 38px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .chapter-eyebrow {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--output);
+      margin-bottom: 10px;
+    }
+
+    .chapter-h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 4.6vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin: 0 0 14px;
+      color: var(--text);
+    }
+
+    .chapter-lead {
+      font-size: 1.05em;
+      line-height: 1.62;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .lens-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .optical-lens {
+      width: 204px;
+      height: 204px;
+      border-radius: 50%;
+      padding: 8px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border: 1px solid var(--glass-edge);
+      box-shadow:
+        inset 0 2px 3px var(--glass-spec-top),
+        inset 0 -3px 8px var(--glass-spec-bot),
+        0 18px 36px -18px rgba(20, 22, 26, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .optical-lens canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .lens-caption {
+      font-size: 12px;
+      color: var(--text-faint);
+      text-align: center;
+    }
+
+    /* Prose & Open Equation (NO BOX AROUND EQUATION!) */
+    .prose p {
+      margin: 0 0 1.32em;
+      color: var(--text-body);
+    }
+
+    .math {
+      font-family: var(--font-math);
+      font-style: italic;
+      font-size: 1.14em;
+      white-space: nowrap;
+    }
+
+    .math-upright { font-style: normal; }
+
+    .sem-input {
+      color: var(--input);
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: var(--input-tint);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 3px;
+    }
+
+    .sem-output {
+      color: var(--output);
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: var(--output-tint);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 3px;
+    }
+
+    .inline-trigger {
+      appearance: none;
+      border: none;
+      background: var(--output-tint);
+      color: var(--output);
+      font: inherit;
+      font-weight: 500;
+      padding: 1px 7px;
+      margin: 0 1px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color var(--t-fast), color var(--t-fast);
+    }
+
+    .inline-trigger:hover {
+      background: var(--output);
+      color: var(--output-contrast);
+    }
+
+    /* Open Equation: breathes directly on the page without any container box */
+    .equation-open {
+      margin: 34px 0 36px;
+      padding: 6px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      overflow-x: auto;
+    }
+
+    .eq-formula {
+      margin: 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-math);
+      font-size: 1.38em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .eq-lim { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
+    .eq-lim-main { font-style: normal; font-size: 0.92em; }
+    .eq-lim-sub { font-size: 0.58em; margin-top: 3px; color: var(--text-muted); }
+    .eq-frac { display: inline-flex; flex-direction: column; align-items: center; margin: 0 2px; }
+    .eq-frac-num { padding: 0 8px 4px; border-bottom: 1.25px solid currentColor; line-height: 1.15; }
+    .eq-frac-den { padding: 4px 8px 0; line-height: 1.15; }
+    .eq-tag { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+
+    /* ========================================================================
+       6. DE-BOXED SIMULATOR (ONE CLEAN CANVAS + OPEN CONTROLS DIRECTLY ON PAGE)
+       ======================================================================== */
+    .sim-section {
+      margin: 38px 0 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Subtle open legend above the canvas (no outer wrapper box!) */
+    .sim-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .sim-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .leg-line {
+      width: 14px;
+      height: 2.5px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .leg-line.is-in { background: var(--input); }
+    .leg-line.is-out { background: var(--output); }
+    .leg-line.is-sec { border-top: 2px dashed var(--secant); height: 0; }
+
+    .snap-note {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--output);
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+    .snap-note.is-locked { opacity: 1; }
+
+    /* Single Sculpted Canvas Surface */
+    .canvas-surface {
+      position: relative;
+      width: 100%;
+      height: 432px;
+      border-radius: var(--r-xl);
+      background: var(--plot-bg);
+      border: 1px solid var(--rule);
+      box-shadow: var(--plot-shadow);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .canvas-surface canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    .canvas-surface canvas.is-dragging { cursor: grabbing; }
+    .canvas-surface canvas.is-hover-handle { cursor: ew-resize; }
+
+    .canvas-hint {
+      position: absolute;
+      right: 14px;
+      bottom: 12px;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Open Horizontal Readout Strip (NO 5 MINI-CARDS!) */
+    .readout-strip {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 2px 4px 14px;
+      border-bottom: 1px solid var(--rule);
+      flex-wrap: wrap;
+    }
+
+    .ro-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 92px;
+    }
+
+    .ro-label {
+      font-size: 11.5px;
+      color: var(--text-faint);
+    }
+
+    .ro-val {
+      font-family: var(--font-mono);
+      font-size: 15.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .ro-val.is-in { color: var(--input); }
+    .ro-val.is-out { color: var(--output); }
+    .ro-val.is-ok { color: var(--ok); }
+
+    /* Open Sliders Directly on Page (Zero Slider Container Card!) */
+    .sliders-open {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      padding: 0 4px;
+    }
+
+    .slider-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slider-name {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .slider-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-num {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .text-action {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--output);
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .text-action:hover { text-decoration: underline; }
+
+    .range-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 24px;
+    }
+
+    .range-fill {
+      position: absolute;
+      left: 0;
+      height: 6px;
+      border-radius: var(--r-pill);
+      background: var(--input);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .range-fill.is-out { background: var(--output); }
+
+    .m3-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 24px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+
+    .m3-range:focus { outline: none; }
+    .m3-range::-webkit-slider-runnable-track { height: 6px; border-radius: var(--r-pill); background: var(--track); }
+    .m3-range::-moz-range-track { height: 6px; border-radius: var(--r-pill); background: var(--track); }
+
+    /* Tactile Liquid Glass Lens Thumb */
+    .m3-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      margin-top: -8px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--glass-edge);
+      box-shadow:
+        inset 0 1.5px 1px var(--glass-spec-top),
+        0 3px 10px rgba(0, 0, 0, 0.16),
+        0 1px 2px rgba(0, 0, 0, 0.10);
+      transition: transform 140ms var(--ease-spring);
+    }
+
+    .m3-range:hover::-webkit-slider-thumb { transform: scale(1.08); }
+    .m3-range:active::-webkit-slider-thumb { transform: scale(1.16); }
+
+    .m3-range::-moz-range-thumb {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--glass-bg-strong);
+      border: 1.5px solid var(--glass-edge);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-faint);
+      margin-top: -3px;
+    }
+
+    /* Clean Quiet Toolbar (Minimal Pills, No Heavy Borders) */
+    .sim-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .pill-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .quiet-pill {
+      appearance: none;
+      border: none;
+      background: var(--surface-tint);
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      transition: background-color var(--t-fast), color var(--t-fast);
+    }
+
+    .quiet-pill:hover { color: var(--text); }
+    .quiet-pill.is-active { background: var(--text); color: var(--bg); }
+    .quiet-pill.is-toggle[aria-pressed="true"],
+    .quiet-pill.is-toggle[aria-expanded="true"] {
+      background: var(--output);
+      color: var(--output-contrast);
+    }
+
+    /* Open Expandable Lab Section (Separated by subtle rule, not a nested card!) */
+    .lab-open {
+      display: none;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lab-open.is-open { display: flex; }
+
+    .lab-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .lab-label { font-size: 13px; color: var(--text-muted); }
+
+    .seg-pills {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .seg-pill {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+    }
+
+    .seg-pill:hover { background: var(--surface-tint); color: var(--text); }
+    .seg-pill.is-active { background: var(--output-tint); color: var(--output); font-weight: 600; }
+
+    .lab-checks { display: flex; gap: 16px; flex-wrap: wrap; }
+    .check-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-body); cursor: pointer; }
+    .check-label input { accent-color: var(--output); width: 14px; height: 14px; }
+
+    /* ========================================================================
+       7. CLEAN VIDEO EMBED (ZERO OUTER WRAPPER CARD) & EDITORIAL NOTE
+       ======================================================================== */
+    .video-block {
+      margin: 38px 0 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--r-xl);
+      overflow: hidden;
+      background: var(--plot-bg);
+      border: 1px solid var(--rule);
+      box-shadow: var(--plot-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .video-art {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 28% 35%, var(--input-tint), transparent 55%),
+        radial-gradient(circle at 74% 68%, var(--output-tint), transparent 55%),
+        var(--plot-bg);
+    }
+
+    .video-play-lens {
+      position: relative;
+      z-index: 2;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      transition: transform 180ms var(--ease-spring);
+    }
+
+    .video-stage:hover .video-play-lens { transform: scale(1.08); }
+
+    .video-caption-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 4px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .video-caption-bar strong { color: var(--text); font-weight: 600; }
+
+    .ts-links {
+      display: inline-flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ts-btn {
+      appearance: none;
+      border: none;
+      background: none;
+      padding: 0;
+      font: inherit;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .ts-btn span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--output);
+      margin-right: 4px;
+    }
+
+    .ts-btn:hover { color: var(--text); }
+
+    /* Open Editorial Note (Left hairline, ZERO box!) */
+    .editorial-note {
+      margin: 30px 0 36px;
+      padding: 2px 0 2px 18px;
+      border-left: 2.5px solid var(--output);
+      font-size: 0.96em;
+      color: var(--text-muted);
+    }
+
+    .editorial-note strong { color: var(--text); }
+
+    /* Open Footer Navigation (NO CARDS!) */
+    .chapter-footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .footer-link.is-next { text-align: right; }
+    .footer-dir { font-size: 12px; color: var(--text-faint); }
+    .footer-title { font-family: var(--font-display); font-size: 15.5px; font-weight: 600; color: var(--text); transition: color var(--t-fast); }
+    .footer-link:hover .footer-title { color: var(--output); }
+
+    .nav-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translate(-50%, 14px);
+      z-index: 140;
+      padding: 9px 18px;
+      border-radius: var(--r-pill);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 200ms var(--ease-spring);
+    }
+
+    .nav-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ========================================================================
+       8. RESPONSIVE
+       ======================================================================== */
+    @media (max-width: 720px) {
+      .floating-nav-wrap { top: 10px; margin-top: 10px; padding: 0 10px; }
+      .nav-crumb { display: none; }
+      .page-shell { padding: 30px 18px 80px; }
+      .chapter-hero { grid-template-columns: 1fr; gap: 24px; }
+      .optical-lens { width: 176px; height: 176px; }
+      .canvas-surface { height: 386px; }
+      .sliders-open { grid-template-columns: 1fr; gap: 20px; }
+      .ro-item { min-width: 42%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Liquid Glass Index Sheet -->
+  <div class="toc-scrim" id="toc-scrim" aria-hidden="true"></div>
+
+  <aside class="toc-sheet" id="toc-sheet" aria-label="Índice del libro">
+    <div class="toc-head">
+      <div>
+        <span class="toc-title">Atlas de Operadores</span>
+        <span class="toc-sub">labs.gaugelife.me</span>
+      </div>
+      <div class="toc-actions">
+        <button class="circle-btn" id="btn-pin-toc" type="button" aria-pressed="false" title="Fijar panel">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.5 2.5L13.5 6.5L10.5 9.5L11.5 13L8 9.5L4.5 13L5.5 9.5L2.5 6.5L6.5 2.5Z"/>
+          </svg>
+        </button>
+        <button class="circle-btn" id="btn-close-toc" type="button" aria-label="Cerrar">×</button>
+      </div>
+    </div>
+
+    <div class="toc-search-wrap">
+      <input class="toc-search" id="toc-search" type="search" placeholder="Filtrar capítulo o concepto…" autocomplete="off" />
+    </div>
+
+    <nav class="toc-scroll" id="toc-tree" aria-label="Capítulos y secciones"></nav>
+
+    <div class="toc-foot">
+      <a href="https://gaugelife.me">← gaugelife.me</a>
+      <span id="toc-progress-text">4 / 20</span>
+    </div>
+  </aside>
+
+  <div class="nav-toast liquid-glass" id="nav-toast" role="status" aria-live="polite"></div>
+
+  <!-- Floating Liquid Glass Navigation Capsule -->
+  <div class="floating-nav-wrap">
+    <header class="floating-nav liquid-glass">
+      <div class="nav-left">
+        <button class="toc-pill-btn" id="btn-open-toc" type="button" aria-expanded="false" aria-controls="toc-sheet">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h7"/>
+          </svg>
+          <span>Índice</span>
+        </button>
+        <div class="nav-crumb">
+          <strong>Operadores</strong>
+          <span>·</span>
+          <span class="nav-crumb-sec">2.1 Derivada D</span>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <!-- 4 Non-Orange / Non-Blue Accent Swatches to compare live -->
+        <div class="accent-dots" role="group" aria-label="Probar paleta de acento">
+          <button class="accent-dot" type="button" data-set-accent="emerald" aria-pressed="true" style="background:#167A5F" title="1. Tinta + Esmeralda"></button>
+          <button class="accent-dot" type="button" data-set-accent="sage-plum" aria-pressed="false" style="background:linear-gradient(135deg,#266A5B 50%,#9E3256 50%)" title="2. Salvia + Ciruela"></button>
+          <button class="accent-dot" type="button" data-set-accent="crimson" aria-pressed="false" style="background:#B52945" title="3. Tinta + Carmesí"></button>
+          <button class="accent-dot" type="button" data-set-accent="olive-plum" aria-pressed="false" style="background:linear-gradient(135deg,#4D6829 50%,#7D2E64 50%)" title="4. Oliva + Berenjena"></button>
+        </div>
+
+        <div class="mode-pill" role="group" aria-label="Tema claro u oscuro">
+          <button class="mode-opt" type="button" data-set-mode="light" aria-pressed="true" title="Claro">☀</button>
+          <button class="mode-opt" type="button" data-set-mode="dark" aria-pressed="false" title="Oscuro">☾</button>
+        </div>
+      </div>
+
+      <div class="nav-progress-track" aria-hidden="true">
+        <div class="nav-progress-fill" id="nav-progress-fill"></div>
+      </div>
+    </header>
+  </div>
+
+  <!-- ======================================================================
+       OPEN, BREATHABLE READING COLUMN
+       ====================================================================== -->
+  <main class="page-shell">
+
+    <section class="chapter-hero" aria-label="Portada del capítulo">
+      <div>
+        <div class="chapter-eyebrow">Capítulo 2 · Operadores sobre funciones</div>
+        <h1 class="chapter-h1">El operador diferencial <span class="math">D</span></h1>
+        <p class="chapter-lead">
+          De transformar números individuales a transformar funciones completas: la derivada como una lente que mide el ritmo de cambio local en cada punto.
+        </p>
+      </div>
+
+      <div class="lens-col">
+        <div class="optical-lens" title="Haz clic en un nodo del borde para explorar las cuatro partes">
+          <canvas id="emblem-canvas" width="190" height="190" aria-label="Lente hiperbólica del libro"></canvas>
+        </div>
+        <div class="lens-caption" id="lens-caption">Parte I · Cálculo diferencial</div>
+      </div>
+    </section>
+
+    <article class="prose">
+      <p>
+        En el capítulo anterior, un operador tomaba un número real <span class="math">x</span> y devolvía otro número. Al subir un nivel de abstracción, el objeto de entrada es una función completa, como <span class="sem-input"><span class="math">f(x) = <span class="math-upright">sin</span>(x)</span></span>. Al aplicarle el operador diferencial <span class="math">D = d/dx</span> aparece una función nueva: su derivada <span class="sem-output"><span class="math">Df(x) = f'(x) = <span class="math-upright">cos</span>(x)</span></span>.
+      </p>
+
+      <!-- Open Equation (Zero container box!) -->
+      <div class="equation-open" aria-label="Definición del operador diferencial">
+        <div class="eq-formula">
+          <span class="sem-output">(<span class="math">Df</span>)(<span class="math">x</span><sub>0</sub>)</span>
+          <span>=</span>
+          <span class="eq-lim">
+            <span class="eq-lim-main">lim</span>
+            <span class="eq-lim-sub"><span class="math">h</span> → 0</span>
+          </span>
+          <span class="eq-frac">
+            <span class="eq-frac-num">
+              <span class="sem-input"><span class="math">f</span>(<span class="math">x</span><sub>0</sub> + <span class="math">h</span>)</span> − <span class="sem-input"><span class="math">f</span>(<span class="math">x</span><sub>0</sub>)</span>
+            </span>
+            <span class="eq-frac-den"><span class="math">h</span></span>
+          </span>
+        </div>
+        <span class="eq-tag">(2.1)</span>
+      </div>
+
+      <p>
+        Para construir <span class="sem-output"><span class="math">Df</span></span> punto a punto, elegimos <span class="math">x<sub>0</sub></span> y trazamos la secante hasta un vecino a distancia <span class="math">h</span>. Prueba a deslizar hasta la cresta en
+        <button class="inline-trigger" type="button" data-inline-preset="peak"><span class="math">x<sub>0</sub> = π/2</span></button>
+        o haz colapsar el intervalo con
+        <button class="inline-trigger" type="button" data-inline-preset="limit"><span class="math">h → 0</span></button>:
+        el aro de la secante se posa exactamente sobre la curva de salida.
+      </p>
+    </article>
+
+    <!-- ====================================================================
+         DE-BOXED SIMULATOR (ONE CANVAS SURFACE + OPEN CONTROLS)
+         ==================================================================== -->
+    <section class="sim-section" aria-label="Simulador interactivo del operador diferencial">
+      <div class="sim-top-row">
+        <div class="sim-legend">
+          <span class="leg-item"><span class="leg-line is-in"></span><span id="leg-in">f(x) = sin(x)</span></span>
+          <span class="leg-item"><span class="leg-line is-sec"></span>Secante Δf/h</span>
+          <span class="leg-item"><span class="leg-line is-out"></span><span id="leg-out">Df(x) = cos(x)</span></span>
+        </div>
+        <span class="snap-note" id="snap-note"></span>
+      </div>
+
+      <div class="canvas-surface" id="canvas-surface">
+        <canvas id="operator-canvas" aria-label="Gráfica sincronizada de f(x) y Df(x)"></canvas>
+        <div class="canvas-hint liquid-glass">Arrastra x₀ o h</div>
+      </div>
+
+      <!-- Open Horizontal Telemetry (No 5 mini cards!) -->
+      <div class="readout-strip" aria-live="polite">
+        <div class="ro-item">
+          <span class="ro-label">Posición x₀</span>
+          <span class="ro-val" id="val-x0">+0.785</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Entrada f(x₀)</span>
+          <span class="ro-val is-in" id="val-fx">+0.707</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Secante Δf/h</span>
+          <span class="ro-val" id="val-sec">+0.388</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Salida Df(x₀)</span>
+          <span class="ro-val is-out" id="val-dfx">+0.707</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Error</span>
+          <span class="ro-val" id="val-err">0.319</span>
+        </div>
+      </div>
+
+      <!-- Open Sliders Directly on Page (No wrapper box!) -->
+      <div class="sliders-open">
+        <div class="slider-field">
+          <div class="slider-top">
+            <label class="slider-name" for="slider-x0">Posición <span class="math">x<sub>0</sub></span></label>
+            <span class="slider-num" id="badge-x0">+0.25π rad</span>
+          </div>
+          <div class="range-shell">
+            <div class="range-fill" id="fill-x0"></div>
+            <input class="m3-range" id="slider-x0" type="range" min="-3.14159" max="3.14159" step="0.005" value="0.7854" />
+          </div>
+          <div class="range-ticks" aria-hidden="true"><span>−π</span><span>−π/2</span><span>0</span><span>+π/2</span><span>+π</span></div>
+        </div>
+
+        <div class="slider-field">
+          <div class="slider-top">
+            <label class="slider-name" for="slider-h">Paso secante <span class="math">h</span></label>
+            <div class="slider-right">
+              <button class="text-action" id="btn-animate-h" type="button">▶ h → 0</button>
+              <span class="slider-num" id="badge-h">0.750</span>
+            </div>
+          </div>
+          <div class="range-shell">
+            <div class="range-fill is-out" id="fill-h"></div>
+            <input class="m3-range" id="slider-h" type="range" min="0.001" max="1.500" step="0.001" value="0.750" />
+          </div>
+          <div class="range-ticks" aria-hidden="true"><span>0.001</span><span>0.375</span><span>0.750</span><span>1.125</span><span>1.500</span></div>
+        </div>
+      </div>
+
+      <div class="sim-actions">
+        <div class="pill-row">
+          <button class="quiet-pill" type="button" data-preset="zero">x₀ = 0</button>
+          <button class="quiet-pill" type="button" data-preset="peak">x₀ = π/2</button>
+          <button class="quiet-pill" type="button" data-preset="inflect">x₀ = π</button>
+          <button class="quiet-pill" type="button" data-preset="wide">h amplio</button>
+        </div>
+        <div class="pill-row">
+          <button class="quiet-pill is-toggle" id="btn-lens" type="button" aria-pressed="false">Lupa 6×</button>
+          <button class="quiet-pill is-toggle" id="btn-lab-mode" type="button" aria-expanded="false" aria-controls="lab-open">Laboratorio</button>
+        </div>
+      </div>
+
+      <div class="lab-open" id="lab-open">
+        <div class="lab-row">
+          <span class="lab-label">Función de entrada</span>
+          <div class="seg-pills">
+            <button class="seg-pill is-active" type="button" data-fn="sin">sin(x)</button>
+            <button class="seg-pill" type="button" data-fn="cos">cos(x)</button>
+            <button class="seg-pill" type="button" data-fn="cubic">⅛x³ − x</button>
+            <button class="seg-pill" type="button" data-fn="gauss">e^(−x²/2)</button>
+            <button class="seg-pill" type="button" data-fn="harmonic">sin(x)+½sin(2x)</button>
+          </div>
+        </div>
+        <div class="lab-row">
+          <span class="lab-label">Diferencia finita</span>
+          <div class="seg-pills">
+            <button class="seg-pill is-active" type="button" data-scheme="forward">Adelantada O(h)</button>
+            <button class="seg-pill" type="button" data-scheme="centered">Centrada O(h²)</button>
+          </div>
+        </div>
+        <div class="lab-row">
+          <span class="lab-label">Capas</span>
+          <div class="lab-checks">
+            <label class="check-label"><input type="checkbox" id="chk-tangent" checked /><span>Tangente</span></label>
+            <label class="check-label"><input type="checkbox" id="chk-triangle" checked /><span>Triángulo Δf/h</span></label>
+            <label class="check-label"><input type="checkbox" id="chk-d2" /><span>Segunda derivada D²f</span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <article class="prose">
+      <p>
+        Al recorrer un periodo completo, la geometría entre ambos planos se vuelve natural: donde <span class="sem-input"><span class="math">f(x)</span></span> alcanza un extremo local (<span class="math">x<sub>0</sub> = ±π/2</span>), la tangente se nivela y <span class="sem-output"><span class="math">Df(x)</span></span> cruza exactamente por cero.
+      </p>
+
+      <!-- Clean Video Companion (Zero outer wrapper card!) -->
+      <figure class="video-block" aria-label="Video explicativo complementario">
+        <div class="video-stage" id="video-stage" role="button" tabindex="0" aria-label="Reproducir video explicativo">
+          <div class="video-art" aria-hidden="true"></div>
+          <button class="video-play-lens liquid-glass" type="button" aria-label="Reproducir">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.5v13l11-6.5-11-6.5z"/>
+            </svg>
+          </button>
+        </div>
+        <figcaption class="video-caption-bar">
+          <div><strong>Video · 06:42</strong> — Intuición geométrica de la derivada</div>
+          <div class="ts-links">
+            <button class="ts-btn" type="button" data-ts="0:00"><span>0:00</span>Planteamiento</button>
+            <button class="ts-btn" type="button" data-ts="1:15"><span>1:15</span>Secante</button>
+            <button class="ts-btn" type="button" data-ts="3:40"><span>3:40</span>Límite</button>
+          </div>
+        </figcaption>
+      </figure>
+
+      <aside class="editorial-note">
+        <strong>De una pendiente aislada a un operador lineal:</strong> pensar en <span class="math">D</span> como una transformación entre espacios de funciones prepara el terreno para el resto del libro: su inverso acumulado <span class="math">I</span>, el gradiente vectorial <span class="math">∇</span> en <span class="math">ℝ<sup>3</sup></span> y el operador de momento <span class="math">p̂ = −iℏ d/dx</span> en mecánica cuántica.
+      </aside>
+    </article>
+
+    <footer class="chapter-footer">
+      <a class="footer-link" href="#1.3" id="footer-prev">
+        <span class="footer-dir">← Sección anterior</span>
+        <span class="footer-title">1.3 Reflexión y composición</span>
+      </a>
+      <a class="footer-link is-next" href="#2.2" id="footer-next">
+        <span class="footer-dir">Siguiente sección →</span>
+        <span class="footer-title">2.2 Integral acumulada (I)</span>
+      </a>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const BOOK_TOC = [
+        {
+          part: 'Parte I · Escalares y Funciones',
+          chapters: [
+            { id: 'ch1', symbol: 'ℝ', title: 'Operadores en los reales', emblemIdx: 0, sections: [{ code: '1.1', title: 'Traslación', visited: true }, { code: '1.2', title: 'Escalamiento', visited: true }, { code: '1.3', title: 'Reflexión y composición', visited: true }] },
+            { id: 'ch2', symbol: 'D', title: 'Operadores sobre funciones', emblemIdx: 1, sections: [{ code: '2.1', title: 'Operador diferencial D', visited: true, current: true }, { code: '2.2', title: 'Integral acumulada I' }, { code: '2.3', title: 'Segunda derivada D²' }, { code: '2.4', title: 'Autofunciones de D' }] }
+          ]
+        },
+        {
+          part: 'Parte II · Campos y Espectros',
+          chapters: [
+            { id: 'ch3', symbol: '∇', title: 'Operadores vectoriales', emblemIdx: 2, sections: [{ code: '3.1', title: 'El gradiente' }, { code: '3.2', title: 'Divergencia' }, { code: '3.3', title: 'Rotacional' }, { code: '3.4', title: 'Laplaciano' }] },
+            { id: 'ch4', symbol: 'ℱ', title: 'Transformadas e invariantes', emblemIdx: 2, sections: [{ code: '4.1', title: 'Convolución' }, { code: '4.2', title: 'Fourier' }, { code: '4.3', title: 'Espectro' }] }
+          ]
+        },
+        {
+          part: 'Parte III · Mecánica Cuántica',
+          chapters: [
+            { id: 'ch5', symbol: 'ℋ', title: 'Operadores cuánticos', emblemIdx: 3, sections: [{ code: '5.1', title: 'Posición x̂' }, { code: '5.2', title: 'Momento p̂' }, { code: '5.3', title: 'Conmutador' }, { code: '5.4', title: 'Hamiltoniano Ĥ' }] }
+          ]
+        },
+        {
+          part: 'Parte IV · Teoría de Norma',
+          chapters: [
+            { id: 'ch6', symbol: 'Dμ', title: 'Derivada covariante', emblemIdx: 3, sections: [{ code: '6.1', title: 'Invariancia de fase' }, { code: '6.2', title: 'Conexión y curvatura' }] }
+          ]
+        }
+      ];
+
+      const FUNCTIONS = {
+        sin: { labelF: 'sin(x)', labelDf: 'cos(x)', f: (x) => Math.sin(x), df: (x) => Math.cos(x), d2f: (x) => -Math.sin(x), yRangeTop: [-1.5, 1.5], yRangeBot: [-1.5, 1.5] },
+        cos: { labelF: 'cos(x)', labelDf: '−sin(x)', f: (x) => Math.cos(x), df: (x) => -Math.sin(x), d2f: (x) => -Math.cos(x), yRangeTop: [-1.5, 1.5], yRangeBot: [-1.5, 1.5] },
+        cubic: { labelF: '⅛x³ − x', labelDf: '⅜x² − 1', f: (x) => 0.125 * x * x * x - x, df: (x) => 0.375 * x * x - 1, d2f: (x) => 0.75 * x, yRangeTop: [-2.8, 2.8], yRangeBot: [-2.2, 3.8] },
+        gauss: { labelF: 'e^(−x²/2)', labelDf: '−x·e^(−x²/2)', f: (x) => Math.exp(-0.5 * x * x), df: (x) => -x * Math.exp(-0.5 * x * x), d2f: (x) => (x * x - 1) * Math.exp(-0.5 * x * x), yRangeTop: [-0.35, 1.35], yRangeBot: [-1.05, 1.05] },
+        harmonic: { labelF: 'sin(x)+½sin(2x)', labelDf: 'cos(x)+cos(2x)', f: (x) => Math.sin(x) + 0.5 * Math.sin(2 * x), df: (x) => Math.cos(x) + Math.cos(2 * x), d2f: (x) => -Math.sin(x) - 2 * Math.sin(2 * x), yRangeTop: [-1.85, 1.85], yRangeBot: [-2.4, 2.4] }
+      };
+
+      const ACCENT_NAMES = {
+        emerald: 'Tinta + Esmeralda Botánica',
+        'sage-plum': 'Salvia Mineral + Ciruela',
+        crimson: 'Tinta + Carmesí',
+        'olive-plum': 'Oliva + Berenjena'
+      };
+
+      const PART_EMBLEMS = [
+        { symbol: 'ℝ', ang: -Math.PI / 2, caption: 'Parte I · Operadores en los reales' },
+        { symbol: 'D', ang: -Math.PI / 6, caption: 'Parte I · Cálculo diferencial' },
+        { symbol: '∇', ang: Math.PI / 3, caption: 'Parte II · Campos y espectros' },
+        { symbol: 'Ĥ', ang: (5 * Math.PI) / 6, caption: 'Partes III–IV · Cuántica y Norma' }
+      ];
+
+      const X_DOMAIN = [-4.75, 4.75], X_MIN = -Math.PI, X_MAX = Math.PI, H_MIN = 0.001, H_MAX = 1.500;
+      const DETENTS = [{ val: -Math.PI, label: '−π' }, { val: -Math.PI / 2, label: '−π/2' }, { val: 0, label: '0' }, { val: Math.PI / 2, label: '+π/2' }, { val: Math.PI, label: '+π' }];
+
+      const state = {
+        mode: 'light',
+        accent: 'emerald',
+        tocOpen: false,
+        tocPinned: false,
+        openChapters: new Set(['ch2']),
+        emblemIdx: 1,
+        emblemHover: -1,
+        fnKey: 'sin',
+        scheme: 'forward',
+        x0: Math.PI / 4,
+        h: 0.75,
+        showTangent: true,
+        showTriangle: true,
+        showD2: false,
+        showLens: false,
+        labOpen: false,
+        activeDrag: null,
+        hoverHandle: null,
+        snapLabel: null
+      };
+
+      let animId = null, toastTimer = null, layoutCache = null;
+
+      const rootEl = document.documentElement;
+      const modeBtns = document.querySelectorAll('[data-set-mode]');
+      const accentBtns = document.querySelectorAll('[data-set-accent]');
+      const btnOpenToc = document.getElementById('btn-open-toc');
+      const btnCloseToc = document.getElementById('btn-close-toc');
+      const btnPinToc = document.getElementById('btn-pin-toc');
+      const tocScrim = document.getElementById('toc-scrim');
+      const tocSearch = document.getElementById('toc-search');
+      const tocTree = document.getElementById('toc-tree');
+      const tocProgressText = document.getElementById('toc-progress-text');
+      const navProgressFill = document.getElementById('nav-progress-fill');
+      const navToast = document.getElementById('nav-toast');
+
+      const emblemCanvas = document.getElementById('emblem-canvas');
+      const emblemCtx = emblemCanvas.getContext('2d');
+      const lensCaption = document.getElementById('lens-caption');
+
+      const canvasSurface = document.getElementById('canvas-surface');
+      const canvas = document.getElementById('operator-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const legIn = document.getElementById('leg-in');
+      const legOut = document.getElementById('leg-out');
+      const snapNote = document.getElementById('snap-note');
+
+      const sliderX0 = document.getElementById('slider-x0');
+      const sliderH = document.getElementById('slider-h');
+      const fillX0 = document.getElementById('fill-x0');
+      const fillH = document.getElementById('fill-h');
+      const badgeX0 = document.getElementById('badge-x0');
+      const badgeH = document.getElementById('badge-h');
+      const btnAnimateH = document.getElementById('btn-animate-h');
+
+      const valX0 = document.getElementById('val-x0');
+      const valFx = document.getElementById('val-fx');
+      const valSec = document.getElementById('val-sec');
+      const valDfx = document.getElementById('val-dfx');
+      const valErr = document.getElementById('val-err');
+
+      const btnLens = document.getElementById('btn-lens');
+      const btnLabMode = document.getElementById('btn-lab-mode');
+      const labOpenEl = document.getElementById('lab-open');
+      const fnBtns = document.querySelectorAll('[data-fn]');
+      const schemeBtns = document.querySelectorAll('[data-scheme]');
+      const chkTangent = document.getElementById('chk-tangent');
+      const chkTriangle = document.getElementById('chk-triangle');
+      const chkD2 = document.getElementById('chk-d2');
+      const presetBtns = document.querySelectorAll('[data-preset]');
+      const inlineTriggers = document.querySelectorAll('[data-inline-preset]');
+
+      function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+      function fmtSigned(n, d = 3) {
+        const clean = Math.abs(n) < 0.0005 ? 0 : n;
+        return (clean >= 0 ? '+' : '−') + Math.abs(clean).toFixed(d);
+      }
+
+      function showToast(msg) {
+        navToast.textContent = msg;
+        navToast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => navToast.classList.remove('is-visible'), 2200);
+      }
+
+      /* Read active CSS custom properties directly so Canvas stays 100% synced with all 4×2 themes */
+      function getCanvasColors() {
+        const cs = getComputedStyle(rootEl);
+        const isDark = state.mode === 'dark';
+        const input = cs.getPropertyValue('--input').trim();
+        const output = cs.getPropertyValue('--output').trim();
+        const aux = cs.getPropertyValue('--aux').trim();
+        const secant = cs.getPropertyValue('--secant').trim();
+        const plotBg = cs.getPropertyValue('--plot-bg').trim();
+        const tickText = cs.getPropertyValue('--text-faint').trim();
+        return {
+          plotBg, input, output, aux, secant, tickText,
+          grid: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(24,25,28,0.05)',
+          axis: isDark ? 'rgba(255,255,255,0.20)' : 'rgba(24,25,28,0.20)',
+          emblemSoft: isDark ? 'rgba(255,255,255,0.11)' : 'rgba(24,25,28,0.10)',
+          triStroke: isDark ? 'rgba(255,255,255,0.30)' : 'rgba(24,25,28,0.32)',
+          pointCenter: plotBg,
+          contrast: cs.getPropertyValue('--output-contrast').trim()
+        };
+      }
+
+      function hexAlpha(hex, a) {
+        if (!hex.startsWith('#')) return hex;
+        const h = hex.slice(1);
+        const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+        return `rgba(${r},${g},${b},${a})`;
+      }
+
+      /* ---------------- TOC SHEET ---------------- */
+      function renderToc(q = '') {
+        const term = q.trim().toLowerCase();
+        tocTree.innerHTML = '';
+        let total = 0, visited = 0;
+
+        BOOK_TOC.forEach((grp) => {
+          const matched = [];
+          grp.chapters.forEach((ch) => {
+            total += ch.sections.length;
+            visited += ch.sections.filter((s) => s.visited).length;
+            const chHit = !term || ch.title.toLowerCase().includes(term) || ch.symbol.toLowerCase().includes(term);
+            const secs = ch.sections.filter((s) => chHit || s.title.toLowerCase().includes(term) || s.code.includes(term));
+            if (secs.length) matched.push({ ch, secs });
+          });
+          if (!matched.length) return;
+
+          const pEl = document.createElement('div');
+          pEl.className = 'toc-part';
+          pEl.textContent = grp.part;
+          tocTree.appendChild(pEl);
+
+          matched.forEach(({ ch, secs }) => {
+            const isOpen = term.length > 0 || state.openChapters.has(ch.id);
+            const isCurr = ch.sections.some((s) => s.current);
+            const wrap = document.createElement('div');
+            wrap.className = `toc-chapter${isOpen ? ' is-open' : ''}${isCurr ? ' is-current' : ''}`;
+
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'toc-ch-btn';
+            btn.innerHTML = `<span class="toc-ch-left"><span class="toc-sym">${ch.symbol}</span><span class="toc-ch-name">${ch.title}</span></span><span class="toc-chev">›</span>`;
+            btn.addEventListener('click', () => {
+              if (state.openChapters.has(ch.id)) state.openChapters.delete(ch.id);
+              else state.openChapters.add(ch.id);
+              renderToc(tocSearch.value);
+            });
+
+            const ul = document.createElement('ul');
+            ul.className = 'toc-sec-list';
+            secs.forEach((s) => {
+              const li = document.createElement('li');
+              const sb = document.createElement('button');
+              sb.type = 'button'; sb.className = `toc-sec-btn${s.current ? ' is-active' : ''}`;
+              sb.innerHTML = `<span><span class="toc-sec-num">${s.code}</span>${s.title}</span>${s.visited || s.current ? '<span class="toc-dot"></span>' : ''}`;
+              sb.addEventListener('click', () => {
+                state.emblemIdx = ch.emblemIdx; renderEmblem();
+                showToast(s.current ? 'Sección actual · 2.1 Operador diferencial' : `Navegaría a ${s.code} ${s.title}`);
+                if (!state.tocPinned) setTocOpen(false);
+              });
+              li.appendChild(sb); ul.appendChild(li);
+            });
+
+            wrap.appendChild(btn); wrap.appendChild(ul); tocTree.appendChild(wrap);
+          });
+        });
+
+        tocProgressText.textContent = `${visited} / ${total}`;
+      }
+
+      function setTocOpen(open) {
+        state.tocOpen = open;
+        document.body.classList.toggle('toc-open', open);
+        btnOpenToc.setAttribute('aria-expanded', String(open || state.tocPinned));
+        if (open) setTimeout(() => tocSearch.focus(), 140);
+      }
+
+      function setTocPinned(pin) {
+        state.tocPinned = window.innerWidth >= 1280 && pin;
+        document.body.classList.toggle('toc-pinned', state.tocPinned);
+        btnPinToc.setAttribute('aria-pressed', String(state.tocPinned));
+        btnOpenToc.setAttribute('aria-expanded', String(state.tocOpen || state.tocPinned));
+        if (state.tocPinned) { state.tocOpen = false; document.body.classList.remove('toc-open'); }
+        setTimeout(() => { renderEmblem(); renderSim(); }, 270);
+      }
+
+      btnOpenToc.addEventListener('click', () => state.tocPinned ? setTocPinned(false) : setTocOpen(!state.tocOpen));
+      btnCloseToc.addEventListener('click', () => { if (state.tocPinned) setTocPinned(false); setTocOpen(false); });
+      btnPinToc.addEventListener('click', () => setTocPinned(!state.tocPinned));
+      tocScrim.addEventListener('click', () => setTocOpen(false));
+      tocSearch.addEventListener('input', () => renderToc(tocSearch.value));
+
+      /* ---------------- OPTICAL HYPERBOLIC MEDALLION ---------------- */
+      function drawGeodesic(g, cx, cy, R, a1, a2, stroke, width) {
+        let diff = ((a2 - a1 + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        if (Math.abs(Math.abs(diff) - Math.PI) < 0.08 || Math.abs(diff) < 0.04) {
+          g.beginPath(); g.strokeStyle = stroke; g.lineWidth = width;
+          g.moveTo(cx + R * Math.cos(a1), cy + R * Math.sin(a1));
+          g.lineTo(cx + R * Math.cos(a2), cy + R * Math.sin(a2)); g.stroke(); return;
+        }
+        const mid = a1 + diff / 2, half = Math.abs(diff) / 2;
+        const dist = R / Math.cos(half), arcR = R * Math.tan(half);
+        const ox = cx + dist * Math.cos(mid), oy = cy + dist * Math.sin(mid);
+        const sA = Math.atan2(cy + R * Math.sin(a1) - oy, cx + R * Math.cos(a1) - ox);
+        const eA = Math.atan2(cy + R * Math.sin(a2) - oy, cx + R * Math.cos(a2) - ox);
+        let dA = ((eA - sA + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        g.beginPath(); g.strokeStyle = stroke; g.lineWidth = width;
+        g.arc(ox, oy, arcR, sA, eA, dA < 0); g.stroke();
+      }
+
+      function renderEmblem() {
+        const c = getCanvasColors();
+        const softOut = hexAlpha(c.output, 0.44);
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const size = Math.round(emblemCanvas.getBoundingClientRect().width) || 188;
+        if (emblemCanvas.width !== Math.floor(size * dpr)) {
+          emblemCanvas.width = Math.floor(size * dpr); emblemCanvas.height = Math.floor(size * dpr);
+        }
+        emblemCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        emblemCtx.clearRect(0, 0, size, size);
+
+        const cx = size / 2, cy = size / 2, R = size * 0.36;
+        const ch = state.emblemIdx, ang = PART_EMBLEMS[ch].ang;
+
+        emblemCtx.beginPath(); emblemCtx.setLineDash([3, 3]);
+        emblemCtx.strokeStyle = c.axis; emblemCtx.lineWidth = 1;
+        emblemCtx.arc(cx, cy, R, 0, Math.PI * 2); emblemCtx.stroke(); emblemCtx.setLineDash([]);
+
+        emblemCtx.save();
+        emblemCtx.beginPath(); emblemCtx.arc(cx, cy, R - 0.5, 0, Math.PI * 2); emblemCtx.clip();
+
+        for (let k = 0; k < 6; k++) {
+          const b = ang + (k * Math.PI) / 3;
+          drawGeodesic(emblemCtx, cx, cy, R, b - 0.72, b + 0.72, c.emblemSoft, 0.9);
+        }
+
+        if (ch === 0) {
+          for (let i = -4; i <= 4; i++) {
+            const center = ang + (i >= 0 ? Math.PI / 2 : -Math.PI / 2), sp = 0.52 + Math.abs(i / 4) * 0.42;
+            if (i === 0) drawGeodesic(emblemCtx, cx, cy, R, ang + Math.PI, ang, c.output, 1.6);
+            else drawGeodesic(emblemCtx, cx, cy, R, center - sp, center + sp, softOut, 0.9);
+          }
+        } else if (ch === 1) {
+          for (let i = 0; i < 13; i++) {
+            const u = (i / 12) * 2 - 1;
+            const a1 = ang + Math.PI + u * 0.94;
+            const a2 = ang + u * 0.30 + (0.28 + 0.24 * u * u + 0.18 * Math.sin(u * Math.PI)) * 0.55;
+            const core = Math.abs(u) < 0.22;
+            drawGeodesic(emblemCtx, cx, cy, R, a1, a2, core ? c.output : softOut, core ? 1.5 : 0.9);
+          }
+        } else if (ch === 2) {
+          for (let i = 0; i < 10; i++) {
+            const u = (i / 9) * 2 - 1;
+            drawGeodesic(emblemCtx, cx, cy, R, ang + Math.PI + u * 1.15, ang + u * 0.12, Math.abs(u) < 0.2 ? c.output : softOut, Math.abs(u) < 0.2 ? 1.5 : 0.9);
+          }
+        } else {
+          const f1x = cx + R * 0.42 * Math.cos(ang + 0.65), f1y = cy + R * 0.42 * Math.sin(ang + 0.65);
+          const f2x = cx + R * 0.42 * Math.cos(ang - 0.65), f2y = cy + R * 0.42 * Math.sin(ang - 0.65);
+          for (let k = 1; k <= 5; k++) {
+            emblemCtx.beginPath(); emblemCtx.strokeStyle = k === 2 ? c.output : softOut; emblemCtx.lineWidth = k === 2 ? 1.25 : 0.85;
+            emblemCtx.arc(f1x, f1y, k * R * 0.22, 0, Math.PI * 2); emblemCtx.stroke();
+            emblemCtx.beginPath(); emblemCtx.arc(f2x, f2y, k * R * 0.22, 0, Math.PI * 2); emblemCtx.stroke();
+          }
+        }
+        emblemCtx.restore();
+
+        PART_EMBLEMS.forEach((nd, idx) => {
+          const nx = cx + R * Math.cos(nd.ang), ny = cy + R * Math.sin(nd.ang);
+          const act = idx === ch, hov = idx === state.emblemHover;
+          emblemCtx.beginPath(); emblemCtx.arc(nx, ny, act ? 5.2 : (hov ? 4.4 : 3.5), 0, Math.PI * 2);
+          emblemCtx.fillStyle = act ? c.output : c.plotBg; emblemCtx.fill();
+          emblemCtx.strokeStyle = (act || hov) ? c.output : c.input; emblemCtx.lineWidth = 1.6; emblemCtx.stroke();
+
+          emblemCtx.font = `${act ? '600' : '500'} 11px "Inter", sans-serif`;
+          emblemCtx.fillStyle = (act || hov) ? c.output : c.tickText;
+          emblemCtx.textAlign = 'center'; emblemCtx.textBaseline = 'middle';
+          emblemCtx.fillText(nd.symbol, cx + (R + 15) * Math.cos(nd.ang), cy + (R + 14) * Math.sin(nd.ang));
+        });
+
+        lensCaption.textContent = PART_EMBLEMS[ch].caption;
+      }
+
+      function hitEmblem(px, py) {
+        const r = emblemCanvas.getBoundingClientRect();
+        const cx = r.width / 2, cy = r.height / 2, R = r.width * 0.36;
+        let hit = -1, best = 24;
+        PART_EMBLEMS.forEach((nd, i) => {
+          const d = Math.hypot(px - (cx + R * Math.cos(nd.ang)), py - (cy + R * Math.sin(nd.ang)));
+          if (d < best) { best = d; hit = i; }
+        });
+        return hit;
+      }
+
+      emblemCanvas.addEventListener('pointermove', (e) => { const r = emblemCanvas.getBoundingClientRect(); const h = hitEmblem(e.clientX - r.left, e.clientY - r.top); if (h !== state.emblemHover) { state.emblemHover = h; renderEmblem(); } });
+      emblemCanvas.addEventListener('pointerleave', () => { if (state.emblemHover !== -1) { state.emblemHover = -1; renderEmblem(); } });
+      emblemCanvas.addEventListener('click', (e) => { const r = emblemCanvas.getBoundingClientRect(); const h = hitEmblem(e.clientX - r.left, e.clientY - r.top); if (h !== -1) { state.emblemIdx = h; renderEmblem(); } });
+
+      /* ---------------- SIMULATOR ENGINE ---------------- */
+      function applyDetent(raw) {
+        for (const d of DETENTS) if (Math.abs(raw - d.val) <= 0.048) { state.snapLabel = d.label; return d.val; }
+        state.snapLabel = null; return raw;
+      }
+      function detectDetent(x) { for (const d of DETENTS) if (Math.abs(x - d.val) < 0.008) return d.label; return null; }
+
+      function computeMetrics() {
+        const fn = FUNCTIONS[state.fnKey], x0 = state.x0, h = state.h;
+        const fx0 = fn.f(x0), dfx0 = fn.df(x0);
+        let xA, xB, yA, yB, sec;
+        if (state.scheme === 'centered') { xA = x0 - h; xB = x0 + h; yA = fn.f(xA); yB = fn.f(xB); sec = (yB - yA) / (2 * h); }
+        else { xA = x0; xB = x0 + h; yA = fx0; yB = fn.f(xB); sec = (yB - yA) / h; }
+        return { fn, x0, h, fx0, dfx0, xA, xB, yA, yB, sec, err: Math.abs(sec - dfx0) };
+      }
+
+      function computeLayout(w, h) {
+        const padL = w < 480 ? 38 : 46, padR = 18, padT = 18, padB = 22, gap = 36;
+        const avail = h - padT - padB - gap;
+        const topH = Math.round(avail * 0.52), botH = avail - topH;
+        const plotW = Math.max(120, w - padL - padR), fn = FUNCTIONS[state.fnKey];
+        const top = { x: padL, y: padT, w: plotW, h: topH, yMin: fn.yRangeTop[0], yMax: fn.yRangeTop[1] };
+        const bot = { x: padL, y: padT + topH + gap, w: plotW, h: botH, yMin: fn.yRangeBot[0], yMax: fn.yRangeBot[1] };
+        const xToPx = (x) => top.x + ((x - X_DOMAIN[0]) / (X_DOMAIN[1] - X_DOMAIN[0])) * top.w;
+        const pxToX = (px) => X_DOMAIN[0] + ((px - top.x) / top.w) * (X_DOMAIN[1] - X_DOMAIN[0]);
+        const yToPx = (b, y) => b.y + b.h - ((y - b.yMin) / (b.yMax - b.yMin)) * b.h;
+        return { w, h, top, bot, xToPx, pxToX, yToPx };
+      }
+
+      function updateReadouts(m) {
+        sliderX0.value = state.x0.toFixed(5);
+        sliderH.value = state.h.toFixed(3);
+        fillX0.style.width = `${((state.x0 - X_MIN) / (X_MAX - X_MIN)) * 100}%`;
+        fillH.style.width = `${((state.h - H_MIN) / (H_MAX - H_MIN)) * 100}%`;
+
+        badgeX0.textContent = `${fmtSigned(m.x0 / Math.PI, 2)}π rad`;
+        badgeH.textContent = state.h.toFixed(3);
+        valX0.textContent = fmtSigned(m.x0, 3);
+        valFx.textContent = fmtSigned(m.fx0, 3);
+        valSec.textContent = fmtSigned(m.sec, 3);
+        valDfx.textContent = fmtSigned(m.dfx0, 3);
+        valErr.textContent = m.err < 0.0001 ? m.err.toExponential(1) : m.err.toFixed(4);
+        valErr.classList.toggle('is-ok', m.err < 0.005);
+
+        legIn.textContent = `f(x) = ${m.fn.labelF}`;
+        legOut.textContent = `Df(x) = ${m.fn.labelDf}`;
+
+        const det = state.snapLabel || detectDetent(m.x0);
+        snapNote.textContent = det ? `x₀ = ${det}` : '';
+        snapNote.classList.toggle('is-locked', Boolean(det));
+      }
+
+      function drawAxes(box, lay, c, label, color) {
+        const { xToPx, yToPx } = lay;
+        ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip();
+        ctx.lineWidth = 1;
+        [-Math.PI, -Math.PI / 2, 0, Math.PI / 2, Math.PI].forEach((tx) => {
+          const px = Math.round(xToPx(tx)) + 0.5;
+          ctx.beginPath(); ctx.strokeStyle = tx === 0 ? c.axis : c.grid;
+          ctx.moveTo(px, box.y); ctx.lineTo(px, box.y + box.h); ctx.stroke();
+        });
+        for (let yv = Math.ceil(box.yMin); yv <= Math.floor(box.yMax); yv++) {
+          const py = Math.round(yToPx(box, yv)) + 0.5;
+          ctx.beginPath(); ctx.strokeStyle = yv === 0 ? c.axis : c.grid;
+          ctx.moveTo(box.x, py); ctx.lineTo(box.x + box.w, py); ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.font = '10.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = c.tickText; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        for (let yv = Math.ceil(box.yMin); yv <= Math.floor(box.yMax); yv++) {
+          const py = yToPx(box, yv);
+          if (py > box.y + 8 && py < box.y + box.h - 8) ctx.fillText(yv === 0 ? '0' : (yv > 0 ? `+${yv}` : `−${Math.abs(yv)}`), box.x - 10, py);
+        }
+        ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillText(label, box.x + 8, box.y + 4);
+      }
+
+      function drawCurve(box, lay, fnEval, stroke, fill, lw, dash = []) {
+        const { xToPx, yToPx } = lay;
+        const N = Math.max(240, Math.round(box.w * 0.8)), dx = (X_DOMAIN[1] - X_DOMAIN[0]) / N;
+        ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip();
+        if (fill) {
+          const y0 = clamp(yToPx(box, 0), box.y, box.y + box.h);
+          ctx.beginPath();
+          for (let i = 0; i <= N; i++) {
+            const x = X_DOMAIN[0] + i * dx;
+            if (i === 0) ctx.moveTo(xToPx(x), y0);
+            ctx.lineTo(xToPx(x), yToPx(box, fnEval(x)));
+          }
+          ctx.lineTo(xToPx(X_DOMAIN[1]), y0); ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+        }
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const x = X_DOMAIN[0] + i * dx;
+          if (i === 0) ctx.moveTo(xToPx(x), yToPx(box, fnEval(x))); else ctx.lineTo(xToPx(x), yToPx(box, fnEval(x)));
+        }
+        ctx.setLineDash(dash); ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawDot(x, y, r, fill, stroke, sw = 2) {
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw; ctx.stroke(); }
+      }
+
+      function drawLensInset(top, c, m) {
+        const r = top.w < 460 ? 42 : 50;
+        const cx = top.x + top.w - r - 14, cy = top.y + r + 10, span = 0.24;
+        const lx = (x) => cx + ((x - m.x0) / span) * r, ly = (y) => cy - ((y - m.fx0) / span) * r;
+
+        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = c.plotBg; ctx.fill(); ctx.clip();
+        ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.stroke();
+
+        if (state.showTangent) {
+          ctx.beginPath(); ctx.strokeStyle = hexAlpha(c.output, 0.8); ctx.lineWidth = 1.6;
+          ctx.moveTo(lx(m.x0 - span), ly(m.fx0 - m.dfx0 * span)); ctx.lineTo(lx(m.x0 + span), ly(m.fx0 + m.dfx0 * span)); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.setLineDash([4, 3]); ctx.strokeStyle = c.secant; ctx.lineWidth = 1.4;
+        ctx.moveTo(lx(m.x0 - span), ly(m.yA + m.sec * (m.x0 - span - m.xA))); ctx.lineTo(lx(m.x0 + span), ly(m.yA + m.sec * (m.x0 + span - m.xA)));
+        ctx.stroke(); ctx.setLineDash([]);
+
+        ctx.beginPath();
+        for (let i = 0; i <= 64; i++) {
+          const x = m.x0 - span + 2 * span * (i / 64);
+          if (i === 0) ctx.moveTo(lx(x), ly(m.fn.f(x))); else ctx.lineTo(lx(x), ly(m.fn.f(x)));
+        }
+        ctx.strokeStyle = c.input; ctx.lineWidth = 2.2; ctx.stroke();
+        drawDot(cx, cy, 4, c.input, c.pointCenter, 1.8);
+        ctx.restore();
+
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.strokeStyle = c.aux; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.font = '600 9.5px "JetBrains Mono", monospace'; ctx.fillStyle = c.aux;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('Lupa 6×', cx, cy + r + 5);
+      }
+
+      function renderSim() {
+        const rect = canvasSurface.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const w = Math.max(1, Math.floor(rect.width)), h = Math.max(1, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        layoutCache = computeLayout(w, h);
+
+        const c = getCanvasColors(), m = computeMetrics();
+        updateReadouts(m);
+
+        const { top, bot, xToPx, yToPx } = layoutCache;
+        ctx.fillStyle = c.plotBg; ctx.fillRect(0, 0, w, h);
+
+        drawAxes(top, layoutCache, c, `f(x) = ${m.fn.labelF}`, c.input);
+        drawAxes(bot, layoutCache, c, `Df(x) = ${m.fn.labelDf}`, c.output);
+
+        const gapY = top.y + top.h + (bot.y - (top.y + top.h)) / 2;
+        ctx.font = '10.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = c.tickText; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        DETENTS.forEach((d) => ctx.fillText(d.label, xToPx(d.val), gapY));
+
+        const pxX0 = xToPx(m.x0);
+        ctx.save(); ctx.beginPath(); ctx.setLineDash([4, 4]); ctx.strokeStyle = hexAlpha(c.output, 0.36); ctx.lineWidth = 1.35;
+        ctx.moveTo(pxX0, top.y); ctx.lineTo(pxX0, bot.y + bot.h); ctx.stroke(); ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = c.output;
+        ctx.beginPath(); ctx.roundRect(pxX0 - 14, gapY - 9, 28, 18, 9); ctx.fill();
+        ctx.font = '600 10px "Inter", sans-serif'; ctx.fillStyle = c.contrast;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('x₀', pxX0, gapY + 0.5);
+        ctx.restore();
+
+        drawCurve(top, layoutCache, m.fn.f, c.input, hexAlpha(c.input, 0.055), 2.4);
+
+        const pxA = xToPx(m.xA), pyA = yToPx(top, m.yA), pxB = xToPx(m.xB), pyB = yToPx(top, m.yB), pyX0 = yToPx(top, m.fx0);
+
+        ctx.save(); ctx.beginPath(); ctx.rect(top.x, top.y, top.w, top.h); ctx.clip();
+        if (state.showTriangle && Math.abs(pxB - pxA) > 4) {
+          ctx.beginPath(); ctx.moveTo(pxA, pyA); ctx.lineTo(pxB, pyA); ctx.lineTo(pxB, pyB); ctx.closePath();
+          ctx.fillStyle = hexAlpha(c.output, 0.07); ctx.fill();
+          ctx.beginPath(); ctx.setLineDash([3, 3]); ctx.strokeStyle = c.triStroke; ctx.lineWidth = 1.1;
+          ctx.moveTo(pxA, pyA); ctx.lineTo(pxB, pyA); ctx.lineTo(pxB, pyB); ctx.stroke(); ctx.setLineDash([]);
+        }
+        if (state.showTangent) {
+          const sp = 1.35;
+          ctx.beginPath(); ctx.strokeStyle = hexAlpha(c.output, 0.80); ctx.lineWidth = 1.85;
+          ctx.moveTo(xToPx(m.x0 - sp), yToPx(top, m.fx0 - m.dfx0 * sp));
+          ctx.lineTo(xToPx(m.x0 + sp), yToPx(top, m.fx0 + m.dfx0 * sp)); ctx.stroke();
+        }
+        const eL = m.x0 - 1.6, eR = m.x0 + 1.6 + (state.scheme === 'forward' ? m.h : 0);
+        ctx.beginPath(); ctx.setLineDash([5, 4]); ctx.strokeStyle = c.secant; ctx.lineWidth = 1.55;
+        ctx.moveTo(xToPx(eL), yToPx(top, m.yA + m.sec * (eL - m.xA)));
+        ctx.lineTo(xToPx(eR), yToPx(top, m.yA + m.sec * (eR - m.xA))); ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
+
+        const inTop = (x, y) => x >= top.x && x <= top.x + top.w && y >= top.y && y <= top.y + top.h;
+        if (state.scheme === 'centered' && inTop(pxA, pyA)) drawDot(pxA, pyA, 5.2, c.pointCenter, c.secant, 2);
+        if (inTop(pxB, pyB)) drawDot(pxB, pyB, state.hoverHandle === 'h' || state.activeDrag === 'h' ? 7 : 5.4, c.pointCenter, c.secant, 2.2);
+        if (inTop(pxX0, pyX0)) drawDot(pxX0, pyX0, state.hoverHandle === 'x0' || state.activeDrag === 'x0' ? 7.5 : 6, c.input, c.pointCenter, 2.2);
+
+        if (state.showLens) drawLensInset(top, c, m);
+        if (state.showD2) drawCurve(bot, layoutCache, m.fn.d2f, c.aux, null, 1.6, [5, 4]);
+        drawCurve(bot, layoutCache, m.fn.df, c.output, hexAlpha(c.output, 0.065), 2.4);
+
+        const pyDf = yToPx(bot, m.dfx0), pyS = yToPx(bot, m.sec);
+        if (Math.abs(pyS - pyDf) > 2) {
+          ctx.save(); ctx.beginPath(); ctx.rect(bot.x, bot.y, bot.w, bot.h); ctx.clip();
+          ctx.beginPath(); ctx.strokeStyle = hexAlpha(c.output, 0.58); ctx.lineWidth = 2.2;
+          ctx.moveTo(pxX0, pyDf); ctx.lineTo(pxX0, pyS); ctx.stroke(); ctx.restore();
+        }
+        if (pyS >= bot.y && pyS <= bot.y + bot.h) drawDot(pxX0, pyS, 5.2, c.pointCenter, c.secant, 2);
+        if (pyDf >= bot.y && pyDf <= bot.y + bot.h) drawDot(pxX0, pyDf, 6.2, c.output, c.pointCenter, 2.2);
+      }
+
+      /* ---------------- THEME & ACCENT SWITCHERS ---------------- */
+      function setMode(mode) {
+        state.mode = mode === 'dark' ? 'dark' : 'light';
+        rootEl.setAttribute('data-mode', state.mode);
+        modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setMode === state.mode)));
+        renderEmblem(); renderSim();
+      }
+
+      function setAccent(acc, announce = false) {
+        if (!ACCENT_NAMES[acc]) return;
+        state.accent = acc;
+        rootEl.setAttribute('data-accent', acc);
+        accentBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setAccent === acc)));
+        if (announce) showToast(`Paleta: ${ACCENT_NAMES[acc]}`);
+        renderEmblem(); renderSim();
+      }
+
+      modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.setMode)));
+      accentBtns.forEach((b) => b.addEventListener('click', () => setAccent(b.dataset.setAccent, true)));
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setTocOpen(!state.tocOpen); return; }
+        if (e.key === 'Escape' && state.tocOpen) { setTocOpen(false); return; }
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const k = e.key.toLowerCase();
+        if (k === 'i') { e.preventDefault(); state.tocPinned ? setTocPinned(false) : setTocOpen(!state.tocOpen); }
+        if (k === 't') setMode(state.mode === 'light' ? 'dark' : 'light');
+        if (k === '1') setAccent('emerald', true);
+        if (k === '2') setAccent('sage-plum', true);
+        if (k === '3') setAccent('crimson', true);
+        if (k === '4') setAccent('olive-plum', true);
+      });
+
+      window.addEventListener('scroll', () => {
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        navProgressFill.style.width = `${clamp(window.scrollY / docH, 0, 1) * 100}%`;
+      }, { passive: true });
+
+      function stopAnim() { if (animId !== null) { cancelAnimationFrame(animId); animId = null; btnAnimateH.textContent = '▶ h → 0'; } }
+      function animateTo({ x0, h, dur = 620 }) {
+        stopAnim();
+        const sX = state.x0, sH = state.h, eX = x0 !== undefined ? x0 : sX, eH = h !== undefined ? h : sH, t0 = performance.now();
+        function step(now) {
+          const p = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - p, 3);
+          state.x0 = sX + (eX - sX) * e; state.h = sH + (eH - sH) * e;
+          state.snapLabel = detectDetent(state.x0); renderSim();
+          if (p < 1) animId = requestAnimationFrame(step); else { animId = null; btnAnimateH.textContent = '▶ h → 0'; }
+        }
+        animId = requestAnimationFrame(step);
+      }
+
+      function runLimit() {
+        stopAnim();
+        if (state.h < 0.08) { state.h = 1.25; renderSim(); }
+        btnAnimateH.textContent = '⋯ h → 0';
+        animateTo({ h: H_MIN, dur: 1100 });
+      }
+
+      function clearPresets() { presetBtns.forEach((b) => b.classList.remove('is-active')); }
+      sliderX0.addEventListener('input', () => { stopAnim(); clearPresets(); state.x0 = applyDetent(parseFloat(sliderX0.value)); renderSim(); });
+      sliderH.addEventListener('input', () => { stopAnim(); clearPresets(); state.h = parseFloat(sliderH.value); renderSim(); });
+      btnAnimateH.addEventListener('click', () => { clearPresets(); runLimit(); });
+
+      function applyPreset(name) {
+        clearPresets();
+        presetBtns.forEach((b) => { if (b.dataset.preset === name) b.classList.add('is-active'); });
+        if (name === 'zero') animateTo({ x0: 0, h: 0.65, dur: 520 });
+        else if (name === 'peak') animateTo({ x0: Math.PI / 2, h: 0.60, dur: 540 });
+        else if (name === 'inflect') animateTo({ x0: Math.PI, h: 0.70, dur: 560 });
+        else if (name === 'wide') animateTo({ x0: Math.PI / 4, h: 1.35, dur: 500 });
+        else if (name === 'limit') runLimit();
+      }
+
+      presetBtns.forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+      inlineTriggers.forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.inlinePreset)));
+
+      btnLens.addEventListener('click', () => { state.showLens = !state.showLens; btnLens.setAttribute('aria-pressed', String(state.showLens)); renderSim(); });
+      btnLabMode.addEventListener('click', () => { state.labOpen = !state.labOpen; btnLabMode.setAttribute('aria-expanded', String(state.labOpen)); labOpenEl.classList.toggle('is-open', state.labOpen); });
+
+      fnBtns.forEach((b) => b.addEventListener('click', () => { state.fnKey = b.dataset.fn; fnBtns.forEach((x) => x.classList.toggle('is-active', x === b)); renderSim(); }));
+      schemeBtns.forEach((b) => b.addEventListener('click', () => { state.scheme = b.dataset.scheme; schemeBtns.forEach((x) => x.classList.toggle('is-active', x === b)); renderSim(); }));
+      chkTangent.addEventListener('change', () => { state.showTangent = chkTangent.checked; renderSim(); });
+      chkTriangle.addEventListener('change', () => { state.showTriangle = chkTriangle.checked; renderSim(); });
+      chkD2.addEventListener('change', () => { state.showD2 = chkD2.checked; renderSim(); });
+
+      document.getElementById('video-stage').addEventListener('click', () => showToast('Inyecta iframe de youtube-nocookie.com al hacer clic'));
+      document.querySelectorAll('.ts-btn').forEach((c) => c.addEventListener('click', () => showToast(`Saltaría el video al minuto ${c.dataset.ts}`)));
+      document.getElementById('footer-prev').addEventListener('click', (e) => { e.preventDefault(); showToast('1.3 Reflexión y composición'); });
+      document.getElementById('footer-next').addEventListener('click', (e) => { e.preventDefault(); showToast('2.2 Integral acumulada (I)'); });
+
+      function getPos(e) { const r = canvas.getBoundingClientRect(); return { px: e.clientX - r.left, py: e.clientY - r.top }; }
+      function hitHandle(px, py) {
+        if (!layoutCache) return null;
+        const { top, xToPx, yToPx } = layoutCache, m = computeMetrics();
+        if (Math.hypot(px - xToPx(m.xB), py - yToPx(top, m.yB)) <= 18) return 'h';
+        if (state.scheme === 'centered' && Math.hypot(px - xToPx(m.xA), py - yToPx(top, m.yA)) <= 18) return 'h-left';
+        if (Math.hypot(px - xToPx(m.x0), py - yToPx(top, m.fx0)) <= 18) return 'x0';
+        return null;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!layoutCache) return;
+        stopAnim(); clearPresets();
+        const { px, py } = getPos(e), hit = hitHandle(px, py);
+        state.activeDrag = (hit === 'h' || hit === 'h-left') ? hit : 'x0';
+        canvas.setPointerCapture(e.pointerId); canvas.classList.add('is-dragging'); updatePtr(px);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!layoutCache) return;
+        const { px, py } = getPos(e);
+        if (state.activeDrag) { updatePtr(px); return; }
+        const hit = hitHandle(px, py);
+        if (hit !== state.hoverHandle) { state.hoverHandle = hit; canvas.classList.toggle('is-hover-handle', hit !== null); renderSim(); }
+      });
+      function endPtr(e) {
+        if (!state.activeDrag) return;
+        state.activeDrag = null; canvas.classList.remove('is-dragging');
+        if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+        renderSim();
+      }
+      canvas.addEventListener('pointerup', endPtr);
+      canvas.addEventListener('pointercancel', endPtr);
+      function updatePtr(px) {
+        const xv = layoutCache.pxToX(px);
+        if (state.activeDrag === 'h') state.h = clamp(xv - state.x0, H_MIN, H_MAX);
+        else if (state.activeDrag === 'h-left') state.h = clamp(state.x0 - xv, H_MIN, H_MAX);
+        else state.x0 = applyDetent(clamp(xv, X_MIN, X_MAX));
+        renderSim();
+      }
+
+      const ro = new ResizeObserver(() => { renderEmblem(); renderSim(); });
+      ro.observe(canvasSurface);
+      window.addEventListener('resize', () => { if (state.tocPinned && window.innerWidth < 1280) setTocPinned(false); renderEmblem(); });
+
+      renderToc();
+      setMode('light');
+      setAccent('emerald', false);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderEmblem(); renderSim(); });
+    })();
+  </script>
+</body>
+</html>

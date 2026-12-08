@@ -1,146 +1,141 @@
 # Definiciones Estéticas y de UX/UI — `labs.gaugelife.me`
 
-Documento maestro de diseño para **Atlas de Operadores** (`labs.gaugelife.me`), un libro web interactivo (_explorable explanation_) 100% estático enfocado en la progresión visual de los operadores matemáticos —desde $\mathbb{R}$ hasta mecánica cuántica y teoría de norma—.
+Documento maestro de diseño para los libros web interactivos (*explorable explanations*) de **`labs.gaugelife.me`**. Define el sistema visual, tipográfico, cromático y de interacción para todos los volúmenes de la plataforma.
 
-> **Prototipo vivo de referencia:** [`./index.html`](./index.html)  
-> Maqueta autocontenida (HTML + CSS + Vanilla JS + Canvas 2D) aplicando estas definiciones sobre la **Sección 2.1: El operador diferencial $D = d/dx$**.
+> **Prototipo interactivo de referencia:** [`./propuesta-glass-material.html`](./propuesta-glass-material.html) *(seleccionar paleta 3 · Carmesí en la cápsula superior o con tecla `3`)*  
+> *(El prototipo anterior de dirección industrial se conserva únicamente como archivo histórico en [`./index.html`](./index.html)).*
 
 ---
 
 ## 1. Visión y Principios de Diseño
 
-### Relación con `gaugelife.me` ("primos, no gemelos")
+### Dirección estética: **Material 3 Tonal × iOS Liquid Glass Selectivo**
+Se abandona la estética "datasheet técnico / osciloscopio industrial" (bordes de `1px` por todas partes, esquinas rectas, etiquetas en mayúsculas monoespaciadas) en favor de un lenguaje **contemporáneo, sereno, táctil y respirable**, pensado para lectura profunda con simuladores integrados de forma orgánica.
 
-El laboratorio no busca clonar la estética editorial de blog del portafolio principal, sino heredar sus gestos de identidad más reconocibles adaptados a un instrumento de lectura y simulación científica:
+### Relación con `gaugelife.me`
+- Parentesco sutil de autoría sin clonar el portafolio principal: enlace discreto `← gaugelife.me` en el índice, lectura calmada y evolución del diagrama polar de `gaugelife.me` hacia un **medallón óptico circular de cristal** con el Disco Hiperbólico $\mathbb{D}$ en la portada de cada capítulo.
 
-- **Parentesco explícito:** enlace discreto de retorno (`← gaugelife.me`), textura de grano físico (`.surface-grain`), cabecera en dos niveles y portada dividida `7fr / 5fr` con filete vertical de `1px`.
-- **Evolución funcional:** prosa en sans-serif técnica para comodidad en lectura larga junto a controles precisos de inspiración industrial (Braun / Leica / instrumentación científica).
-
-### Reglas irrenunciables
-
-1. **Integración narrativa:** los simuladores pertenecen a la columna de lectura; nunca deben percibirse como apps incrustadas a la fuerza.
-2. **Cero clichés de "dark mode IA":** prohibidos los _glows_ neón (`shadowBlur`), el _glassmorphism_ en paneles de contenido y los fondos azul-pizarra tipo Tailwind Slate. El contraste en modo oscuro proviene de líneas nítidas de `1px`, carbón neutro mate y jerarquía tipográfica.
-3. **Color semántico consistente:** el objeto de entrada y el resultado del operador se distinguen siempre con la misma codificación en prosa, ecuaciones, esquemas, Canvas y telemetría.
-4. **Rigor numérico sin saltos visuales:** todas las lecturas dinámicas utilizan `font-variant-numeric: tabular-nums`.
-5. **Serenidad y paridad mobile:** los elementos identitarios no deben competir por la atención periférica al estudiar una gráfica ni romperse en pantallas pequeñas.
+### Reglas anti-"UI generada por IA"
+1. **Cero cajas anidadas (*no bento-boxitis*):** no encerrar ecuaciones en tarjetas, no envolver cada lectura numérica en mini-cards, no meter los sliders ni el reproductor de video dentro de contenedores redundantes y no usar tarjetas pesadas en el footer.
+2. **Regla estricta de materiales (Apple HIG + Material 3):** el **Liquid Glass** se reserva *exclusivamente* para la capa flotante de navegación y controles táctiles (cápsula superior, hoja flotante de índice, medallón óptico del Hero, botón Play del video y perilla de los sliders). Todo el contenido de lectura vive sobre un lienzo mate limpio.
+3. **Cero artificios neón:** prohibidos los *glows* (`shadowBlur`), los fondos azul-pizarra tipo Tailwind Slate, los degradados violetas/cian y los badges decorativos con emojis.
+4. **Un solo acento en la interfaz:** jerarquía limpia tipo libro impreso a dos tintas (tinta neutra + Carmesí), reservando un color auxiliar *exclusivamente* dentro del Canvas cuando la matemática exige una tercera curva.
+5. **Rigor numérico sin saltos:** todas las lecturas dinámicas utilizan `font-variant-numeric: tabular-nums`.
 
 ---
 
-## 2. Sistema de Color — Paleta A: Grafito + Naranja Internacional
+## 2. Sistema de Color — **Tinta + Carmesí** (Claro / Oscuro)
 
-Un único sistema visual con dos modos de iluminación controlados mediante `data-mode="light"` (**Claro**) y `data-mode="dark"` (**Grafito**), persistidos en `localStorage` (`gl_labs_mode`), con detección inicial de `prefers-color-scheme` y atajo de teclado `T`.
+Un único sistema cromático con dos modos controlados mediante `data-mode="light"` (**Claro**) y `data-mode="dark"` (**Oscuro**), persistidos en `localStorage` (`gl_labs_mode`), respetando inicialmente `prefers-color-scheme` y con atajo de teclado `T`.
 
-### Tokens CSS
+### 2.1 Superficies, Tintas y Divisores
 
-| Rol                 | Token CSS         | Modo Claro (`light`) | Modo Grafito (`dark`) | Uso principal                           |
-| :------------------ | :---------------- | :------------------- | :-------------------- | :-------------------------------------- |
-| Fondo base          | `--bg`            | `#F2F2EF`            | `#141516`             | Lienzo general de la página             |
-| Fondo secundario    | `--bg-subtle`     | `#E8E8E3`            | `#1B1C1E`             | Cajón Laboratorio, fondos de pistas     |
-| Superficie primaria | `--surface`       | `#FCFCFA`            | `#1D1E21`             | Widgets, ecuaciones, drawer del índice  |
-| Superficie alterna  | `--surface-alt`   | `#F6F6F3`            | `#18191B`             | Cabeceras de paneles, sliders           |
-| Fondo de gráfica    | `--canvas-bg`     | `#FAFAF8`            | `#151618`             | Área de renderizado Canvas 2D           |
-| Borde estándar      | `--border`        | `#D4D4CE`            | `#2C2E33`             | Filetes, divisores de `1px`             |
-| Borde enfatizado    | `--border-strong` | `#A5A6A0`            | `#464952`             | Contornos de controles e instrumentos   |
-| Línea capilar       | `--hairline`      | `#E2E2DC`            | `#232529`             | Separadores internos sutiles            |
-| Texto principal     | `--text`          | `#16181C`            | `#EAE8E3`             | Títulos, valores activos                |
-| Texto de lectura    | `--text-body`     | `#24272E`            | `#D2D0CB`             | Párrafos (suavizado para evitar fatiga) |
-| Texto secundario    | `--text-muted`    | `#565B64`            | `#9B9C9A`             | Subtítulos, pies de figura, metadatos   |
-| Texto tenue         | `--text-faint`    | `#848992`            | `#6D7075`             | Etiquetas de ejes, atajos, códigos      |
+| Rol | Token CSS | Claro (`light` · Cerámica cálida) | Oscuro (`dark` · Obsidiana cálida) | Uso |
+| :--- | :--- | :--- | :--- | :--- |
+| Fondo de página | `--bg` | `#F7F6F2` | `#121315` | Lienzo principal de lectura |
+| Superficie tonal | `--surface-tint` | `#EFECE6` | `#1B1D21` | Píldoras sutiles, hovers, pistas de controles |
+| Superficie elevada | `--surface` | `#FFFFFF` | `#22252B` | Botones activos en cristal, inputs con foco |
+| Pista de slider | `--track` | `#E4E1D9` | `#2B2F36` | Carril inactivo de sliders |
+| Fondo de gráfica | `--plot-bg` | `#FFFFFF` | `#17191D` | Superficie única del Canvas 2D y marco de video |
+| Tinta primaria | `--text` | `#18191C` | `#F2F1EC` | Títulos, valores activos, acciones principales |
+| Texto de lectura | `--text-body` | `#33363D` | `#CFD1D6` | Prosa narrativa (contraste suavizado sin fatiga) |
+| Texto secundario | `--text-muted` | `#6C707A` | `#8E929C` | Subtítulos, leyendas, timestamps, notas |
+| Texto tenue | `--text-faint` | `#969BA5` | `#626670` | Etiquetas de ejes, marcas de escala, pie |
+| Divisor sutil | `--rule` | `rgba(24, 25, 28, 0.085)` | `rgba(255, 255, 255, 0.075)` | Filetes horizontales, contorno suave del Canvas |
+| Divisor medio | `--rule-strong` | `rgba(24, 25, 28, 0.14)` | `rgba(255, 255, 255, 0.13)` | Marcadores de progreso y separaciones clave |
 
-### Semántica del Operador
+### 2.2 Semántica del Operador — Tinta + Carmesí (1 acento principal)
 
-| Rol semántico           | Token CSS  | Claro (`light`) | Grafito (`dark`) | Significado en el libro                                                        |
-| :---------------------- | :--------- | :-------------- | :--------------- | :----------------------------------------------------------------------------- |
-| **Entrada**             | `--input`  | `#1C2026`       | `#E6E4DF`        | Objeto original ($x$, $f(x)$, $\phi$, $\psi$)                                  |
-| **Operador / Salida**   | `--output` | `#E84C1E`       | `#F26430`        | Operador activo ($D$, $\nabla$, $\hat{H}$), resultado y controles interactivos |
-| **Canal auxiliar**      | `--aux`    | `#1E5AA8`       | `#6E9EF2`        | Segunda derivada ($D^2f$), `Lupa 6×`, componente imaginaria o fase auxiliar    |
-| **Aproximación / Guía** | `--secant` | `#69717E`       | `#8E929A`        | Recta secante, construcciones geométricas intermedias                          |
-| **Convergencia / OK**   | `--ok`     | `#1D7A4F`       | `#4DB883`        | Error por debajo del umbral de convergencia                                    |
+| Rol semántico | Token CSS | Claro (`light`) | Oscuro (`dark`) | Uso estricto |
+| :--- | :--- | :--- | :--- | :--- |
+| **Entrada** | `--input` | `#23252A` | `#E5E3DD` | Objeto original ($x$, $f(x)$, $\phi$, $\psi$) |
+| Tinte de entrada | `--input-tint` | `rgba(35, 37, 42, 0.07)` | `rgba(229, 227, 221, 0.10)` | Subrayado suave en prosa y relleno sutil en Canvas |
+| **Operador / Salida / Acento UI** | `--output` | `#B52945` | `#EC6B82` | Resultado del operador ($Df$, $\nabla$, $\hat{H}$), barra de progreso, estado activo del índice y controles activos |
+| Tinte de acento | `--output-tint` | `rgba(181, 41, 69, 0.095)` | `rgba(236, 107, 130, 0.15)` | Pill activo en índice, disparadores inline, relleno de área |
+| Contraste sobre acento | `--output-contrast` | `#FFFFFF` | `#181012` | Texto o iconos montados sobre fondo `--output` |
+| **Canal auxiliar (solo Canvas)** | `--aux` | `#2B7059` | `#6AC2A3` | Reservado para terceras curvas ($D^2f$, $\text{Im}(\psi)$) y borde de `Lupa 6×` |
+| **Convergencia / OK** | `--ok` | `#2B7059` | `#6AC2A3` | Lectura de error cuando converge al límite |
+| **Aproximación / Guía** | `--secant` | `#7D828D` | `#9499A4` | Recta secante y líneas de construcción geométrica |
 
----
+> **Criterio de dosificación del Carmesí:** al ser un granate/carmesí de carácter editorial, debe usarse con moderación para no transmitir sensación de "alerta/error". En lectura de error numérico, el estado convergido utiliza `--ok` (verde bosque/salvia) en lugar de carmesí.
 
-## 3. Tipografía Híbrida Científica
+### 2.3 Tokens de Material Liquid Glass (solo capa flotante)
 
-Se combina la legibilidad moderna de una sans técnica en prosa con el rigor visual de la serif cursiva reservada estrictamente para símbolos matemáticos y una monoespaciada tabular para datos.
-
-| Rol                       | Familia                 | Pesos         | Tamaño / Ritmo                                          |
-| :------------------------ | :---------------------- | :------------ | :------------------------------------------------------ |
-| **Display y títulos**     | `Space Grotesk`         | 500, 600, 700 | H1 `clamp(1.95rem, 4.2vw, 2.5rem)`, tracking `-0.028em` |
-| **Prosa narrativa**       | `IBM Plex Sans`         | 400, 500, 600 | `16.5px`, `line-height: 1.68`                           |
-| **Símbolos y ecuaciones** | `Newsreader` _(italic)_ | 400, 500      | `1.12em` inline; `1.26em` en bloque de ecuación         |
-| **Datos, UI y ejes**      | `JetBrains Mono`        | 400, 500, 600 | `9.5px–15px` con `font-variant-numeric: tabular-nums`   |
-
----
-
-## 4. Textura, Profundidad e Identidad Visual
-
-### Tactilidad sin ruido
-
-- **Grano de superficie (`.surface-grain`):** capa fija `pointer-events: none` con filtro SVG `feTurbulence` (`baseFrequency="0.82"`, `numOctaves="3"`) al `2.8%` de opacidad en Claro y `3.6%` en Grafito. Elimina la sensación de pantalla plana sintética.
-- **Marco arquitectónico exterior (solo desktop ancho):** dos líneas verticales tenues flanqueando la columna de lectura y arcos hiperbólicos estáticos (`cosh`/`sinh`) al `~5.5%` de opacidad en las esquinas exteriores.
-
-### Emblema de Identidad: El Disco Hiperbólico de Poincaré ($\mathbb{D}$)
-
-Vive en la columna derecha de la portada dividida del capítulo (`7fr / 5fr` con filete vertical de `1px`, y apilado bajo el título en `< 720px`).
-
-- **Por qué se eligió frente a alternativas evaluadas** (pozo cuántico lateral fijo, banda crítica $\zeta(s)$ en márgenes, interferómetro lateral):
-  1. **Puente directo con `gaugelife.me`:** espeja la gramática del diagrama polar `φ₀–φ₃`, creando reconocimiento inmediato de autoría.
-  2. **Cero distracción:** es **sereno** (no reacciona ni vibra mientras el lector usa el simulador) y sale del viewport al hacer scroll hacia el cuerpo del capítulo.
-  3. **100% efectivo en mobile:** conserva toda su identidad sin depender de márgenes laterales anchos.
-- **4 firmas geométricas por bloque temático del libro** (nodos en el horizonte $\partial\mathbb{D}$):
-  - **`ℝ` (Escalares):** simetrías y traslaciones hiperbólicas.
-  - **`D` (Cálculo):** cáustica óptica de 13 rayos convergiendo hacia el horizonte.
-  - **`∇` (Campos):** geodésicas de flujo de gradiente y lazo rotacional.
-  - **`Ĥ` (Cuántica y Teoría de Norma):** frentes de onda en interferencia de fase.
+| Token CSS | Claro (`light`) | Oscuro (`dark`) |
+| :--- | :--- | :--- |
+| `--glass-bg` | `rgba(255, 255, 255, 0.68)` | `rgba(30, 33, 39, 0.68)` |
+| `--glass-bg-strong` | `rgba(255, 255, 255, 0.84)` | `rgba(26, 29, 35, 0.86)` |
+| `--glass-edge` | `rgba(24, 25, 28, 0.08)` | `rgba(255, 255, 255, 0.10)` |
+| `--glass-spec-top` | `rgba(255, 255, 255, 0.94)` | `rgba(255, 255, 255, 0.20)` |
+| `--glass-spec-bot` | `rgba(24, 25, 28, 0.05)` | `rgba(0, 0, 0, 0.26)` |
+| Filtro óptico | `blur(22px) saturate(180%)` *(cápsula)* · `blur(28px) saturate(190%)` *(hoja de Índice)* | Idéntico |
+| Sombra ambiental | `0 10px 28px -10px rgba(24,25,28,0.12), 0 2px 6px -2px rgba(24,25,28,0.05)` | `0 14px 36px -10px rgba(0,0,0,0.54), 0 2px 8px -2px rgba(0,0,0,0.30)` |
 
 ---
 
-## 5. Layout y Arquitectura de Navegación Escalable
+## 3. Tipografía Moderna + Rigor Matemático
 
-Pensada para crecer sin fricción desde 4 capítulos hasta 50+ secciones manteniendo intacta la columna de lectura centrada (`max-width: 724px`).
+Etiquetas y títulos en **sentence case** (sin abusar de mayúsculas técnicas). La monoespaciada queda reservada exclusivamente a cifras dinámicas, escalas numéricas y códigos de sección.
 
-### Cabecera en dos niveles (`.site-header`)
-
-1. **Nivel superior:** marca `labs.gaugelife.me`, retorno `← gaugelife.me` y selector `Claro / Grafito`.
-2. **Sub-barra de ubicación:** botón **`☰ Índice`** (atajos `I` o `⌘K`/`Ctrl+K`), breadcrumb escalable (`Cap. 02 · Operadores sobre funciones › 2.1 Operador diferencial D`), contador global de progreso (`04 / 20`) y **barra de progreso de lectura de `2px`** en naranja internacional en el borde inferior.
-
-### Drawer lateral de Índice (`.toc-drawer`)
-
-- **Colapsado por defecto** para preservar el enfoque de lectura y el centrado óptico.
-- **Ancho:** `312px` (`min(312px, 88vw)` en mobile), borde sólido de `1px`.
-- **Estructura de fuente única (`BOOK_TOC`):** `Partes → Capítulos (acordeón con símbolo matemático) → Secciones`.
-- **Capacidades:**
-  - Filtro instantáneo por título, número o símbolo matemático.
-  - Indicador discreto de secciones visitadas y barra de progreso acumulada en el pie.
-  - **Botón Fijar (_Pin_) en desktop ancho (`≥ 1260px`):** permite anclar el índice a la izquierda desplazando suavemente la columna (`padding-left: 312px`), persistido en `localStorage` (`gl_labs_toc_pinned`).
-  - **Navegación lineal al pie:** enlaces claros `← Sección anterior` / `Siguiente sección →` al final de cada lectura.
-- **Criterio de granularidad:** 1 concepto central (1–2 simuladores enfocados) por página/sección.
+| Rol | Familia | Pesos | Tamaño / Ritmo |
+| :--- | :--- | :--- | :--- |
+| **Títulos y UI clave** | `Plus Jakarta Sans` | 500, 600, 700 | H1 `clamp(2.1rem, 4.6vw, 2.75rem)`, tracking `-0.03em` |
+| **Prosa narrativa** | `Inter` | 400, 500, 600 | `16.5px`, `line-height: 1.74` |
+| **Símbolos y ecuaciones** | `Newsreader` *(italic)* | 400, 500 | `1.14em` inline; `1.38em` en ecuación abierta |
+| **Datos numéricos y ejes** | `JetBrains Mono` | 400, 500 | `10px–15.5px` con `font-variant-numeric: tabular-nums` |
 
 ---
 
-## 6. Estándar para Widgets Interactivos (Canvas 2D)
+## 4. Chrome Flotante, Identidad y Navegación Escalable
 
-Todos los simuladores del libro comparten la misma anatomía de instrumento (`border-radius: 3px`, borde `1px solid var(--border-strong)`):
+Columna de lectura centrada (`max-width: 716px`). Toda la navegación escala limpiamente de 1 libro a múltiples volúmenes y decenas de secciones.
 
-1. **Barra de transformación del operador:** esquema unificado `Entrada ──▶ [ Operador ] ──▶ Salida` + estado de tope magnético (`SNAP`) y código de figura (`FIG 02.1`).
-2. **Lienzo Canvas 2D HiDPI:**
-   - Escalado automático mediante `window.devicePixelRatio` y `ResizeObserver`.
-   - Planos sincronizados (entrada arriba / salida abajo) unidos por una línea vertical discontinua en la coordenada activa.
-   - Retícula de calibración ($\pi/8$) y cruces de registro ópticas (`+`) en las 4 esquinas.
-   - **Manipulación directa (`PointerEvent`):** arrastrar sobre los puntos del lienzo con topes magnéticos suaves (_detents_) en puntos notables (`±π/2, 0, ±π`).
-   - **Herramienta óptica contextual:** botón `Lupa 6×` para inspeccionar linealidad local alrededor de $x_0$.
-3. **Banda de telemetría:** celdas delimitadas por `1px`, micro-etiquetas uppercase y valores `tabular-nums`.
-4. **Controles táctiles tipo instrumento:** sliders con regla graduada (_vernier_) y fader rectangular en `--output` con muesca central de alto contraste, más botón de animación suave (`▶ h → 0`).
-5. **Presets y Modo Laboratorio:**
-   - Preajustes segmentados rápidos + disparadores interactivos inline dentro de la narrativa.
-   - Cajón desplegable **Laboratorio** (cerrado por defecto) para explorar funciones alternativas, esquemas numéricos ($\mathcal{O}(h)$ vs. $\mathcal{O}(h^2)$) y capas geométricas avanzadas ($D^2f$) sin sobrecargar la primera lectura.
+### 4.1 Cápsula flotante superior (`.floating-nav`)
+- **Geometría:** despegada `14px` del borde superior (`border-radius: 999px`), material `.liquid-glass` que refracta suavemente el texto y las gráficas al hacer scroll por debajo.
+- **Contenido:**
+  - Izquierda: botón píldora `☰ Índice` + breadcrumb compacto en una línea (`Operadores · 2.1 Derivada D`).
+  - Derecha: interruptor segmentado `☀ / ☾` (`Claro / Oscuro`).
+  - Borde inferior interno: línea fina de `2px` en `--output` indicando progreso de lectura en la sección actual.
+
+### 4.2 Hoja flotante de Índice (`.toc-sheet`)
+- **Geometría:** panel flotante estilo iPadOS/iOS 26 despegado `14px` de los bordes (`border-radius: 24px`, `width: min(312px, calc(100vw - 28px))`), material `--glass-bg-strong` con `blur(28px) saturate(190%)`.
+- **Estado por defecto:** colapsada (mantiene la lectura 100% centrada y libre de ruido).
+- **Funciones:**
+  - Buscador rápido en píldora para filtrar capítulos, secciones o símbolos.
+  - Árbol `Partes → Capítulos (acordeón con símbolo matemático) → Secciones` con estado activo en píldora Material 3 (`--output-tint` + texto `--output`).
+  - Botón **Fijar (*Pin*)** visible en desktop ancho (`≥ 1280px`) que desplaza suavemente el cuerpo (`padding-left: calc(312px + 16px)`) y persiste en `localStorage` (`gl_labs_toc_pinned`).
+  - Pie con enlace `← gaugelife.me` (y `← Todos los libros` automáticamente cuando haya `> 1` libro publicado) + contador de avance (`4 / 20`).
+  - Atajos de teclado: `I` o `⌘K`/`Ctrl+K` (abrir/cerrar), `Esc` (cerrar), `T` (cambiar tema).
+
+### 4.3 Emblema del Hero: Lente Óptica con Disco Hiperbólico ($\mathbb{D}$)
+- Ubicado a la derecha del título del capítulo en desktop (`1.4fr / 0.8fr`, separado del contenido por un divisor inferior `1px solid var(--rule)`) y apilado limpiamente en mobile (`176px`).
+- **Acabado físico:** medallón circular de cristal (`.optical-lens`, `204px` desktop) con doble reflejo especular y sombra difusa que aloja el **Disco de Poincaré $\mathbb{D}$** sereno (sin animaciones distractoras al manipular simuladores).
+- **4 firmas geométricas por bloque del libro:** `ℝ` (simetrías hiperbólicas), `D` (cáustica óptica diferencial), `∇` (flujo y divergencia), `Ĥ` (interferencia de fase).
 
 ---
 
-## 7. Guía de Implementación Estática Recomendada
+## 5. Composición Abierta de Contenido, Simuladores y Video
 
-Al pasar del prototipo [`./index.html`](./index.html) al sitio multipágina de `labs.gaugelife.me`:
+Principio rector: **una sola superficie por elemento gráfico; controles, métricas y prosa respiran directamente sobre `--bg`**.
 
-- **Generador estático:** Astro (o Vite MPA) con salida 100% estática y cero runtime innecesario en el texto.
-- **Fuente única de navegación (`src/data/book.ts`):** alimenta automáticamente el Drawer del Índice, el breadcrumb superior y los enlaces `Anterior / Siguiente`.
-- **Primitivas compartidas de visualización:** abstraer un mini-módulo interno en TypeScript (`Plot2D`, `VernierSlider`, `OperatorPipeline`, `ReadoutGrid`, `HyperbolicEmblem`) reutilizable a lo largo de todos los capítulos.
+### 5.1 Ecuaciones y Notas Editoriales
+- **Ecuaciones de bloque (`.equation-open`):** centradas directamente sobre `--bg` con aire vertical generoso (`34px`) y numeración discreta a la derecha `(2.1)`, **sin caja ni borde**.
+- **Términos semánticos inline:** subrayado suave (`text-decoration-thickness: 3px`) con `--input-tint` o `--output-tint` en lugar de chips pesados.
+- **Disparadores interactivos en prosa (`.inline-trigger`):** resaltado suave en `--output-tint` que anima suavemente el simulador al hacer clic.
+- **Notas/callouts (`.editorial-note`):** bloque abierto con barra lateral izquierda de `2.5px` en `--output`, sin fondo ni tarjeta.
+- **Pie de capítulo (`.chapter-footer`):** enlaces tipográficos limpios `← Sección anterior` / `Siguiente sección →` separados del texto por `1px solid var(--rule)`, sin tarjetas.
+
+### 5.2 Estándar de Simuladores Canvas 2D (`.sim-section`)
+1. **Leyenda abierta arriba:** trazos finos identificando entrada (`--input`), secante (`--secant`) y salida (`--output`), más aviso discreto de snap magnético cuando aplica.
+2. **Única superficie gráfica (`.canvas-surface`):** `border-radius: 24px`, fondo `--plot-bg`, borde tenue `1px solid var(--rule)`, sombra sutil `--plot-shadow`, soporte HiDPI (`devicePixelRatio` + `ResizeObserver`), manipulación directa con `PointerEvent` y etiqueta flotante discreta en cristal.
+3. **Telemetría abierta (`.readout-strip`):** fila tipográfica horizontal limpia (`tabular-nums`) separada de los sliders por una línea fina `1px solid var(--rule)`, sin mini-tarjetas.
+4. **Sliders Material × Liquid Glass (`.sliders-open`):** directamente sobre `--bg`; pista redondeada de `6px` (`--track`) con relleno activo en vivo (`--input` o `--output`) y **perilla circular translúcida de cristal (`22px`)** con brillo especular superior que escala suavemente al presionar.
+5. **Controles secundarios y Laboratorio:** fila discreta de píldoras suaves (`--surface-tint`) para presets, `Lupa 6×` (enmarcada en `--aux`) y `Laboratorio`, el cual despliega controles avanzados separados solo por `1px solid var(--rule)`.
+
+### 5.3 Videos Complementarios (`<VideoCompanion />`)
+- **Marco limpio `16:9`:** `border-radius: 24px`, borde `1px solid var(--rule)`, sombra `--plot-shadow` (sin tarjeta envolvente exterior).
+- **Botón Play en Liquid Glass:** lente circular central de `66px` que, al pulsar, inyecta el `<iframe>` de `youtube-nocookie.com` (0 KB de JS de YouTube antes del clic).
+- **Pie abierto:** título, duración y enlaces de timestamps clicables (`0:00`, `1:15`, `3:40`) directamente debajo del marco.
+
+### 5.4 Home Multi-Libro (`/catalogo` y `/` con `> 1` libro)
+- Mantiene exactamente el mismo lenguaje abierto: lista tipográfica limpia sobre `--bg` separada por divisores `1px solid var(--rule)` con mini-lente circular del libro, título, sinopsis en una línea y conteo de secciones/simuladores/videos (sin tarjetas pesadas ni grid "SaaS").
