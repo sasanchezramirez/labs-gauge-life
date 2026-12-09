@@ -4,6 +4,9 @@ import SiteHeader from '@/components/shell/SiteHeader.astro';
 ---
 
 <BaseLayout title="404 · Ruta no encontrada — labs.gaugelife.me">
+  <Fragment slot="head">
+    <meta name="robots" content="noindex" />
+  </Fragment>
   <SiteHeader homeHref="/" />
   <main class="page-shell" id="main-content">
     <section class="open-state" aria-labelledby="not-found-title">

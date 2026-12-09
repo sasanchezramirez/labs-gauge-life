@@ -1,0 +1,13 @@
+{
+  "name": "labs-gauge-life",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 npm run verify",
+    "output_directory": "dist"
+  },
+  "spa_fallback": "/404.html"
+}

@@ -1,108 +1,139 @@
-# Guía de Despliegue — AWS Amplify Hosting (`labs.gaugelife.me`)
+# Guía de Despliegue — AWS Amplify Gen 3 (`labs.gaugelife.me`)
 
-Guía operativa para desplegar **`labs.gaugelife.me`** desde GitHub (`sasanchezramirez/labs-gauge-life`, rama `main`) hacia **AWS Amplify Hosting** en modo **100% estático (`WEB`)**, optimizada para **costo \$0 en Free Tier** y mínimo costo posible fuera de él.
+Guía operativa adaptada exactamente a **AWS Amplify Gen 3** (la consola con `Deployments`, `Environments`, `Domains` y `Settings`) para desplegar **`labs.gaugelife.me`** desde GitHub (`sasanchezramirez/labs-gauge-life`, rama `main`) como **sitio 100% estático** en el **Plan Basic (\$0/mes)**.
 
 ---
 
-## 1. Decisiones de Optimización de Costos
+## 1. Costos y Estrategia de Ahorro en Amplify Gen 3
 
-| Estrategia | Implementación en este repositorio | Ahorro / Impacto |
+En **Amplify Gen 3**, el cobro cambió de minutos sueltos a planes por nivel (**Basic \$0/mes**, Pro \$20/mes, Pro Plus \$45/mes):
+
+| Estrategia | Cómo aplicarla en este proyecto | Impacto en costo |
 | :--- | :--- | :--- |
-| **Sitio 100% estático (`WEB`)** | Astro con `output: 'static'` → publica solo `dist/` | **\$0 de cómputo/Lambda** (sin costos de SSR `WEB_COMPUTE`) |
-| **Builds cortos con caché** | `amplify.yml` cachea `.npm/**/*` y `node_modules/**/*` y usa `npm ci --prefer-offline` | Builds de ~30–60 s (mínimo consumo de minutos de build) |
-| **CI gratis antes de Amplify** | `.github/workflows/ci.yml` valida `npm run verify` en PRs y pushes | Evita gastar minutos de Amplify en commits rotos o pruebas |
-| **Solo rama `main`** | Sin *Pull Request Previews* activados en Amplify | Cero builds redundantes por PRs abiertos |
-| **Caché inmutable de assets** | `customHttp.yml` aplica `max-age=31536000, immutable` a `/_astro/**/*` | Reduce transferencia saliente (*Data Transfer Out*) |
-| **DNS externo vía CNAME** | Subdominio `labs.gaugelife.me` apuntando por CNAME desde tu proveedor DNS actual | Evita pagar **\$0.50/mes** por Hosted Zone en AWS Route 53 + certificado SSL **gratis** con ACM |
-
-### Costos de referencia de AWS Amplify Hosting (Estático `WEB`)
-
-- **Free Tier (primeros 12 meses en cuenta AWS elegible):** 1,000 minutos de build/mes, 5 GB de almacenamiento y 15 GB de transferencia saliente/mes → **\$0/mes**.
-- **Después del Free Tier (pago por uso):** ~\$0.01 por minuto de build, \$0.023 por GB almacenado/mes y \$0.15 por GB servido. Para un sitio personal estático con pocos MB y pocos despliegues al mes, el gasto suele rondar **centavos al mes**.
+| **Plan Basic (\$0/mes)** | Mantener la app dentro de los límites gratuitos (1 app con sus 2 entornos base: `production` y `preview`, sin agregar bases de datos ni pulsar *Upgrade*) | **\$0/mes** |
+| **Sitio 100% estático** | Astro con `output: 'static'` compilando a `dist/`, sin adaptador SSR ni funciones de servidor | Cero consumo de cómputo backend |
+| **CI gratuito en GitHub Actions** | `.github/workflows/ci.yml` valida `npm run verify` (`astro check`, `tsc`, `vitest`, `astro build`) en cada PR y `push` | Detecta errores gratis antes de tocar AWS |
+| **Evitar despliegues innecesarios en `preview`** | En Basic vienen 2 entornos (`production` en `main` y `preview` en `*, !main`). Trabaja en local o en PRs validados con GitHub Actions y evita crear múltiples ramas remotas activas en tu repo | Mantiene tu flujo simple y dentro del límite gratuito |
+| **DNS externo vía CNAME** | Conectar el subdominio `labs.gaugelife.me` desde tu proveedor DNS actual usando **Domains** en Amplify | Evita pagar **\$0.50/mes** por Hosted Zone en AWS Route 53 + certificado SSL **gratis** con ACM |
 
 ---
 
 ## 2. Archivos de Configuración en el Repositorio
 
-- **`.nvmrc` (`22`) y `package.json` (`engines.node >= 22.23.4`):** fijan Node 22, obligatorio para Astro 7.
-- **`amplify.yml`:** activa Node 22 con `nvm`, instala dependencias desde caché, ejecuta `npm run verify` (`astro check`, `tsc --noEmit`, `vitest run`, `astro build`) y publica `dist/`.
-- **`customHttp.yml`:** configura cabeceras de seguridad (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) y políticas de caché diferenciadas para `/_astro/**/*` y HTML.
-- **`.github/workflows/ci.yml`:** corre `npm run verify` automáticamente en GitHub Actions en `push` y `pull_request` hacia `main`.
+- **`amplify.jsonc`:** archivo declarativo oficial de **Amplify Gen 3** en la raíz del proyecto. Declara `output_directory: "dist"`, el comando `ASTRO_TELEMETRY_DISABLED=1 npm run verify` y `"spa_fallback": "/404.html"`.
+- **`.nvmrc` (`22`) y `package.json` (`engines.node >= 22.23.4`):** declaran Node 22 (requisito mínimo de Astro 7.4.14).
+- **`.github/workflows/ci.yml`:** ejecuta `npm run verify` en GitHub Actions sin costo.
 
 ---
 
-## 3. Paso a Paso en AWS Amplify Console
+## 3. Paso a Paso en AWS Amplify Gen 3 Console
 
-### 3.1 Subir los cambios a GitHub
-
-Antes de crear la app en AWS, valida localmente y sube tu rama `main`:
+### 3.1 Validar y subir cambios a GitHub
 
 ```bash
-npm run verify
+ASTRO_TELEMETRY_DISABLED=1 npm run verify
 git status
-# Haz commit de tus cambios y sube a GitHub:
 git push origin main
 ```
 
-### 3.2 Crear la aplicación en AWS Amplify
+### 3.2 Conectar el repositorio (si aún no creaste la app)
 
-1. Ingresa a la consola de **AWS Amplify** en la región más cercana a tu audiencia (por ejemplo, `us-east-1` N. Virginia).
-2. Haz clic en **Create new app** → elige **GitHub** y autoriza el acceso (recomendado: conceder acceso **solo** al repositorio `sasanchezramirez/labs-gauge-life`).
-3. Selecciona:
-   - **Repository:** `sasanchezramirez/labs-gauge-life`
-   - **Branch:** `main`
-4. En **App settings**:
-   - Verifica que Amplify detecta automáticamente el archivo **`amplify.yml`** del repositorio.
-   - Verifica que el tipo de hosting es **estático (`WEB`)**, sin configuración SSR.
-5. Completa el asistente con **Save and deploy**. Amplify instalará Node 22, ejecutará `npm run verify` y publicará tu sitio en una URL temporal `https://main.<app-id>.amplifyapp.com`.
+1. Entra a **AWS Amplify Console** y crea una nueva app conectada a **GitHub**.
+2. Autoriza únicamente el repositorio **`sasanchezramirez/labs-gauge-life`**.
+3. En la configuración inicial (o inmediatamente después en **Settings → Build**), revisa los campos del build según el paso 3.3.
 
-### 3.3 Confirmar que PR Previews estén desactivados
+### 3.3 Verificar `Build` en Consola (`dist`, NO `.amplify`)
 
-En el menú lateral de tu app en Amplify: **Hosting → Previews** → confirma que los previews automáticos de Pull Requests estén **desactivados** para no consumir minutos de build extra.
+Aunque `amplify.jsonc` ya declara `"output_directory": "dist"` en el repositorio, si la app se creó antes en consola y Amplify Gen 3 guardó un *override* manual con `.amplify`, el despliegue fallará con:
+`build output directory does not exist: output_directory is an adapter directory (.omega/.amplify) but it was not created`.
+
+Para asegurarlo en la consola:
+
+1. En el menú lateral izquierdo ve a **Settings** (arriba verás el bloque **Source** apuntando a `https://github.com/sasanchezramirez/labs-gauge-life`).
+2. En el bloque **Build**, haz clic en el botón **Edit** (esquina superior derecha del bloque).
+3. Configura exactamente estos valores:
+
+| Campo | Valor |
+| :--- | :--- |
+| **Root directory** | `./` |
+| **Install command** | `npm ci` |
+| **Build command** | `npm run verify` *(o `npm run build` si prefieres solo compilar)* |
+| **Output directory** | `dist` |
+
+4. *(Opcional recomendado)* Ve a **Environment variables** en el menú lateral izquierdo y agrega:
+   - `ASTRO_TELEMETRY_DISABLED` = `1`
+5. Guarda los cambios, entra a **Deployments** en el menú lateral izquierdo y ejecuta **Redeploy** sobre el entorno **`production`** (rama `main`).
+6. Cuando termine en verde, verifica tu sitio en la URL temporal asignada bajo **Settings → Environments → `production`** (por ejemplo, `https://labs-gauge-life.amplify.app`).
+
+> **Nota sobre Node 22:** Si en **Logs** observas que el contenedor de build de Gen 3 usó una versión de Node inferior a `22.23.4`, añade en **Environment variables** la variable soportada por la imagen o antepón `nvm install 22 && nvm use 22 && ` al **Install command** si `nvm` está disponible en el runner.
+
+### 3.4 Verificar el entorno `preview` (Plan Basic)
+
+En **Settings → Environments** verás dos entornos incluidos en el plan Basic:
+- **`production`:** sigue la rama `main`.
+- **`preview`:** sigue `*, !main` (cualquier otra rama del repositorio).
+
+No hagas clic en **Upgrade to add more environments** (eso te pasaría al plan Pro de \$20/mes). Para mantenerte en \$0/mes, conserva únicamente estos dos entornos y trabaja directo sobre ramas temporales que borres tras el merge (o haz push directo a `main` una vez validado en local).
 
 ---
 
-## 4. Configurar Página `404.html` (Rewrites & Redirects)
+## 4. Página `404` y `amplify.jsonc`
 
-Para que cualquier ruta inexistente responda con HTTP `404` real usando tu página `src/pages/404.astro` (en lugar de un error genérico de CloudFront):
+1. Por defecto en sitios estáticos, **Amplify Gen 3** devuelve `"Not Found"` en texto plano para cualquier ruta sin archivo físico aunque exista `dist/404.html`.
+2. Para mostrar la página visual de error del portal (`src/pages/404.astro`), [`amplify.jsonc`](../../amplify.jsonc) configura:
 
-1. En Amplify Console ve a **Hosting → Rewrites and redirects** → **Manage redirects**.
-2. Agrega esta regla al final de la lista:
+```jsonc
+{
+  "name": "labs-gauge-life",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 npm run verify",
+    "output_directory": "dist"
+  },
+  "spa_fallback": "/404.html"
+}
+```
 
-| Source address | Target address | Type |
-| :--- | :--- | :--- |
-| `/<*>` | `/404.html` | `404 (Rewrite)` |
-
-3. Guarda los cambios y prueba visitando `/ruta-inexistente` en tu URL de Amplify.
+3. **Cómo funciona `"spa_fallback": "/404.html"`:**
+   - Rutas existentes en `dist/` (`/`, `/catalogo/`, `/libro-1/...`, `/aidlc/...`) se sirven con normalidad.
+   - Archivos faltantes con extensión (`.js`, `.css`, `.woff2`) siguen devolviendo `404 Not Found`.
+   - Rutas inexistentes sin extensión muestran tu página visual `/404.html`.
+   - Como `spa_fallback` entrega `/404.html` con estado HTTP `200`, `src/pages/404.astro` incluye `<meta name="robots" content="noindex" />` para impedir su indexación en buscadores.
+4. Si necesitas redirecciones puntuales (`301`/`302`), en Gen 3 se declaran bajo `"routes"` en `amplify.jsonc`. Los assets generados en `dist/_astro/` ya incluyen hash de contenido para caché segura.
 
 ---
 
 ## 5. Conectar el Dominio Personalizado `labs.gaugelife.me` (sin Route 53)
 
-1. En Amplify Console ve a **Hosting → Custom domains** → **Add domain**.
-2. Escribe `gaugelife.me` y haz clic en **Configure domain**.
-3. **Desmarca** el dominio raíz (`gaugelife.me`) y `www` si ya viven en otro proveedor; deja **solo el subdominio**:
-   - Subdominio: **`labs`** → rama **`main`**.
-4. Amplify generará un certificado SSL/TLS gratuito (ACM) y te entregará **dos registros `CNAME`**:
+1. En el menú lateral izquierdo de tu app en Amplify Gen 3, haz clic en **Domains**.
+2. Selecciona **Add custom domain** (o **Add domain**).
+3. Introduce `labs.gaugelife.me` (o configura `gaugelife.me` mapeando únicamente el subdominio `labs` al entorno **`production`** / rama `main`, sin tocar el dominio raíz ni `www` si viven en otro proveedor).
+4. Amplify provisionará automáticamente un certificado SSL/TLS gratuito en ACM y te entregará **dos registros `CNAME`**:
    - **CNAME 1 (validación SSL):** `_xxxx.labs.gaugelife.me` → `_yyyy.acm-validations.aws.`
-   - **CNAME 2 (tráfico web):** `labs.gaugelife.me` → `dxxxxxxxx.cloudfront.net`
-5. Crea ambos registros `CNAME` en el panel DNS donde ya gestionas `gaugelife.me` (si usas Cloudflare, configura el CNAME 1 en **DNS only / nube gris** para que ACM pueda validar el certificado).
-6. Espera entre 5 y 30 minutos hasta que el estado cambie a **Available** con HTTPS activo en `https://labs.gaugelife.me`.
+   - **CNAME 2 (enrutamiento CloudFront):** `labs.gaugelife.me` → `dxxxxxxxx.cloudfront.net`
+5. Agrega ambos `CNAME` en el panel DNS donde ya gestionas `gaugelife.me` *(si usas Cloudflare, deja al menos el CNAME 1 de validación en modo **DNS only / nube gris**)*.
+6. Espera entre 5 y 30 minutos hasta que en **Domains** aparezca activo con HTTPS en `https://labs.gaugelife.me`.
 
 ---
 
 ## 6. Alerta Gratuita de Presupuesto (AWS Budgets)
 
-Para garantizar tranquilidad en tu cuenta personal:
+Como capa extra de seguridad para tu cuenta personal:
 
-1. Abre **AWS Billing and Cost Management → Budgets → Create budget**.
-2. Elige **Use a template (simplified) → Zero spend budget** (o **Monthly cost budget** de `$1.00 USD`).
-3. Ingresa tu correo electrónico para recibir alerta inmediata si en algún mes aparece cualquier cargo por encima del umbral configurado.
+1. Entra a **AWS Billing and Cost Management → Budgets → Create budget**.
+2. Selecciona **Use a template (simplified) → Zero spend budget** (o **Monthly cost budget** de `$1.00 USD`).
+3. Registra tu correo para recibir alerta inmediata ante cualquier cargo inesperado.
 
 ---
 
 ## 7. Flujo Diario de Publicación
 
-1. Desarrolla y revisa localmente con `npm run dev` y `npm run verify`.
-2. Para cambios en revisión, abre Pull Request hacia `main`: **GitHub Actions** valida gratis `astro check`, `tsc`, `vitest` y `astro build` sin gastar minutos de Amplify.
-3. Al hacer merge o `git push origin main`, **AWS Amplify** ejecuta automáticamente el despliegue estático en `https://labs.gaugelife.me`.
+1. Desarrolla y prueba localmente con `npm run dev` y `npm run verify`.
+2. Sube cambios a `main` (`git push origin main`):
+   - **GitHub Actions** corre `npm run verify` automáticamente.
+   - **AWS Amplify Gen 3 (`production`)** compila `dist/` y actualiza `https://labs.gaugelife.me`.
+3. Revisa logs o haz rollback desde **Deployments** y **Logs** en el menú lateral izquierdo de Amplify.

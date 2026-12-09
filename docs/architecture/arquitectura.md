@@ -13,7 +13,7 @@ Documento de arquitectura técnica para la plataforma estática de libros intera
 | **Simuladores y gráficos** | **TypeScript estricto + Canvas 2D Vanilla**                                  | Máximo control en HiDPI, arrastre táctil y animación sin overhead ni ciclos de vida de frameworks UI (React/Vue).                              |
 | **Videos**                 | **Facade / Lite YouTube Embed propio**                                       | Cero peso de terceros hasta que el lector pulsa Play; usa `youtube-nocookie.com` y se integra visualmente con la Paleta A.                     |
 | **Pruebas numéricas**      | **Vitest**                                                                   | Valida algoritmos matemáticos (`src/math/`) fuera del navegador.                                                                               |
-| **Fuentes y hosting**      | `@fontsource` + **AWS Amplify Hosting** (`WEB` estático)                     | Cero dependencias externas en runtime para tipografía; despliegue 100% estático desde GitHub (ver [`./deploy-amplify.md`](./deploy-amplify.md)). |
+| **Fuentes y hosting**      | `@fontsource` + **AWS Amplify Gen 3** (estático `dist/`)                     | Cero dependencias externas en runtime para tipografía; despliegue 100% estático desde GitHub (ver [`./deploy-amplify.md`](./deploy-amplify.md)). |
 
 ---
 
