@@ -9,6 +9,12 @@ export default defineConfig({
   site: 'https://labs.gaugelife.me',
   integrations: [mdx()],
   markdown: {
+    shikiConfig: {
+      themes: {
+        light: 'github-light',
+        dark: 'github-dark',
+      },
+    },
     processor: unified({
       remarkPlugins: [remarkMath],
       rehypePlugins: [rehypeKatex],

@@ -6,27 +6,22 @@ import SiteHeader from '@/components/shell/SiteHeader.astro';
 <BaseLayout title="404 · Ruta no encontrada — labs.gaugelife.me">
   <SiteHeader homeHref="/" />
   <main class="page-shell" id="main-content">
-    <section class="state-panel" aria-labelledby="not-found-title">
-      <div class="state-panel-bar">
-        <span>ERROR · 404</span>
-        <span class="spec-accent">RUTA NO ENCONTRADA</span>
-      </div>
-      <div class="state-panel-body">
-        <h1 class="state-panel-title" id="not-found-title">
-          Esta página no existe en labs.gaugelife.me
-        </h1>
-        <p class="state-panel-copy">
-          La dirección solicitada no corresponde a ningún volumen ni sección publicada.
-          Puedes volver al inicio o consultar el catálogo general.
-        </p>
-        <div class="state-actions">
-          <a class="action-link is-primary" href="/">
-            ← Ir al inicio
-          </a>
-          <a class="action-link" href="/catalogo">
-            Ver catálogo
-          </a>
-        </div>
+    <section class="open-state" aria-labelledby="not-found-title">
+      <div class="chapter-eyebrow">Error 404</div>
+      <h1 class="open-state-title" id="not-found-title">
+        Esta página no existe en labs.gaugelife.me
+      </h1>
+      <p class="open-state-copy">
+        La dirección solicitada no corresponde a ningún volumen ni sección publicada. Puedes
+        volver al inicio o consultar el catálogo general.
+      </p>
+      <div class="open-state-actions">
+        <a class="quiet-pill is-primary" href="/">
+          ← Ir al inicio
+        </a>
+        <a class="quiet-pill" href="/catalogo">
+          Ver catálogo
+        </a>
       </div>
     </section>
   </main>

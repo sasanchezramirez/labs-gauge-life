@@ -14,38 +14,40 @@ export interface Props {
 const { book, currentSectionSlug, showAllBooksLink } = Astro.props;
 const allSections = flattenBookSections(book);
 const totalSections = allSections.length;
-const currentChapterSlug =
-  allSections.find((item) => item.section.slug === currentSectionSlug)?.chapter.slug ??
-  '';
+const currentEntry = allSections.find(
+  (item) => item.section.slug === currentSectionSlug,
+);
+const currentIndex = currentEntry?.index ?? 0;
+const currentChapterSlug = currentEntry?.chapter.slug ?? '';
 ---
 
 <div class="toc-scrim" id="toc-scrim" aria-hidden="true"></div>
 
 <aside
-  class="toc-drawer"
-  id="toc-drawer"
+  class="toc-sheet"
+  id="toc-sheet"
   data-book-slug={book.slug}
   data-current-section={currentSectionSlug}
   data-total-sections={totalSections}
-  aria-label={`Índice completo de ${book.title}`}
+  aria-label={`Índice de ${book.title}`}
 >
   <div class="toc-head">
-    <span class="toc-head-title">
-      <span class="brand-dot" aria-hidden="true"></span>
-      <span class="toc-head-title-text">{book.title}</span>
-    </span>
-    <div class="toc-head-actions">
+    <div class="toc-head-meta">
+      <span class="toc-title">{book.title}</span>
+      <span class="toc-sub">labs.gaugelife.me</span>
+    </div>
+    <div class="toc-actions">
       <button
-        class="toc-icon-btn"
+        class="circle-btn"
         id="btn-pin-toc"
         type="button"
         aria-pressed="false"
         aria-label="Fijar panel lateral en escritorio"
-        title="Fijar panel lateral en escritorio"
+        title="Fijar panel"
       >
         <svg
-          width="12"
-          height="12"
+          width="13"
+          height="13"
           viewBox="0 0 16 16"
           fill="none"
           stroke="currentColor"
@@ -58,7 +60,7 @@ const currentChapterSlug =
         </svg>
       </button>
       <button
-        class="toc-icon-btn"
+        class="circle-btn"
         id="btn-close-toc"
         type="button"
         aria-label="Cerrar índice"
@@ -69,32 +71,22 @@ const currentChapterSlug =
     </div>
   </div>
 
-  {
-    showAllBooksLink && (
-      <div class="toc-return-wrap">
-        <a class="toc-return-link" href="/">
-          ← Todos los libros
-        </a>
-      </div>
-    )
-  }
-
   <div class="toc-search-wrap">
     <input
       class="toc-search"
       id="toc-search"
       type="search"
-      placeholder="Filtrar capítulo, sección o símbolo..."
+      placeholder="Filtrar capítulo o concepto…"
       autocomplete="off"
       aria-label="Filtrar índice"
     />
   </div>
 
-  <nav class="toc-body" id="toc-tree" aria-label="Capítulos y secciones">
+  <nav class="toc-scroll" id="toc-tree" aria-label="Capítulos y secciones">
     {
       book.parts.map((part) => (
         <div class="toc-part-group" data-toc-part>
-          <div class="toc-part-label">
+          <div class="toc-part">
             Parte {part.code} · {part.title}
           </div>
           {part.chapters.map((chapter) => {
@@ -106,33 +98,30 @@ const currentChapterSlug =
               <div
                 class:list={[
                   'toc-chapter',
-                  { 'is-open': isCurrentChapter, 'is-current-ch': isCurrentChapter },
+                  { 'is-open': isCurrentChapter, 'is-current': isCurrentChapter },
                 ]}
                 data-toc-chapter
                 data-default-open={isCurrentChapter ? '1' : '0'}
                 data-search={chapterSearch}
               >
                 <button
-                  class="toc-chapter-btn"
+                  class="toc-ch-btn"
                   type="button"
                   aria-expanded={isCurrentChapter ? 'true' : 'false'}
                   data-toc-chapter-toggle
                 >
                   <span class="toc-ch-left">
-                    <span class="toc-symbol" aria-hidden="true">
+                    <span class="toc-sym" aria-hidden="true">
                       {chapter.symbol}
                     </span>
-                    <span class="toc-ch-title">
-                      <span class="toc-ch-num">{chapter.code}</span>
-                      {chapter.title}
-                    </span>
+                    <span class="toc-ch-name">{chapter.title}</span>
                   </span>
-                  <span class="toc-chevron" aria-hidden="true">
+                  <span class="toc-chev" aria-hidden="true">
                     ›
                   </span>
                 </button>
 
-                <ul class="toc-sections">
+                <ul class="toc-sec-list">
                   {chapter.sections.map((section) => {
                     const isActive = section.slug === currentSectionSlug;
                     const sectionSearch =
@@ -147,10 +136,10 @@ const currentChapterSlug =
                           aria-current={isActive ? 'page' : undefined}
                         >
                           <span>
-                            <span class="toc-sec-code">{section.code}</span>
+                            <span class="toc-sec-num">{section.code}</span>
                             {section.title}
                           </span>
-                          <span class="toc-visited-dot" aria-hidden="true" />
+                          <span class="toc-dot" aria-hidden="true" />
                         </a>
                       </li>
                     );
@@ -170,47 +159,58 @@ const currentChapterSlug =
 
   <div class="toc-foot">
     <div class="toc-foot-row">
-      <span id="toc-progress-label">Progreso · 0 / {totalSections} secciones</span>
-      <span>Tecla I · Esc</span>
-    </div>
-    <div class="toc-mini-bar" aria-hidden="true">
-      <div class="toc-mini-fill" id="toc-mini-fill"></div>
+      <div class="toc-foot-links">
+        {showAllBooksLink && <a href="/">← Todos los libros</a>}
+        <a href="https://gaugelife.me">← gaugelife.me</a>
+      </div>
+      <span
+        class="toc-progress-count"
+        id="toc-progress-label"
+        aria-label="Posición de la sección actual en el volumen"
+      >
+        {currentIndex} / {totalSections}
+      </span>
     </div>
   </div>
 </aside>
 
 <script>
   const PIN_STORAGE_KEY = 'gl_labs_toc_pinned';
-  const DESKTOP_PIN_MIN_WIDTH = 1260;
+  const DESKTOP_PIN_MIN_WIDTH = 1280;
 
-  const drawer = document.getElementById('toc-drawer');
+  const sheet = document.getElementById('toc-sheet');
   const scrim = document.getElementById('toc-scrim');
-  const openBtn = document.getElementById('btn-open-toc');
+  const openBtns = document.querySelectorAll<HTMLButtonElement>('.js-open-toc');
   const closeBtn = document.getElementById('btn-close-toc');
   const pinBtn = document.getElementById('btn-pin-toc');
   const searchInput = document.getElementById('toc-search') as HTMLInputElement | null;
   const emptyState = document.getElementById('toc-empty');
-  const progressLabel = document.getElementById('toc-progress-label');
-  const progressFill = document.getElementById('toc-mini-fill');
-  const readingBar = document.getElementById('reading-progress-bar');
+  const readingBar = document.getElementById('top-progress-fill');
+  const autohideBar = document.getElementById('autohide-bar');
 
-  if (drawer) {
-    const bookSlug = drawer.dataset.bookSlug ?? '';
-    const currentSection = drawer.dataset.currentSection ?? '';
-    const totalSections = Number(drawer.dataset.totalSections ?? '0');
+  if (sheet) {
+    const bookSlug = sheet.dataset.bookSlug ?? '';
+    const currentSection = sheet.dataset.currentSection ?? '';
+    const totalSections = Number(sheet.dataset.totalSections ?? '0');
 
     const isWideDesktop = () => window.innerWidth >= DESKTOP_PIN_MIN_WIDTH;
 
     const syncControls = () => {
       const isPinned = document.body.classList.contains('toc-pinned') && isWideDesktop();
       const isOpen = document.body.classList.contains('toc-open') || isPinned;
-      openBtn?.setAttribute('aria-expanded', String(isOpen));
+      openBtns.forEach((btn) => btn.setAttribute('aria-expanded', String(isOpen)));
       pinBtn?.setAttribute('aria-pressed', String(isPinned));
     };
 
-    const setDrawerOpen = (open: boolean) => {
+    const setSheetOpen = (open: boolean) => {
       document.body.classList.toggle('toc-open', open);
+      if (open) {
+        autohideBar?.classList.remove('is-hidden');
+      }
       syncControls();
+      if (open) {
+        window.setTimeout(() => searchInput?.focus(), 140);
+      }
     };
 
     const setPinned = (pinned: boolean) => {
@@ -225,12 +225,8 @@ const currentChapterSlug =
         // Ignorar errores de almacenamiento
       }
       syncControls();
-      window.dispatchEvent(
-        new CustomEvent('labs:toc-pin-change', { detail: { pinned: activePin } }),
-      );
     };
 
-    // Sincronizar estado inicial del pin
     try {
       if (localStorage.getItem(PIN_STORAGE_KEY) === '1' && isWideDesktop()) {
         document.body.classList.add('toc-pinned');
@@ -261,49 +257,40 @@ const currentChapterSlug =
       if (currentSection) visited.add(currentSection);
     }
 
-    const sectionLinks = drawer.querySelectorAll<HTMLAnchorElement>('[data-section-slug]');
-    let visitedCount = 0;
+    const sectionLinks = sheet.querySelectorAll<HTMLAnchorElement>('[data-section-slug]');
     sectionLinks.forEach((link) => {
       const slug = link.dataset.sectionSlug ?? '';
       if (visited.has(slug)) {
         link.classList.add('is-visited');
-        visitedCount += 1;
       }
     });
 
-    if (progressLabel) {
-      progressLabel.textContent = `Progreso · ${visitedCount} / ${totalSections} secciones`;
-    }
-    if (progressFill) {
-      const pct = totalSections > 0 ? Math.min(100, (visitedCount / totalSections) * 100) : 0;
-      progressFill.style.width = `${pct.toFixed(1)}%`;
-    }
-
-    // Eventos del Drawer
-    openBtn?.addEventListener('click', () => {
-      if (document.body.classList.contains('toc-pinned') && isWideDesktop()) {
-        setPinned(false);
-        setDrawerOpen(false);
-        return;
-      }
-      setDrawerOpen(!document.body.classList.contains('toc-open'));
+    openBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (document.body.classList.contains('toc-pinned') && isWideDesktop()) {
+          setPinned(false);
+          setSheetOpen(false);
+          return;
+        }
+        setSheetOpen(!document.body.classList.contains('toc-open'));
+      });
     });
 
     closeBtn?.addEventListener('click', () => {
       if (document.body.classList.contains('toc-pinned')) {
         setPinned(false);
       }
-      setDrawerOpen(false);
+      setSheetOpen(false);
     });
 
-    scrim?.addEventListener('click', () => setDrawerOpen(false));
+    scrim?.addEventListener('click', () => setSheetOpen(false));
 
     pinBtn?.addEventListener('click', () => {
       setPinned(!document.body.classList.contains('toc-pinned'));
     });
 
     // Acordeón de capítulos
-    drawer.addEventListener('click', (event) => {
+    sheet.addEventListener('click', (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
       const toggle = target.closest<HTMLButtonElement>('[data-toc-chapter-toggle]');
@@ -318,7 +305,7 @@ const currentChapterSlug =
     // Filtro instantáneo por título, número o símbolo
     const applyFilter = (query: string) => {
       const normalized = query.trim().toLowerCase();
-      const partGroups = drawer.querySelectorAll<HTMLElement>('[data-toc-part]');
+      const partGroups = sheet.querySelectorAll<HTMLElement>('[data-toc-part]');
       let visibleSections = 0;
 
       partGroups.forEach((partEl) => {
@@ -364,7 +351,6 @@ const currentChapterSlug =
 
     searchInput?.addEventListener('input', () => applyFilter(searchInput.value));
 
-    // Atajos de teclado: I, ⌘K / Ctrl+K, Esc
     const isEditable = (target: EventTarget | null): boolean => {
       if (!(target instanceof HTMLElement)) return false;
       const tag = target.tagName;
@@ -379,7 +365,7 @@ const currentChapterSlug =
     document.addEventListener('keydown', (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setDrawerOpen(true);
+        setSheetOpen(true);
         searchInput?.focus();
         searchInput?.select();
         return;
@@ -388,7 +374,7 @@ const currentChapterSlug =
       if (event.key === 'Escape') {
         if (document.body.classList.contains('toc-open')) {
           event.preventDefault();
-          setDrawerOpen(false);
+          setSheetOpen(false);
         }
         return;
       }
@@ -402,20 +388,20 @@ const currentChapterSlug =
           searchInput?.focus();
           return;
         }
-        setDrawerOpen(!document.body.classList.contains('toc-open'));
+        setSheetOpen(!document.body.classList.contains('toc-open'));
       }
     });
 
     window.addEventListener('resize', syncControls);
 
-    // Barra de progreso de lectura (2px)
+    // Barra de progreso de lectura (2px) en la cápsula superior
     if (readingBar) {
       let ticking = false;
       const updateReadingBar = () => {
         ticking = false;
-        const maxScroll =
-          document.documentElement.scrollHeight - window.innerHeight;
-        const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio =
+          maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
         readingBar.style.width = `${(ratio * 100).toFixed(2)}%`;
       };
 

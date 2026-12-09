@@ -6,46 +6,32 @@ export interface Props {
 }
 
 const { books } = Astro.props;
-const countLabel =
-  books.length === 1 ? '1 volumen publicado' : `${books.length} volúmenes publicados`;
 ---
 
 <section aria-labelledby="catalog-title">
   <header class="catalog-header">
-    <div class="spec-strip">
-      <span>labs.gaugelife.me</span>
-      <span class="spec-accent">CATÁLOGO</span>
-    </div>
+    <div class="chapter-eyebrow">labs.gaugelife.me · Catálogo</div>
     <h1 class="catalog-h1" id="catalog-title">Libros interactivos y simuladores</h1>
     <p class="catalog-lead">
-      Ediciones técnicas y explicaciones explorables construidas sobre narrativa precisa,
+      Ediciones técnicas y explicaciones explorables construidas sobre narrativa serena,
       notación matemática y simuladores interactivos.
     </p>
   </header>
 
   {
     books.length === 0 ? (
-      <section class="state-panel" aria-label="Estado del catálogo">
-        <div class="state-panel-bar">
-          <span>CATÁLOGO · 0 VOLÚMENES</span>
-          <span class="spec-accent">PRÓXIMAMENTE</span>
-        </div>
-        <div class="state-panel-body">
-          <h2 class="state-panel-title">Próximamente</h2>
-          <p class="state-panel-copy">
-            La plataforma editorial de <strong>labs.gaugelife.me</strong> aún no tiene
-            volúmenes publicados. Cuando se publique el primer libro, aparecerá aquí y
-            quedará accesible desde su ruta dedicada.
-          </p>
-          <div class="state-panel-meta">
-            <span class="meta-chip">{countLabel}</span>
-            <span class="meta-chip">Paleta A · Tecla T (Claro / Grafito)</span>
-          </div>
-          <div class="state-actions">
-            <a class="action-link" href="https://gaugelife.me">
-              ← Volver a gaugelife.me
-            </a>
-          </div>
+      <section class="open-state" aria-label="Estado del catálogo">
+        <div class="chapter-eyebrow">Próximamente</div>
+        <h2 class="open-state-title">Aún no hay volúmenes publicados</h2>
+        <p class="open-state-copy">
+          La plataforma editorial de <strong>labs.gaugelife.me</strong> está lista para
+          publicar su primer volumen interactivo. Cuando se publique, aparecerá aquí y en su
+          ruta dedicada.
+        </p>
+        <div class="open-state-actions">
+          <a class="quiet-pill" href="https://gaugelife.me">
+            ← Volver a gaugelife.me
+          </a>
         </div>
       </section>
     ) : (
@@ -69,22 +55,22 @@ const countLabel =
 
           return (
             <li class="catalog-item">
-              <a class="catalog-card" href={formatBookHref(book.slug)}>
-                <span class="catalog-vol">{book.vol}</span>
-                <span class="catalog-emblem" aria-hidden="true">
+              <a class="catalog-row" href={formatBookHref(book.slug)}>
+                <span class="mini-lens" aria-hidden="true">
                   <canvas
-                    width="54"
-                    height="54"
+                    width="52"
+                    height="52"
                     data-emblem-type={book.emblemType}
                     data-emblem-variant="mini"
                   />
                 </span>
-                <div class="catalog-card-body">
-                  <h2 class="catalog-card-title">{book.title}</h2>
-                  <p class="catalog-card-summary">{book.summary}</p>
-                  <div class="catalog-card-meta">{metaParts.join(' · ')}</div>
+                <div class="catalog-row-body">
+                  <span class="catalog-row-vol">{book.vol}</span>
+                  <h2 class="catalog-row-title">{book.title}</h2>
+                  <p class="catalog-row-summary">{book.summary}</p>
+                  <div class="catalog-row-meta">{metaParts.join(' · ')}</div>
                 </div>
-                <span class="catalog-card-cta">Explorar →</span>
+                <span class="catalog-row-cta">Explorar →</span>
               </a>
             </li>
           );
@@ -94,7 +80,7 @@ const countLabel =
   }
 
   <footer class="site-footer-meta">
-    <span>labs.gaugelife.me · Edición estática</span>
+    <span>labs.gaugelife.me · Claro / Oscuro (tecla T)</span>
     <a href="https://gaugelife.me">gaugelife.me ↗</a>
   </footer>
 </section>

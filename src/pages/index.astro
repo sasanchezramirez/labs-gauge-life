@@ -28,22 +28,17 @@ const singleBookHref = singleBook ? formatBookHref(singleBook.slug) : undefined;
       <SiteHeader homeHref={singleBookHref} />
 
       <main class="page-shell" id="main-content">
-        <section class="state-panel" aria-label="Redirección al volumen activo">
-          <div class="state-panel-bar">
-            <span>{singleBook.vol}</span>
-            <span class="spec-accent">REDIRIGIENDO</span>
-          </div>
-          <div class="state-panel-body">
-            <h1 class="state-panel-title">{singleBook.title}</h1>
-            <p class="state-panel-copy">
-              Abriendo el volumen activo. Si la redirección automática no ocurre, continúa
-              directamente con el enlace inferior.
-            </p>
-            <div class="state-actions">
-              <a class="action-link is-primary" href={singleBookHref}>
-                Entrar a {singleBook.title} →
-              </a>
-            </div>
+        <section class="open-state" aria-label="Redirección al volumen activo">
+          <div class="chapter-eyebrow">{singleBook.vol} · Redirigiendo</div>
+          <h1 class="open-state-title">{singleBook.title}</h1>
+          <p class="open-state-copy">
+            Abriendo el volumen activo. Si la redirección automática no ocurre, continúa
+            directamente con el enlace inferior.
+          </p>
+          <div class="open-state-actions">
+            <a class="quiet-pill is-primary" href={singleBookHref}>
+              Entrar a {singleBook.title} →
+            </a>
           </div>
         </section>
       </main>

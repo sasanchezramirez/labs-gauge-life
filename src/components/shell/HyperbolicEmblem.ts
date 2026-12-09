@@ -58,8 +58,14 @@ function drawPoincareGeodesic(
   const ox = cx + dist * Math.cos(mid);
   const oy = cy + dist * Math.sin(mid);
 
-  const startA = Math.atan2(cy + radius * Math.sin(a1) - oy, cx + radius * Math.cos(a1) - ox);
-  const endA = Math.atan2(cy + radius * Math.sin(a2) - oy, cx + radius * Math.cos(a2) - ox);
+  const startA = Math.atan2(
+    cy + radius * Math.sin(a1) - oy,
+    cx + radius * Math.cos(a1) - ox,
+  );
+  const endA = Math.atan2(
+    cy + radius * Math.sin(a2) - oy,
+    cx + radius * Math.cos(a2) - ox,
+  );
   const dA = ((endA - startA + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
 
   ctx.beginPath();
@@ -79,13 +85,12 @@ function drawSignature(
   theme: CanvasTheme,
   scaleFactor: number,
 ): void {
-  const strokeStrong = 1.35 * scaleFactor;
-  const strokeSoft = 0.85 * scaleFactor;
+  const strongW = 1.5 * scaleFactor;
+  const softW = 0.9 * scaleFactor;
 
   if (emblemType === 'reals') {
     for (let i = -4; i <= 4; i++) {
-      const u = i / 4;
-      const spread = 0.52 + Math.abs(u) * 0.42;
+      const spread = 0.52 + Math.abs(i / 4) * 0.42;
       const center = activeAng + (i >= 0 ? Math.PI / 2 : -Math.PI / 2);
       if (i === 0) {
         drawPoincareGeodesic(
@@ -96,7 +101,7 @@ function drawSignature(
           activeAng + Math.PI,
           activeAng,
           theme.output,
-          1.5 * scaleFactor,
+          1.6 * scaleFactor,
         );
       } else {
         drawPoincareGeodesic(
@@ -106,8 +111,8 @@ function drawSignature(
           radius,
           center - spread,
           center + spread,
-          theme.emblemAccentSoft,
-          0.9 * scaleFactor,
+          theme.outputSoft,
+          softW,
         );
       }
     }
@@ -115,12 +120,13 @@ function drawSignature(
   }
 
   if (emblemType === 'calculus') {
-    const rays = 13;
-    for (let i = 0; i < rays; i++) {
-      const u = (i / (rays - 1)) * 2 - 1;
+    for (let i = 0; i < 13; i++) {
+      const u = (i / 12) * 2 - 1;
       const a1 = activeAng + Math.PI + u * 0.94;
-      const deflect = 0.28 + 0.24 * u * u + 0.18 * Math.sin(u * Math.PI);
-      const a2 = activeAng + u * 0.3 + deflect * 0.55;
+      const a2 =
+        activeAng +
+        u * 0.3 +
+        (0.28 + 0.24 * u * u + 0.18 * Math.sin(u * Math.PI)) * 0.55;
       const isCore = Math.abs(u) < 0.22;
       drawPoincareGeodesic(
         ctx,
@@ -129,8 +135,8 @@ function drawSignature(
         radius,
         a1,
         a2,
-        isCore ? theme.output : theme.emblemAccentSoft,
-        isCore ? strokeStrong : strokeSoft,
+        isCore ? theme.output : theme.outputSoft,
+        isCore ? strongW : softW,
       );
     }
     return;
@@ -147,23 +153,10 @@ function drawSignature(
         radius,
         activeAng + Math.PI + u * 1.15,
         activeAng + u * 0.12,
-        isCore ? theme.output : theme.emblemAccentSoft,
-        isCore ? strokeStrong : strokeSoft,
+        isCore ? theme.output : theme.outputSoft,
+        isCore ? strongW : softW,
       );
     }
-    ctx.beginPath();
-    ctx.setLineDash([2, 2]);
-    ctx.strokeStyle = theme.output;
-    ctx.lineWidth = Math.max(0.9, 1 * scaleFactor);
-    ctx.arc(
-      cx + radius * 0.26 * Math.cos(activeAng),
-      cy + radius * 0.26 * Math.sin(activeAng),
-      radius * 0.24,
-      0,
-      Math.PI * 2,
-    );
-    ctx.stroke();
-    ctx.setLineDash([]);
     return;
   }
 
@@ -172,10 +165,10 @@ function drawSignature(
   const f2x = cx + radius * 0.42 * Math.cos(activeAng - 0.65);
   const f2y = cy + radius * 0.42 * Math.sin(activeAng - 0.65);
   for (let k = 1; k <= 5; k++) {
-    const rr = k * (radius * 0.22);
+    const rr = k * radius * 0.22;
     ctx.beginPath();
-    ctx.strokeStyle = k === 2 ? theme.output : theme.emblemAccentSoft;
-    ctx.lineWidth = (k === 2 ? 1.15 : 0.8) * scaleFactor;
+    ctx.strokeStyle = k === 2 ? theme.output : theme.outputSoft;
+    ctx.lineWidth = (k === 2 ? 1.25 : 0.85) * scaleFactor;
     ctx.arc(f1x, f1y, rr, 0, Math.PI * 2);
     ctx.stroke();
 
@@ -183,16 +176,6 @@ function drawSignature(
     ctx.arc(f2x, f2y, rr, 0, Math.PI * 2);
     ctx.stroke();
   }
-  drawPoincareGeodesic(
-    ctx,
-    cx,
-    cy,
-    radius,
-    activeAng + Math.PI,
-    activeAng,
-    theme.output,
-    1.3 * scaleFactor,
-  );
 }
 
 export function renderHyperbolicEmblem(
@@ -207,58 +190,36 @@ export function renderHyperbolicEmblem(
   const theme = readCanvasTheme();
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   const rect = canvas.getBoundingClientRect();
-  const fallbackW = variant === 'mini' ? 56 : 240;
-  const fallbackH = variant === 'mini' ? 56 : 204;
-  const width = Math.max(40, Math.round(rect.width) || fallbackW);
-  const height = Math.max(40, Math.round(rect.height) || fallbackH);
+  const fallbackSize = variant === 'mini' ? 52 : 188;
+  const size = Math.max(40, Math.round(rect.width) || fallbackSize);
+  const pixelSize = Math.floor(size * dpr);
 
-  const pixelW = Math.floor(width * dpr);
-  const pixelH = Math.floor(height * dpr);
-  if (canvas.width !== pixelW || canvas.height !== pixelH) {
-    canvas.width = pixelW;
-    canvas.height = pixelH;
+  if (canvas.width !== pixelSize || canvas.height !== pixelSize) {
+    canvas.width = pixelSize;
+    canvas.height = pixelSize;
   }
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, width, height);
+  ctx.clearRect(0, 0, size, size);
 
-  const cx = width * 0.5;
-  const cy = height * 0.5;
-  const radius = Math.min(width, height) * (variant === 'mini' ? 0.42 : 0.375);
+  const cx = size / 2;
+  const cy = size / 2;
+  const radius = size * (variant === 'mini' ? 0.42 : 0.36);
   const activeIdx = EMBLEM_INDEX[emblemType];
   const activeNode = HORIZON_NODES[activeIdx] ?? HORIZON_NODES[0];
   const activeAng = activeNode.ang;
-  const scaleFactor = variant === 'mini' ? 0.78 : 1;
-
-  // Retícula axial de registro
-  ctx.strokeStyle = theme.grid;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  const padX = variant === 'mini' ? 4 : 20;
-  const padY = variant === 'mini' ? 4 : 16;
-  ctx.moveTo(cx - radius - padX, Math.round(cy) + 0.5);
-  ctx.lineTo(cx + radius + padX, Math.round(cy) + 0.5);
-  ctx.moveTo(Math.round(cx) + 0.5, cy - radius - padY);
-  ctx.lineTo(Math.round(cx) + 0.5, cy + radius + padY);
-  ctx.stroke();
+  const scaleFactor = variant === 'mini' ? 0.72 : 1;
 
   // Horizonte ∂𝔻
   ctx.beginPath();
   ctx.setLineDash(variant === 'mini' ? [2, 2] : [3, 3]);
-  ctx.strokeStyle = theme.panelBorder;
-  ctx.lineWidth = variant === 'mini' ? 1 : 1.1;
+  ctx.strokeStyle = theme.axis;
+  ctx.lineWidth = 1;
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Círculo de referencia interior
-  ctx.beginPath();
-  ctx.strokeStyle = theme.grid;
-  ctx.lineWidth = 1;
-  ctx.arc(cx, cy, radius * 0.36, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Geodésicas recortadas al interior del disco 𝔻
+  // Geodésicas recortadas al disco 𝔻
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, Math.max(1, radius - 0.5), 0, Math.PI * 2);
@@ -273,31 +234,25 @@ export function renderHyperbolicEmblem(
       radius,
       base - 0.72,
       base + 0.72,
-      theme.bgStroke,
-      0.85 * scaleFactor,
+      theme.emblemSoft,
+      0.9 * scaleFactor,
     );
   }
 
   drawSignature(ctx, emblemType, cx, cy, radius, activeAng, theme, scaleFactor);
   ctx.restore();
 
-  // Origen del disco
-  ctx.beginPath();
-  ctx.arc(cx, cy, variant === 'mini' ? 2 : 3, 0, Math.PI * 2);
-  ctx.fillStyle = theme.input;
-  ctx.fill();
-
   if (variant === 'mini') {
     const nx = cx + radius * Math.cos(activeAng);
     const ny = cy + radius * Math.sin(activeAng);
     ctx.beginPath();
-    ctx.arc(nx, ny, 3, 0, Math.PI * 2);
+    ctx.arc(nx, ny, 2.8, 0, Math.PI * 2);
     ctx.fillStyle = theme.output;
     ctx.fill();
     return;
   }
 
-  // Los 4 nodos en el horizonte ∂𝔻 (versión hero)
+  // Los 4 nodos en el horizonte ∂𝔻 (versión lente óptica del Hero)
   HORIZON_NODES.forEach((node, idx) => {
     const nx = cx + radius * Math.cos(node.ang);
     const ny = cy + radius * Math.sin(node.ang);
@@ -305,16 +260,16 @@ export function renderHyperbolicEmblem(
     const isHov = idx === hoverIndex;
 
     ctx.beginPath();
-    ctx.arc(nx, ny, isAct ? 5.2 : isHov ? 4.4 : 3.6, 0, Math.PI * 2);
-    ctx.fillStyle = isAct ? theme.output : theme.canvasBg;
+    ctx.arc(nx, ny, isAct ? 5.2 : isHov ? 4.4 : 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = isAct ? theme.output : theme.plotBg;
     ctx.fill();
     ctx.strokeStyle = isAct || isHov ? theme.output : theme.input;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
     const lx = cx + (radius + 15) * Math.cos(node.ang);
     const ly = cy + (radius + 14) * Math.sin(node.ang);
-    ctx.font = `${isAct ? '600' : '400'} 11px "JetBrains Mono", monospace`;
+    ctx.font = `${isAct ? '600' : '500'} 11px "Inter", sans-serif`;
     ctx.fillStyle = isAct || isHov ? theme.output : theme.tickText;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -324,9 +279,9 @@ export function renderHyperbolicEmblem(
 
 function hitTestHeroNode(canvas: HTMLCanvasElement, px: number, py: number): number {
   const rect = canvas.getBoundingClientRect();
-  const cx = rect.width * 0.5;
-  const cy = rect.height * 0.5;
-  const radius = Math.min(rect.width, rect.height) * 0.375;
+  const cx = rect.width / 2;
+  const cy = rect.height / 2;
+  const radius = rect.width * 0.36;
 
   let hit = -1;
   let best = 24;

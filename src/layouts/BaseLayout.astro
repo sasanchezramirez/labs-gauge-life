@@ -1,21 +1,18 @@
 ---
-import '@fontsource/space-grotesk/500.css';
-import '@fontsource/space-grotesk/600.css';
-import '@fontsource/space-grotesk/700.css';
-import '@fontsource/ibm-plex-sans/400.css';
-import '@fontsource/ibm-plex-sans/400-italic.css';
-import '@fontsource/ibm-plex-sans/500.css';
-import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/plus-jakarta-sans/500.css';
+import '@fontsource/plus-jakarta-sans/600.css';
+import '@fontsource/plus-jakarta-sans/700.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
 import '@fontsource/newsreader/400.css';
 import '@fontsource/newsreader/400-italic.css';
 import '@fontsource/newsreader/500-italic.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
-import '@fontsource/jetbrains-mono/600.css';
 import 'katex/dist/katex.min.css';
 import '@/styles/tokens.css';
 import '@/styles/global.css';
-import BgFrame from '@/components/shell/BgFrame.astro';
 
 export interface Props {
   title: string;
@@ -68,7 +65,7 @@ const {
             try {
               if (
                 localStorage.getItem('gl_labs_toc_pinned') === '1' &&
-                window.innerWidth >= 1260
+                window.innerWidth >= 1280
               ) {
                 document.body.classList.add('toc-pinned');
               }
@@ -81,8 +78,6 @@ const {
     }
 
     <a class="skip-link" href="#main-content">Saltar al contenido</a>
-    <div class="surface-grain" aria-hidden="true"></div>
-    <BgFrame />
 
     <slot />
 
@@ -96,9 +91,14 @@ const {
       }
 
       function syncModeButtons(mode: ThemeMode): void {
-        const buttons = document.querySelectorAll<HTMLButtonElement>('[data-set-mode]');
+        const buttons = document.querySelectorAll<HTMLButtonElement>('.js-toggle-mode');
+        const nextIcon = mode === 'dark' ? '☀' : '☾';
+        const nextLabel =
+          mode === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+
         buttons.forEach((btn) => {
-          btn.setAttribute('aria-pressed', String(btn.dataset.setMode === mode));
+          btn.textContent = nextIcon;
+          btn.setAttribute('aria-label', nextLabel);
         });
       }
 
@@ -131,12 +131,9 @@ const {
       document.addEventListener('click', (event) => {
         const target = event.target;
         if (!(target instanceof Element)) return;
-        const button = target.closest<HTMLButtonElement>('[data-set-mode]');
+        const button = target.closest<HTMLButtonElement>('.js-toggle-mode');
         if (!button) return;
-        const nextMode = button.dataset.setMode;
-        if (nextMode === 'light' || nextMode === 'dark') {
-          setMode(nextMode);
-        }
+        setMode(getCurrentMode() === 'dark' ? 'light' : 'dark');
       });
 
       document.addEventListener('keydown', (event) => {
@@ -147,6 +144,50 @@ const {
           setMode(getCurrentMode() === 'dark' ? 'light' : 'dark');
         }
       });
+
+      // Barra superior delgada auto-hide para tablet/mobile (< 1024px)
+      const autohideBar = document.getElementById('autohide-bar');
+      if (autohideBar) {
+        let lastScrollY = window.scrollY;
+        let ticking = false;
+
+        const updateAutohide = () => {
+          ticking = false;
+          const y = window.scrollY;
+          const delta = y - lastScrollY;
+
+          autohideBar.classList.toggle('is-scrolled', y > 24);
+
+          if (y <= 48 || document.body.classList.contains('toc-open')) {
+            autohideBar.classList.remove('is-hidden');
+          } else if (delta > 8) {
+            autohideBar.classList.add('is-hidden');
+          } else if (delta < -6) {
+            autohideBar.classList.remove('is-hidden');
+          }
+
+          lastScrollY = y;
+        };
+
+        const onScroll = () => {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(updateAutohide);
+          }
+        };
+
+        updateAutohide();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener(
+          'resize',
+          () => {
+            if (window.innerWidth >= 1024) {
+              autohideBar.classList.remove('is-hidden');
+            }
+          },
+          { passive: true },
+        );
+      }
     </script>
   </body>
 </html>

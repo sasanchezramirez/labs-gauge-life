@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="es" data-mode="light" data-accent="emerald">
+<html lang="es" data-mode="light" data-nav="corners">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Propuesta Refinada (Material × Liquid Glass) — labs.gaugelife.me</title>
+  <title>Propuestas de Navegación (Material × Liquid Glass · Carmesí) — labs.gaugelife.me</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <style>
     /* ========================================================================
-       1. BASE TOKENS — BREATHABLE CANVAS + SELECTIVE LIQUID GLASS CHROME
+       1. DESIGN TOKENS — TINTA + CARMESÍ (CLARO / OSCURO)
        ======================================================================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -30,10 +30,10 @@
 
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
       --t-theme: 220ms var(--ease-spring);
-      --t-fast: 140ms var(--ease-spring);
+      --t-fast: 150ms var(--ease-spring);
     }
 
-    /* Base Neutrals — Light (Warm Stone Ceramic) */
+    /* Claro — Cerámica cálida + Tinta + Carmesí */
     [data-mode="light"] {
       --bg: #F7F6F2;
       --surface-tint: #EFECE6;
@@ -48,9 +48,17 @@
       --rule: rgba(24, 25, 28, 0.085);
       --rule-strong: rgba(24, 25, 28, 0.14);
 
-      /* Optical Liquid Glass (strictly for floating nav, index sheet, lens & thumbs) */
-      --glass-bg: rgba(255, 255, 255, 0.68);
-      --glass-bg-strong: rgba(255, 255, 255, 0.84);
+      --input: #23252A;
+      --input-tint: rgba(35, 37, 42, 0.07);
+      --output: #B52945;
+      --output-tint: rgba(181, 41, 69, 0.095);
+      --output-contrast: #FFFFFF;
+      --aux: #2B7059;
+      --ok: #2B7059;
+      --secant: #7D828D;
+
+      --glass-bg: rgba(255, 255, 255, 0.70);
+      --glass-bg-strong: rgba(255, 255, 255, 0.86);
       --glass-edge: rgba(24, 25, 28, 0.08);
       --glass-spec-top: rgba(255, 255, 255, 0.94);
       --glass-spec-bot: rgba(24, 25, 28, 0.05);
@@ -61,10 +69,9 @@
         0 1px 2px rgba(24, 25, 28, 0.04),
         0 12px 32px -20px rgba(24, 25, 28, 0.10);
       --scrim: rgba(24, 25, 28, 0.20);
-      --secant: #7D828D;
     }
 
-    /* Base Neutrals — Dark (Deep Warm Obsidian) */
+    /* Oscuro — Obsidiana cálida + Marfil + Carmesí suave */
     [data-mode="dark"] {
       --bg: #121315;
       --surface-tint: #1B1D21;
@@ -79,8 +86,17 @@
       --rule: rgba(255, 255, 255, 0.075);
       --rule-strong: rgba(255, 255, 255, 0.13);
 
-      --glass-bg: rgba(30, 33, 39, 0.68);
-      --glass-bg-strong: rgba(26, 29, 35, 0.86);
+      --input: #E5E3DD;
+      --input-tint: rgba(229, 227, 221, 0.10);
+      --output: #EC6B82;
+      --output-tint: rgba(236, 107, 130, 0.15);
+      --output-contrast: #181012;
+      --aux: #6AC2A3;
+      --ok: #6AC2A3;
+      --secant: #9499A4;
+
+      --glass-bg: rgba(30, 33, 39, 0.72);
+      --glass-bg-strong: rgba(26, 29, 35, 0.88);
       --glass-edge: rgba(255, 255, 255, 0.10);
       --glass-spec-top: rgba(255, 255, 255, 0.20);
       --glass-spec-bot: rgba(0, 0, 0, 0.26);
@@ -90,92 +106,7 @@
       --plot-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.04),
         0 14px 34px -20px rgba(0, 0, 0, 0.55);
-      --scrim: rgba(0, 0, 0, 0.52);
-      --secant: #9499A4;
-    }
-
-    /* ========================================================================
-       2. 4 FRESH ACCENT PALETTES (ZERO ORANGE, ZERO BLUE, ZERO NEON)
-       ======================================================================== */
-
-    /* 1. Tinta + Esmeralda Botánica (Default — Calm, Refined, Contemporary) */
-    [data-accent="emerald"][data-mode="light"] {
-      --input: #23262B;
-      --input-tint: rgba(35, 38, 43, 0.07);
-      --output: #167A5F;
-      --output-tint: rgba(22, 122, 95, 0.10);
-      --output-contrast: #FFFFFF;
-      --aux: #8D3B56;
-      --ok: #167A5F;
-    }
-    [data-accent="emerald"][data-mode="dark"] {
-      --input: #E2E0DA;
-      --input-tint: rgba(226, 224, 218, 0.10);
-      --output: #54C4A0;
-      --output-tint: rgba(84, 196, 160, 0.14);
-      --output-contrast: #101513;
-      --aux: #DC84A0;
-      --ok: #54C4A0;
-    }
-
-    /* 2. Salvia Mineral + Ciruela / Borgoña (Material 3 Botanical Duo) */
-    [data-accent="sage-plum"][data-mode="light"] {
-      --input: #266A5B;
-      --input-tint: rgba(38, 106, 91, 0.10);
-      --output: #9E3256;
-      --output-tint: rgba(158, 50, 86, 0.10);
-      --output-contrast: #FFFFFF;
-      --aux: #8B6D26;
-      --ok: #266A5B;
-    }
-    [data-accent="sage-plum"][data-mode="dark"] {
-      --input: #6CC4AE;
-      --input-tint: rgba(108, 196, 174, 0.14);
-      --output: #E47B9D;
-      --output-tint: rgba(228, 123, 157, 0.15);
-      --output-contrast: #191014;
-      --aux: #D6B769;
-      --ok: #6CC4AE;
-    }
-
-    /* 3. Tinta + Carmesí / Granate (Editorial Modern / MOMA / Leica) */
-    [data-accent="crimson"][data-mode="light"] {
-      --input: #23252A;
-      --input-tint: rgba(35, 37, 42, 0.07);
-      --output: #B52945;
-      --output-tint: rgba(181, 41, 69, 0.095);
-      --output-contrast: #FFFFFF;
-      --aux: #2B7059;
-      --ok: #2B7059;
-    }
-    [data-accent="crimson"][data-mode="dark"] {
-      --input: #E5E3DD;
-      --input-tint: rgba(229, 227, 221, 0.10);
-      --output: #EC6B82;
-      --output-tint: rgba(236, 107, 130, 0.15);
-      --output-contrast: #181012;
-      --aux: #6AC2A3;
-      --ok: #6AC2A3;
-    }
-
-    /* 4. Oliva Profundo + Berenjena / Ciruela (Organic Contemporary) */
-    [data-accent="olive-plum"][data-mode="light"] {
-      --input: #4D6829;
-      --input-tint: rgba(77, 104, 41, 0.10);
-      --output: #7D2E64;
-      --output-tint: rgba(125, 46, 100, 0.10);
-      --output-contrast: #FFFFFF;
-      --aux: #8D6534;
-      --ok: #4D6829;
-    }
-    [data-accent="olive-plum"][data-mode="dark"] {
-      --input: #A2C46E;
-      --input-tint: rgba(162, 196, 110, 0.14);
-      --output: #DA82BF;
-      --output-tint: rgba(218, 130, 191, 0.15);
-      --output-contrast: #171015;
-      --aux: #D3AC76;
-      --ok: #A2C46E;
+      --scrim: rgba(0, 0, 0, 0.54);
     }
 
     html {
@@ -214,38 +145,278 @@
     }
 
     /* ========================================================================
-       3. FLOATING LIQUID GLASS TOP BAR
+       2. TOP-EDGE READING PROGRESS HAIRLINE (2px · SILENT ACROSS ALL 3 NAVS)
        ======================================================================== */
-    .floating-nav-wrap {
-      position: sticky;
-      top: 14px;
-      z-index: 80;
-      max-width: calc(var(--col-max) + 28px);
-      margin: 14px auto 0;
-      padding: 0 14px;
+    .top-progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 125;
       pointer-events: none;
     }
 
-    .floating-nav {
-      pointer-events: auto;
+    .top-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--output);
+      transition: width 70ms linear;
+    }
+
+    /* ========================================================================
+       3. PROPUESTA NAV 1 — CONTROLES PERIFÉRICOS LIQUID GLASS (DESKTOP)
+          + BARRA DELGADA AUTO-HIDE (MOBILE < 1024px)
+       ======================================================================== */
+    .nav-corners-left,
+    .nav-corners-right {
+      display: none;
+      position: fixed;
+      top: 20px;
+      z-index: 80;
+      transition: opacity 200ms ease, transform 240ms var(--ease-spring);
+    }
+
+    .nav-corners-left { left: 20px; }
+    .nav-corners-right { right: 20px; }
+
+    [data-nav="corners"] .nav-corners-left,
+    [data-nav="corners"] .nav-corners-right {
+      display: block;
+    }
+
+    /* Hide left corner button when pinned sidebar occupies left edge */
+    body.toc-pinned .nav-corners-left {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-12px);
+    }
+
+    .corner-pill-btn {
+      appearance: none;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 15px;
       border-radius: var(--r-pill);
-      padding: 6px 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform var(--t-fast), background-color var(--t-fast), color var(--t-fast);
+    }
+
+    .corner-pill-btn:hover { transform: translateY(-1px); }
+    .corner-pill-btn:active { transform: scale(0.96); }
+    .corner-pill-btn[aria-expanded="true"] {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .corner-icon-btn {
+      appearance: none;
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      transition: transform var(--t-fast);
+    }
+
+    .corner-icon-btn:hover { transform: translateY(-1px); }
+    .corner-icon-btn:active { transform: scale(0.94); }
+
+    /* ========================================================================
+       4. PROPUESTA NAV 2 — BARRA SUPERIOR DELGADA DE BORDE A BORDE (AUTO-HIDE)
+          (Usada en todos los dispositivos en Nav 2, y en < 1024px en Nav 1)
+       ======================================================================== */
+    .autohide-bar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      z-index: 85;
+      background: transparent;
+      border-bottom: 1px solid transparent;
+      transition:
+        transform 240ms var(--ease-spring),
+        background-color 200ms ease,
+        border-color 200ms ease,
+        padding-left 260ms var(--ease-spring);
+    }
+
+    [data-nav="autohide"] .autohide-bar {
+      display: flex;
+      align-items: center;
+    }
+
+    @media (max-width: 1023px) {
+      [data-nav="corners"] .nav-corners-left,
+      [data-nav="corners"] .nav-corners-right {
+        display: none;
+      }
+      [data-nav="corners"] .autohide-bar {
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      body.toc-pinned .autohide-bar {
+        padding-left: calc(var(--drawer-w) + 16px);
+      }
+    }
+
+    .autohide-bar.is-scrolled {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom-color: var(--rule);
+    }
+
+    .autohide-bar.is-hidden {
+      transform: translateY(-100%);
+    }
+
+    .autohide-inner {
+      width: 100%;
+      max-width: var(--col-max);
+      margin: 0 auto;
+      padding: 0 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      position: relative;
-      overflow: hidden;
+      gap: 12px;
     }
 
-    .nav-left {
+    .ah-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
 
-    .toc-pill-btn {
+    .ah-toc-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px 6px 6px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      transition: background-color var(--t-fast);
+    }
+
+    .ah-toc-btn:hover { background: var(--surface-tint); }
+
+    .ah-crumb {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ah-crumb strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .ah-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .ah-parent {
+      font-size: 12.5px;
+      color: var(--text-faint);
+      text-decoration: none;
+    }
+    .ah-parent:hover { color: var(--text); }
+
+    .ah-mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: background-color var(--t-fast), color var(--t-fast);
+    }
+
+    .ah-mode-btn:hover {
+      background: var(--surface-tint);
+      color: var(--text);
+    }
+
+    /* ========================================================================
+       5. PROPUESTA NAV 3 — MICRO-CÁPSULA LIQUID GLASS INFERIOR (ESTILO iOS 26)
+       ======================================================================== */
+    .bottom-dock-wrap {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 85;
+      transition:
+        left 260ms var(--ease-spring),
+        transform 240ms var(--ease-spring),
+        opacity 220ms ease;
+    }
+
+    [data-nav="bottom-dock"] .bottom-dock-wrap {
+      display: block;
+    }
+
+    @media (min-width: 1280px) {
+      body.toc-pinned .bottom-dock-wrap {
+        left: calc(50% + 164px);
+      }
+    }
+
+    .bottom-dock-wrap.is-dimmed {
+      opacity: 0.62;
+      transform: translateX(-50%) translateY(4px) scale(0.96);
+    }
+
+    .bottom-dock-wrap:hover {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .bottom-dock {
+      border-radius: var(--r-pill);
+      padding: 6px 7px 6px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .dock-btn {
       appearance: none;
       border: none;
       background: var(--surface);
@@ -259,122 +430,156 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      flex-shrink: 0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), inset 0 1px 0 var(--glass-spec-top);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
       transition: transform var(--t-fast), background-color var(--t-fast), color var(--t-fast);
     }
 
-    .toc-pill-btn:active { transform: scale(0.97); }
-    .toc-pill-btn[aria-expanded="true"] {
+    .dock-btn:active { transform: scale(0.96); }
+    .dock-btn[aria-expanded="true"] {
       background: var(--text);
       color: var(--bg);
     }
 
-    .nav-crumb {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 13.5px;
+    .dock-label {
+      font-size: 12.5px;
       color: var(--text-muted);
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
+      padding: 0 4px;
     }
 
-    .nav-crumb strong {
+    .dock-label strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .dock-mode-btn {
+      appearance: none;
+      border: none;
+      background: var(--surface-tint);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13.5px;
+      transition: transform var(--t-fast);
+    }
+
+    .dock-mode-btn:active { transform: scale(0.94); }
+
+    /* ========================================================================
+       6. STATIC EDITORIAL TOP HEADER (SCROLLS AWAY NATURALLY IN NAV 1 & NAV 3)
+       ======================================================================== */
+    .static-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 34px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    [data-nav="autohide"] .static-top-row {
+      display: none;
+    }
+
+    @media (max-width: 1023px) {
+      [data-nav="corners"] .static-top-row {
+        display: none;
+      }
+    }
+
+    .static-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .static-brand strong {
       font-family: var(--font-display);
       font-weight: 600;
       color: var(--text);
     }
 
-    .nav-crumb-sec {
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    /* Discreet 4-dot accent evaluator right inside the floating bar */
-    .accent-dots {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 8px;
-      border-radius: var(--r-pill);
-      background: var(--surface-tint);
-    }
-
-    .accent-dot {
-      appearance: none;
-      width: 14px;
-      height: 14px;
+    .static-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      border: 2px solid transparent;
-      padding: 0;
-      cursor: pointer;
-      transition: transform 140ms var(--ease-spring), border-color 140ms ease;
+      background: var(--output);
     }
 
-    .accent-dot:hover { transform: scale(1.16); }
-    .accent-dot[aria-pressed="true"] {
-      border-color: var(--text);
-      transform: scale(1.12);
+    .static-return {
+      color: var(--text-faint);
+      text-decoration: none;
+      transition: color var(--t-fast);
     }
+    .static-return:hover { color: var(--text); }
 
-    .mode-pill {
-      display: inline-flex;
-      padding: 2.5px;
+    /* ========================================================================
+       7. DISCREET PROTOTYPE SWITCHER (COMPARE NAV 1, 2, 3 LIVE)
+       ======================================================================== */
+    .proto-switcher {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 95;
       border-radius: var(--r-pill);
-      background: var(--surface-tint);
+      padding: 4px;
+      display: inline-flex;
+      align-items: center;
       gap: 2px;
     }
 
-    .mode-opt {
+    .proto-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-faint);
+      padding: 0 8px 0 9px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .proto-btn {
       appearance: none;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      width: 28px;
-      height: 26px;
+      font-family: var(--font-body);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 6px 10px;
       border-radius: var(--r-pill);
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12.5px;
+      white-space: nowrap;
       transition: background-color var(--t-fast), color var(--t-fast);
     }
 
-    .mode-opt[aria-pressed="true"] {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
-    }
-
-    .nav-progress-track {
-      position: absolute;
-      left: 22px;
-      right: 22px;
-      bottom: 0;
-      height: 2px;
-      pointer-events: none;
-    }
-
-    .nav-progress-fill {
-      height: 100%;
-      width: 0%;
+    .proto-btn:hover { color: var(--text); }
+    .proto-btn[aria-selected="true"] {
       background: var(--output);
-      border-radius: 2px;
-      transition: width 70ms linear;
+      color: var(--output-contrast);
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .proto-switcher {
+        right: 12px;
+        bottom: 12px;
+      }
+      [data-nav="bottom-dock"] .proto-switcher {
+        bottom: 74px;
+      }
+      .proto-tag { display: none; }
+      .proto-btn { font-size: 11px; padding: 5px 8px; }
     }
 
     /* ========================================================================
-       4. FLOATING LIQUID GLASS INDEX SHEET
+       8. FLOATING LIQUID GLASS INDEX SHEET (SHARED BY ALL 3 NAVS)
        ======================================================================== */
     .toc-scrim {
       position: fixed;
@@ -414,63 +619,27 @@
     body.toc-open .toc-sheet,
     body.toc-pinned .toc-sheet { transform: translateX(0); }
 
-    .toc-head {
-      padding: 16px 16px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .toc-title {
-      font-family: var(--font-display);
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .toc-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      display: block;
-    }
-
+    .toc-head { padding: 16px 16px 10px; display: flex; align-items: center; justify-content: space-between; }
+    .toc-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--text); }
+    .toc-sub { font-size: 12px; color: var(--text-muted); display: block; }
     .toc-actions { display: inline-flex; gap: 6px; }
 
     .circle-btn {
-      appearance: none;
-      border: none;
-      background: var(--surface-tint);
-      color: var(--text-muted);
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
+      appearance: none; border: none; background: var(--surface-tint); color: var(--text-muted);
+      width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
     }
-
     .circle-btn:hover { color: var(--text); }
     .circle-btn[aria-pressed="true"] { background: var(--output); color: var(--output-contrast); }
-
     #btn-pin-toc { display: none; }
     @media (min-width: 1280px) { #btn-pin-toc { display: inline-flex; } }
 
     .toc-search-wrap { padding: 0 14px 10px; }
-
     .toc-search {
-      width: 100%;
-      padding: 8px 13px;
-      border-radius: var(--r-pill);
-      border: 1px solid var(--rule);
-      background: var(--surface-tint);
-      color: var(--text);
-      font-family: var(--font-body);
-      font-size: 13px;
-      outline: none;
+      width: 100%; padding: 8px 13px; border-radius: var(--r-pill);
+      border: 1px solid var(--rule); background: var(--surface-tint); color: var(--text);
+      font-family: var(--font-body); font-size: 13px; outline: none;
     }
-
     .toc-search::placeholder { color: var(--text-faint); }
     .toc-search:focus { border-color: var(--output); background: var(--surface); }
 
@@ -478,17 +647,9 @@
     .toc-part { padding: 12px 10px 5px; font-size: 11px; font-weight: 600; color: var(--text-faint); }
 
     .toc-ch-btn {
-      width: 100%;
-      appearance: none;
-      border: none;
-      background: transparent;
-      padding: 7px 10px;
-      border-radius: 12px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: var(--text);
+      width: 100%; appearance: none; border: none; background: transparent;
+      padding: 7px 10px; border-radius: 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; color: var(--text);
     }
     .toc-ch-btn:hover { background: var(--surface-tint); }
     .toc-ch-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
@@ -518,28 +679,32 @@
     .toc-sec-btn.is-active .toc-dot { background: var(--output); }
 
     .toc-foot {
-      padding: 12px 16px;
-      border-top: 1px solid var(--rule);
-      font-size: 11.5px;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      padding: 12px 16px; border-top: 1px solid var(--rule);
+      font-size: 11.5px; color: var(--text-muted);
+      display: flex; justify-content: space-between; align-items: center;
     }
-
     .toc-foot a { color: var(--text-muted); text-decoration: none; }
     .toc-foot a:hover { color: var(--text); }
 
     /* ========================================================================
-       5. OPEN, BREATHABLE READING COLUMN (NO BOXES INSIDE BOXES)
+       9. OPEN READING COLUMN, HERO, PROSE, SIMULATOR & VIDEO
        ======================================================================== */
     .page-shell {
       max-width: var(--col-max);
       margin: 0 auto;
-      padding: 46px 24px 104px;
+      padding: 28px 24px 120px;
     }
 
-    /* Hero: Clean typography + Physical Liquid Glass Optical Lens */
+    [data-nav="autohide"] .page-shell {
+      padding-top: 76px;
+    }
+
+    @media (max-width: 1023px) {
+      [data-nav="corners"] .page-shell {
+        padding-top: 72px;
+      }
+    }
+
     .chapter-hero {
       display: grid;
       grid-template-columns: minmax(0, 1.4fr) minmax(190px, 0.8fr);
@@ -550,143 +715,43 @@
       border-bottom: 1px solid var(--rule);
     }
 
-    .chapter-eyebrow {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--output);
-      margin-bottom: 10px;
-    }
-
+    .chapter-eyebrow { font-size: 13px; font-weight: 500; color: var(--output); margin-bottom: 10px; }
     .chapter-h1 {
       font-family: var(--font-display);
       font-size: clamp(2.1rem, 4.6vw, 2.75rem);
-      font-weight: 700;
-      line-height: 1.12;
-      letter-spacing: -0.03em;
-      margin: 0 0 14px;
-      color: var(--text);
+      font-weight: 700; line-height: 1.12; letter-spacing: -0.03em;
+      margin: 0 0 14px; color: var(--text);
     }
+    .chapter-lead { font-size: 1.05em; line-height: 1.62; color: var(--text-muted); margin: 0; }
 
-    .chapter-lead {
-      font-size: 1.05em;
-      line-height: 1.62;
-      color: var(--text-muted);
-      margin: 0;
-    }
-
-    .lens-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .lens-col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .optical-lens {
-      width: 204px;
-      height: 204px;
-      border-radius: 50%;
-      padding: 8px;
+      width: 204px; height: 204px; border-radius: 50%; padding: 8px;
       background: var(--glass-bg);
       backdrop-filter: blur(16px) saturate(160%);
       -webkit-backdrop-filter: blur(16px) saturate(160%);
       border: 1px solid var(--glass-edge);
-      box-shadow:
-        inset 0 2px 3px var(--glass-spec-top),
-        inset 0 -3px 8px var(--glass-spec-bot),
-        0 18px 36px -18px rgba(20, 22, 26, 0.16);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      box-shadow: inset 0 2px 3px var(--glass-spec-top), inset 0 -3px 8px var(--glass-spec-bot), 0 18px 36px -18px rgba(20, 22, 26, 0.16);
+      display: flex; align-items: center; justify-content: center;
     }
+    .optical-lens canvas { display: block; width: 100%; height: 100%; border-radius: 50%; cursor: pointer; }
+    .lens-caption { font-size: 12px; color: var(--text-faint); text-align: center; }
 
-    .optical-lens canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      cursor: pointer;
-    }
-
-    .lens-caption {
-      font-size: 12px;
-      color: var(--text-faint);
-      text-align: center;
-    }
-
-    /* Prose & Open Equation (NO BOX AROUND EQUATION!) */
-    .prose p {
-      margin: 0 0 1.32em;
-      color: var(--text-body);
-    }
-
-    .math {
-      font-family: var(--font-math);
-      font-style: italic;
-      font-size: 1.14em;
-      white-space: nowrap;
-    }
-
+    .prose p { margin: 0 0 1.32em; color: var(--text-body); }
+    .math { font-family: var(--font-math); font-style: italic; font-size: 1.14em; white-space: nowrap; }
     .math-upright { font-style: normal; }
-
-    .sem-input {
-      color: var(--input);
-      font-weight: 600;
-      text-decoration: underline;
-      text-decoration-color: var(--input-tint);
-      text-decoration-thickness: 3px;
-      text-underline-offset: 3px;
-    }
-
-    .sem-output {
-      color: var(--output);
-      font-weight: 600;
-      text-decoration: underline;
-      text-decoration-color: var(--output-tint);
-      text-decoration-thickness: 3px;
-      text-underline-offset: 3px;
-    }
+    .sem-input { color: var(--input); font-weight: 600; text-decoration: underline; text-decoration-color: var(--input-tint); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+    .sem-output { color: var(--output); font-weight: 600; text-decoration: underline; text-decoration-color: var(--output-tint); text-decoration-thickness: 3px; text-underline-offset: 3px; }
 
     .inline-trigger {
-      appearance: none;
-      border: none;
-      background: var(--output-tint);
-      color: var(--output);
-      font: inherit;
-      font-weight: 500;
-      padding: 1px 7px;
-      margin: 0 1px;
-      border-radius: 6px;
-      cursor: pointer;
+      appearance: none; border: none; background: var(--output-tint); color: var(--output);
+      font: inherit; font-weight: 500; padding: 1px 7px; margin: 0 1px; border-radius: 6px; cursor: pointer;
       transition: background-color var(--t-fast), color var(--t-fast);
     }
+    .inline-trigger:hover { background: var(--output); color: var(--output-contrast); }
 
-    .inline-trigger:hover {
-      background: var(--output);
-      color: var(--output-contrast);
-    }
-
-    /* Open Equation: breathes directly on the page without any container box */
-    .equation-open {
-      margin: 34px 0 36px;
-      padding: 6px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      overflow-x: auto;
-    }
-
-    .eq-formula {
-      margin: 0 auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--font-math);
-      font-size: 1.38em;
-      color: var(--text);
-      white-space: nowrap;
-    }
-
+    .equation-open { margin: 34px 0 36px; padding: 6px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; overflow-x: auto; }
+    .eq-formula { margin: 0 auto; display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-math); font-size: 1.38em; color: var(--text); white-space: nowrap; }
     .eq-lim { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
     .eq-lim-main { font-style: normal; font-size: 0.92em; }
     .eq-lim-sub { font-size: 0.58em; margin-top: 3px; color: var(--text-muted); }
@@ -695,492 +760,128 @@
     .eq-frac-den { padding: 4px 8px 0; line-height: 1.15; }
     .eq-tag { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 
-    /* ========================================================================
-       6. DE-BOXED SIMULATOR (ONE CLEAN CANVAS + OPEN CONTROLS DIRECTLY ON PAGE)
-       ======================================================================== */
-    .sim-section {
-      margin: 38px 0 42px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    /* Subtle open legend above the canvas (no outer wrapper box!) */
-    .sim-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 13px;
-    }
-
-    .sim-legend {
-      display: inline-flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      color: var(--text-muted);
-    }
-
-    .leg-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .leg-line {
-      width: 14px;
-      height: 2.5px;
-      border-radius: 2px;
-      display: inline-block;
-    }
-
+    .sim-section { margin: 38px 0 42px; display: flex; flex-direction: column; gap: 18px; }
+    .sim-top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+    .sim-legend { display: inline-flex; align-items: center; gap: 16px; flex-wrap: wrap; color: var(--text-muted); }
+    .leg-item { display: inline-flex; align-items: center; gap: 7px; }
+    .leg-line { width: 14px; height: 2.5px; border-radius: 2px; display: inline-block; }
     .leg-line.is-in { background: var(--input); }
     .leg-line.is-out { background: var(--output); }
     .leg-line.is-sec { border-top: 2px dashed var(--secant); height: 0; }
-
-    .snap-note {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--output);
-      opacity: 0;
-      transition: opacity 150ms ease;
-    }
+    .snap-note { font-family: var(--font-mono); font-size: 11.5px; color: var(--output); opacity: 0; transition: opacity 150ms ease; }
     .snap-note.is-locked { opacity: 1; }
 
-    /* Single Sculpted Canvas Surface */
     .canvas-surface {
-      position: relative;
-      width: 100%;
-      height: 432px;
-      border-radius: var(--r-xl);
-      background: var(--plot-bg);
-      border: 1px solid var(--rule);
-      box-shadow: var(--plot-shadow);
-      overflow: hidden;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
+      position: relative; width: 100%; height: 432px; border-radius: var(--r-xl);
+      background: var(--plot-bg); border: 1px solid var(--rule); box-shadow: var(--plot-shadow);
+      overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
     }
-
-    .canvas-surface canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: grab;
-    }
-
+    .canvas-surface canvas { display: block; width: 100%; height: 100%; cursor: grab; }
     .canvas-surface canvas.is-dragging { cursor: grabbing; }
     .canvas-surface canvas.is-hover-handle { cursor: ew-resize; }
+    .canvas-hint { position: absolute; right: 14px; bottom: 12px; padding: 4px 10px; border-radius: var(--r-pill); font-size: 11.5px; color: var(--text-muted); pointer-events: none; }
 
-    .canvas-hint {
-      position: absolute;
-      right: 14px;
-      bottom: 12px;
-      padding: 4px 10px;
-      border-radius: var(--r-pill);
-      font-size: 11.5px;
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-
-    /* Open Horizontal Readout Strip (NO 5 MINI-CARDS!) */
-    .readout-strip {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 2px 4px 14px;
-      border-bottom: 1px solid var(--rule);
-      flex-wrap: wrap;
-    }
-
-    .ro-item {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      min-width: 92px;
-    }
-
-    .ro-label {
-      font-size: 11.5px;
-      color: var(--text-faint);
-    }
-
-    .ro-val {
-      font-family: var(--font-mono);
-      font-size: 15.5px;
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
-
+    .readout-strip { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 2px 4px 14px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+    .ro-item { display: flex; flex-direction: column; gap: 1px; min-width: 92px; }
+    .ro-label { font-size: 11.5px; color: var(--text-faint); }
+    .ro-val { font-family: var(--font-mono); font-size: 15.5px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); }
     .ro-val.is-in { color: var(--input); }
     .ro-val.is-out { color: var(--output); }
     .ro-val.is-ok { color: var(--ok); }
 
-    /* Open Sliders Directly on Page (Zero Slider Container Card!) */
-    .sliders-open {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
-      padding: 0 4px;
-    }
-
-    .slider-field {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .slider-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .slider-name {
-      font-family: var(--font-display);
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .slider-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .slider-num {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-muted);
-    }
-
-    .text-action {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: var(--output);
-      font-family: var(--font-display);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 0;
-      cursor: pointer;
-    }
-
+    .sliders-open { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 0 4px; }
+    .slider-field { display: flex; flex-direction: column; gap: 8px; }
+    .slider-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .slider-name { font-family: var(--font-display); font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .slider-right { display: inline-flex; align-items: center; gap: 10px; }
+    .slider-num { font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+    .text-action { appearance: none; border: none; background: transparent; color: var(--output); font-family: var(--font-display); font-size: 12.5px; font-weight: 600; padding: 0; cursor: pointer; }
     .text-action:hover { text-decoration: underline; }
 
-    .range-shell {
-      position: relative;
-      display: flex;
-      align-items: center;
-      height: 24px;
-    }
-
-    .range-fill {
-      position: absolute;
-      left: 0;
-      height: 6px;
-      border-radius: var(--r-pill);
-      background: var(--input);
-      pointer-events: none;
-      z-index: 1;
-    }
-
+    .range-shell { position: relative; display: flex; align-items: center; height: 24px; }
+    .range-fill { position: absolute; left: 0; height: 6px; border-radius: var(--r-pill); background: var(--input); pointer-events: none; z-index: 1; }
     .range-fill.is-out { background: var(--output); }
-
-    .m3-range {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 24px;
-      margin: 0;
-      background: transparent;
-      cursor: pointer;
-      position: relative;
-      z-index: 2;
-    }
-
+    .m3-range { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; position: relative; z-index: 2; }
     .m3-range:focus { outline: none; }
     .m3-range::-webkit-slider-runnable-track { height: 6px; border-radius: var(--r-pill); background: var(--track); }
     .m3-range::-moz-range-track { height: 6px; border-radius: var(--r-pill); background: var(--track); }
-
-    /* Tactile Liquid Glass Lens Thumb */
     .m3-range::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      margin-top: -8px;
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(8px);
-      border: 1.5px solid var(--glass-edge);
-      box-shadow:
-        inset 0 1.5px 1px var(--glass-spec-top),
-        0 3px 10px rgba(0, 0, 0, 0.16),
-        0 1px 2px rgba(0, 0, 0, 0.10);
+      -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; margin-top: -8px;
+      background: var(--glass-bg-strong); backdrop-filter: blur(8px); border: 1.5px solid var(--glass-edge);
+      box-shadow: inset 0 1.5px 1px var(--glass-spec-top), 0 3px 10px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.10);
       transition: transform 140ms var(--ease-spring);
     }
-
     .m3-range:hover::-webkit-slider-thumb { transform: scale(1.08); }
     .m3-range:active::-webkit-slider-thumb { transform: scale(1.16); }
+    .m3-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--glass-bg-strong); border: 1.5px solid var(--glass-edge); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16); }
+    .range-ticks { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); margin-top: -3px; }
 
-    .m3-range::-moz-range-thumb {
-      width: 22px; height: 22px; border-radius: 50%;
-      background: var(--glass-bg-strong);
-      border: 1.5px solid var(--glass-edge);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
-    }
-
-    .range-ticks {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--text-faint);
-      margin-top: -3px;
-    }
-
-    /* Clean Quiet Toolbar (Minimal Pills, No Heavy Borders) */
-    .sim-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-top: 2px;
-    }
-
-    .pill-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
+    .sim-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 2px; }
+    .pill-row { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .quiet-pill {
-      appearance: none;
-      border: none;
-      background: var(--surface-tint);
-      color: var(--text-muted);
-      font-family: var(--font-body);
-      font-size: 12.5px;
-      font-weight: 500;
-      padding: 6px 12px;
-      border-radius: var(--r-pill);
-      cursor: pointer;
-      transition: background-color var(--t-fast), color var(--t-fast);
+      appearance: none; border: none; background: var(--surface-tint); color: var(--text-muted);
+      font-family: var(--font-body); font-size: 12.5px; font-weight: 500; padding: 6px 12px;
+      border-radius: var(--r-pill); cursor: pointer; transition: background-color var(--t-fast), color var(--t-fast);
     }
-
     .quiet-pill:hover { color: var(--text); }
     .quiet-pill.is-active { background: var(--text); color: var(--bg); }
-    .quiet-pill.is-toggle[aria-pressed="true"],
-    .quiet-pill.is-toggle[aria-expanded="true"] {
-      background: var(--output);
-      color: var(--output-contrast);
-    }
+    .quiet-pill.is-toggle[aria-pressed="true"], .quiet-pill.is-toggle[aria-expanded="true"] { background: var(--output); color: var(--output-contrast); }
 
-    /* Open Expandable Lab Section (Separated by subtle rule, not a nested card!) */
-    .lab-open {
-      display: none;
-      padding-top: 16px;
-      border-top: 1px solid var(--rule);
-      flex-direction: column;
-      gap: 14px;
-    }
-
+    .lab-open { display: none; padding-top: 16px; border-top: 1px solid var(--rule); flex-direction: column; gap: 14px; }
     .lab-open.is-open { display: flex; }
-
-    .lab-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
+    .lab-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .lab-label { font-size: 13px; color: var(--text-muted); }
-
-    .seg-pills {
-      display: inline-flex;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .seg-pill {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      padding: 5px 10px;
-      border-radius: var(--r-pill);
-      cursor: pointer;
-    }
-
+    .seg-pills { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+    .seg-pill { appearance: none; border: none; background: transparent; color: var(--text-muted); font-family: var(--font-mono); font-size: 11.5px; padding: 5px 10px; border-radius: var(--r-pill); cursor: pointer; }
     .seg-pill:hover { background: var(--surface-tint); color: var(--text); }
     .seg-pill.is-active { background: var(--output-tint); color: var(--output); font-weight: 600; }
-
     .lab-checks { display: flex; gap: 16px; flex-wrap: wrap; }
     .check-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-body); cursor: pointer; }
     .check-label input { accent-color: var(--output); width: 14px; height: 14px; }
 
-    /* ========================================================================
-       7. CLEAN VIDEO EMBED (ZERO OUTER WRAPPER CARD) & EDITORIAL NOTE
-       ======================================================================== */
-    .video-block {
-      margin: 38px 0 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
+    .video-block { margin: 38px 0 40px; display: flex; flex-direction: column; gap: 12px; }
     .video-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: var(--r-xl);
-      overflow: hidden;
-      background: var(--plot-bg);
-      border: 1px solid var(--rule);
-      box-shadow: var(--plot-shadow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
+      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-xl);
+      overflow: hidden; background: var(--plot-bg); border: 1px solid var(--rule); box-shadow: var(--plot-shadow);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-
     .video-art {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle at 28% 35%, var(--input-tint), transparent 55%),
-        radial-gradient(circle at 74% 68%, var(--output-tint), transparent 55%),
-        var(--plot-bg);
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 28% 35%, var(--input-tint), transparent 55%), radial-gradient(circle at 74% 68%, var(--output-tint), transparent 55%), var(--plot-bg);
     }
-
     .video-play-lens {
-      position: relative;
-      z-index: 2;
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      border: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text);
-      transition: transform 180ms var(--ease-spring);
+      position: relative; z-index: 2; width: 66px; height: 66px; border-radius: 50%; border: none; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; color: var(--text); transition: transform 180ms var(--ease-spring);
     }
-
     .video-stage:hover .video-play-lens { transform: scale(1.08); }
-
-    .video-caption-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 0 4px;
-      flex-wrap: wrap;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
+    .video-caption-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); }
     .video-caption-bar strong { color: var(--text); font-weight: 600; }
-
-    .ts-links {
-      display: inline-flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .ts-btn {
-      appearance: none;
-      border: none;
-      background: none;
-      padding: 0;
-      font: inherit;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      cursor: pointer;
-    }
-
-    .ts-btn span {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--output);
-      margin-right: 4px;
-    }
-
+    .ts-links { display: inline-flex; gap: 12px; flex-wrap: wrap; }
+    .ts-btn { appearance: none; border: none; background: none; padding: 0; font: inherit; font-size: 12.5px; color: var(--text-muted); cursor: pointer; }
+    .ts-btn span { font-family: var(--font-mono); font-size: 11px; color: var(--output); margin-right: 4px; }
     .ts-btn:hover { color: var(--text); }
 
-    /* Open Editorial Note (Left hairline, ZERO box!) */
-    .editorial-note {
-      margin: 30px 0 36px;
-      padding: 2px 0 2px 18px;
-      border-left: 2.5px solid var(--output);
-      font-size: 0.96em;
-      color: var(--text-muted);
-    }
-
+    .editorial-note { margin: 30px 0 36px; padding: 2px 0 2px 18px; border-left: 2.5px solid var(--output); font-size: 0.96em; color: var(--text-muted); }
     .editorial-note strong { color: var(--text); }
 
-    /* Open Footer Navigation (NO CARDS!) */
-    .chapter-footer {
-      margin-top: 56px;
-      padding-top: 24px;
-      border-top: 1px solid var(--rule);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-
-    .footer-link {
-      text-decoration: none;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
+    .chapter-footer { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--rule); display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .footer-link { text-decoration: none; display: flex; flex-direction: column; gap: 3px; }
     .footer-link.is-next { text-align: right; }
     .footer-dir { font-size: 12px; color: var(--text-faint); }
     .footer-title { font-family: var(--font-display); font-size: 15.5px; font-weight: 600; color: var(--text); transition: color var(--t-fast); }
     .footer-link:hover .footer-title { color: var(--output); }
 
     .nav-toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translate(-50%, 14px);
-      z-index: 140;
-      padding: 9px 18px;
-      border-radius: var(--r-pill);
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 160ms ease, transform 200ms var(--ease-spring);
+      position: fixed; top: 64px; left: 50%; transform: translate(-50%, -8px); z-index: 140;
+      padding: 8px 16px; border-radius: var(--r-pill); font-size: 12.5px; font-weight: 500;
+      color: var(--text); opacity: 0; pointer-events: none; transition: opacity 160ms ease, transform 200ms var(--ease-spring);
     }
-
     .nav-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 
-    /* ========================================================================
-       8. RESPONSIVE
-       ======================================================================== */
     @media (max-width: 720px) {
-      .floating-nav-wrap { top: 10px; margin-top: 10px; padding: 0 10px; }
-      .nav-crumb { display: none; }
-      .page-shell { padding: 30px 18px 80px; }
+      .autohide-inner { padding: 0 16px; }
+      .ah-parent { display: none; }
+      .page-shell { padding-left: 18px; padding-right: 18px; }
       .chapter-hero { grid-template-columns: 1fr; gap: 24px; }
       .optical-lens { width: 176px; height: 176px; }
       .canvas-surface { height: 386px; }
@@ -1191,7 +892,78 @@
 </head>
 <body>
 
-  <!-- Floating Liquid Glass Index Sheet -->
+  <!-- 2px Silent Reading Progress Hairline at Viewport Top -->
+  <div class="top-progress-track" aria-hidden="true">
+    <div class="top-progress-fill" id="top-progress-fill"></div>
+  </div>
+
+  <!-- ======================================================================
+       PROPUESTA 1 (DESKTOP): CONTROLES PERIFÉRICOS LIQUID GLASS EN ESQUINAS
+       ====================================================================== -->
+  <div class="nav-corners-left">
+    <button class="corner-pill-btn liquid-glass js-open-toc" type="button" aria-expanded="false" aria-controls="toc-sheet" title="Abrir índice (I)">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h7"/>
+      </svg>
+      <span>Índice</span>
+    </button>
+  </div>
+
+  <div class="nav-corners-right">
+    <button class="corner-icon-btn liquid-glass js-toggle-mode" type="button" aria-label="Alternar tema claro u oscuro" title="Cambiar tema (T)">☾</button>
+  </div>
+
+  <!-- ======================================================================
+       PROPUESTA 2 (Y MOBILE DE PROPUESTA 1): BARRA DELGADA AUTO-HIDE
+       ====================================================================== -->
+  <header class="autohide-bar" id="autohide-bar">
+    <div class="autohide-inner">
+      <div class="ah-left">
+        <button class="ah-toc-btn js-open-toc" type="button" aria-expanded="false" aria-controls="toc-sheet">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h7"/>
+          </svg>
+          <span>Índice</span>
+        </button>
+        <div class="ah-crumb"><strong>Operadores</strong> · 2.1 Operador diferencial</div>
+      </div>
+
+      <div class="ah-right">
+        <a class="ah-parent" href="https://gaugelife.me">← gaugelife.me</a>
+        <button class="ah-mode-btn js-toggle-mode" type="button" aria-label="Alternar tema claro u oscuro" title="Cambiar tema (T)">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       PROPUESTA 3: MICRO-CÁPSULA LIQUID GLASS INFERIOR (ESTILO iOS 26)
+       ====================================================================== -->
+  <div class="bottom-dock-wrap" id="bottom-dock-wrap">
+    <nav class="bottom-dock liquid-glass" aria-label="Navegación inferior">
+      <button class="dock-btn js-open-toc" type="button" aria-expanded="false" aria-controls="toc-sheet">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h7"/>
+        </svg>
+        <span>Índice</span>
+      </button>
+      <span class="dock-label"><strong>2.1</strong> Derivada D</span>
+      <button class="dock-mode-btn js-toggle-mode" type="button" aria-label="Alternar tema claro u oscuro" title="Cambiar tema (T)">☾</button>
+    </nav>
+  </div>
+
+  <!-- ======================================================================
+       DISCREET PROTOTYPE EVALUATOR SWITCHER (COMPARE NAV 1, 2, 3 LIVE)
+       ====================================================================== -->
+  <div class="proto-switcher liquid-glass" role="tablist" aria-label="Comparar las 3 propuestas de navegación">
+    <span class="proto-tag">Nav</span>
+    <button class="proto-btn" role="tab" data-set-nav="corners" aria-selected="true">1 · Esquinas</button>
+    <button class="proto-btn" role="tab" data-set-nav="autohide" aria-selected="false">2 · Auto-hide</button>
+    <button class="proto-btn" role="tab" data-set-nav="bottom-dock" aria-selected="false">3 · Dock inferior</button>
+  </div>
+
+  <!-- ======================================================================
+       FLOATING LIQUID GLASS INDEX SHEET
+       ====================================================================== -->
   <div class="toc-scrim" id="toc-scrim" aria-hidden="true"></div>
 
   <aside class="toc-sheet" id="toc-sheet" aria-label="Índice del libro">
@@ -1201,7 +973,7 @@
         <span class="toc-sub">labs.gaugelife.me</span>
       </div>
       <div class="toc-actions">
-        <button class="circle-btn" id="btn-pin-toc" type="button" aria-pressed="false" title="Fijar panel">
+        <button class="circle-btn" id="btn-pin-toc" type="button" aria-pressed="false" title="Fijar panel en escritorio">
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9.5 2.5L13.5 6.5L10.5 9.5L11.5 13L8 9.5L4.5 13L5.5 9.5L2.5 6.5L6.5 2.5Z"/>
           </svg>
@@ -1224,48 +996,21 @@
 
   <div class="nav-toast liquid-glass" id="nav-toast" role="status" aria-live="polite"></div>
 
-  <!-- Floating Liquid Glass Navigation Capsule -->
-  <div class="floating-nav-wrap">
-    <header class="floating-nav liquid-glass">
-      <div class="nav-left">
-        <button class="toc-pill-btn" id="btn-open-toc" type="button" aria-expanded="false" aria-controls="toc-sheet">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-            <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h7"/>
-          </svg>
-          <span>Índice</span>
-        </button>
-        <div class="nav-crumb">
-          <strong>Operadores</strong>
-          <span>·</span>
-          <span class="nav-crumb-sec">2.1 Derivada D</span>
-        </div>
-      </div>
-
-      <div class="nav-right">
-        <!-- 4 Non-Orange / Non-Blue Accent Swatches to compare live -->
-        <div class="accent-dots" role="group" aria-label="Probar paleta de acento">
-          <button class="accent-dot" type="button" data-set-accent="emerald" aria-pressed="true" style="background:#167A5F" title="1. Tinta + Esmeralda"></button>
-          <button class="accent-dot" type="button" data-set-accent="sage-plum" aria-pressed="false" style="background:linear-gradient(135deg,#266A5B 50%,#9E3256 50%)" title="2. Salvia + Ciruela"></button>
-          <button class="accent-dot" type="button" data-set-accent="crimson" aria-pressed="false" style="background:#B52945" title="3. Tinta + Carmesí"></button>
-          <button class="accent-dot" type="button" data-set-accent="olive-plum" aria-pressed="false" style="background:linear-gradient(135deg,#4D6829 50%,#7D2E64 50%)" title="4. Oliva + Berenjena"></button>
-        </div>
-
-        <div class="mode-pill" role="group" aria-label="Tema claro u oscuro">
-          <button class="mode-opt" type="button" data-set-mode="light" aria-pressed="true" title="Claro">☀</button>
-          <button class="mode-opt" type="button" data-set-mode="dark" aria-pressed="false" title="Oscuro">☾</button>
-        </div>
-      </div>
-
-      <div class="nav-progress-track" aria-hidden="true">
-        <div class="nav-progress-fill" id="nav-progress-fill"></div>
-      </div>
-    </header>
-  </div>
-
   <!-- ======================================================================
-       OPEN, BREATHABLE READING COLUMN
+       OPEN READING COLUMN
        ====================================================================== -->
   <main class="page-shell">
+
+    <!-- Static Editorial Top Row (Visible in Nav 1 Desktop & Nav 3, scrolls away cleanly) -->
+    <div class="static-top-row">
+      <a class="static-brand" href="#top" onclick="return false;">
+        <span class="static-dot" aria-hidden="true"></span>
+        <strong>labs.gaugelife.me</strong>
+        <span>/</span>
+        <span>Operadores · 2.1</span>
+      </a>
+      <a class="static-return" href="https://gaugelife.me">← gaugelife.me</a>
+    </div>
 
     <section class="chapter-hero" aria-label="Portada del capítulo">
       <div>
@@ -1289,7 +1034,6 @@
         En el capítulo anterior, un operador tomaba un número real <span class="math">x</span> y devolvía otro número. Al subir un nivel de abstracción, el objeto de entrada es una función completa, como <span class="sem-input"><span class="math">f(x) = <span class="math-upright">sin</span>(x)</span></span>. Al aplicarle el operador diferencial <span class="math">D = d/dx</span> aparece una función nueva: su derivada <span class="sem-output"><span class="math">Df(x) = f'(x) = <span class="math-upright">cos</span>(x)</span></span>.
       </p>
 
-      <!-- Open Equation (Zero container box!) -->
       <div class="equation-open" aria-label="Definición del operador diferencial">
         <div class="eq-formula">
           <span class="sem-output">(<span class="math">Df</span>)(<span class="math">x</span><sub>0</sub>)</span>
@@ -1317,9 +1061,7 @@
       </p>
     </article>
 
-    <!-- ====================================================================
-         DE-BOXED SIMULATOR (ONE CANVAS SURFACE + OPEN CONTROLS)
-         ==================================================================== -->
+    <!-- De-boxed Simulator -->
     <section class="sim-section" aria-label="Simulador interactivo del operador diferencial">
       <div class="sim-top-row">
         <div class="sim-legend">
@@ -1335,31 +1077,14 @@
         <div class="canvas-hint liquid-glass">Arrastra x₀ o h</div>
       </div>
 
-      <!-- Open Horizontal Telemetry (No 5 mini cards!) -->
       <div class="readout-strip" aria-live="polite">
-        <div class="ro-item">
-          <span class="ro-label">Posición x₀</span>
-          <span class="ro-val" id="val-x0">+0.785</span>
-        </div>
-        <div class="ro-item">
-          <span class="ro-label">Entrada f(x₀)</span>
-          <span class="ro-val is-in" id="val-fx">+0.707</span>
-        </div>
-        <div class="ro-item">
-          <span class="ro-label">Secante Δf/h</span>
-          <span class="ro-val" id="val-sec">+0.388</span>
-        </div>
-        <div class="ro-item">
-          <span class="ro-label">Salida Df(x₀)</span>
-          <span class="ro-val is-out" id="val-dfx">+0.707</span>
-        </div>
-        <div class="ro-item">
-          <span class="ro-label">Error</span>
-          <span class="ro-val" id="val-err">0.319</span>
-        </div>
+        <div class="ro-item"><span class="ro-label">Posición x₀</span><span class="ro-val" id="val-x0">+0.785</span></div>
+        <div class="ro-item"><span class="ro-label">Entrada f(x₀)</span><span class="ro-val is-in" id="val-fx">+0.707</span></div>
+        <div class="ro-item"><span class="ro-label">Secante Δf/h</span><span class="ro-val" id="val-sec">+0.388</span></div>
+        <div class="ro-item"><span class="ro-label">Salida Df(x₀)</span><span class="ro-val is-out" id="val-dfx">+0.707</span></div>
+        <div class="ro-item"><span class="ro-label">Error</span><span class="ro-val" id="val-err">0.319</span></div>
       </div>
 
-      <!-- Open Sliders Directly on Page (No wrapper box!) -->
       <div class="sliders-open">
         <div class="slider-field">
           <div class="slider-top">
@@ -1436,7 +1161,6 @@
         Al recorrer un periodo completo, la geometría entre ambos planos se vuelve natural: donde <span class="sem-input"><span class="math">f(x)</span></span> alcanza un extremo local (<span class="math">x<sub>0</sub> = ±π/2</span>), la tangente se nivela y <span class="sem-output"><span class="math">Df(x)</span></span> cruza exactamente por cero.
       </p>
 
-      <!-- Clean Video Companion (Zero outer wrapper card!) -->
       <figure class="video-block" aria-label="Video explicativo complementario">
         <div class="video-stage" id="video-stage" role="button" tabindex="0" aria-label="Reproducir video explicativo">
           <div class="video-art" aria-hidden="true"></div>
@@ -1459,6 +1183,10 @@
       <aside class="editorial-note">
         <strong>De una pendiente aislada a un operador lineal:</strong> pensar en <span class="math">D</span> como una transformación entre espacios de funciones prepara el terreno para el resto del libro: su inverso acumulado <span class="math">I</span>, el gradiente vectorial <span class="math">∇</span> en <span class="math">ℝ<sup>3</sup></span> y el operador de momento <span class="math">p̂ = −iℏ d/dx</span> en mecánica cuántica.
       </aside>
+
+      <p>
+        Prueba a hacer scroll hacia abajo y hacia arriba comparando las tres opciones de navegación en el selector inferior derecho (o teclas <code>1</code>, <code>2</code>, <code>3</code>): observa cómo en la <strong>opción 1 (Esquinas)</strong> nada invade la lectura en desktop y en mobile cae a auto-hide; en la <strong>opción 2 (Auto-hide)</strong> la barra desaparece por completo al bajar; y en la <strong>opción 3 (Dock inferior)</strong> los controles viven en la zona del pulgar al estilo iOS 26.
+      </p>
     </article>
 
     <footer class="chapter-footer">
@@ -1514,11 +1242,10 @@
         harmonic: { labelF: 'sin(x)+½sin(2x)', labelDf: 'cos(x)+cos(2x)', f: (x) => Math.sin(x) + 0.5 * Math.sin(2 * x), df: (x) => Math.cos(x) + Math.cos(2 * x), d2f: (x) => -Math.sin(x) - 2 * Math.sin(2 * x), yRangeTop: [-1.85, 1.85], yRangeBot: [-2.4, 2.4] }
       };
 
-      const ACCENT_NAMES = {
-        emerald: 'Tinta + Esmeralda Botánica',
-        'sage-plum': 'Salvia Mineral + Ciruela',
-        crimson: 'Tinta + Carmesí',
-        'olive-plum': 'Oliva + Berenjena'
+      const NAV_LABELS = {
+        corners: 'Nav 1 · Controles periféricos en esquinas (auto-hide en mobile)',
+        autohide: 'Nav 2 · Barra superior delgada con auto-hide',
+        'bottom-dock': 'Nav 3 · Micro-cápsula Liquid Glass inferior'
       };
 
       const PART_EMBLEMS = [
@@ -1533,7 +1260,7 @@
 
       const state = {
         mode: 'light',
-        accent: 'emerald',
+        nav: 'corners',
         tocOpen: false,
         tocPinned: false,
         openChapters: new Set(['ch2']),
@@ -1553,19 +1280,22 @@
         snapLabel: null
       };
 
-      let animId = null, toastTimer = null, layoutCache = null;
+      let animId = null, toastTimer = null, layoutCache = null, lastScrollY = window.scrollY, dockIdleTimer = null;
 
       const rootEl = document.documentElement;
-      const modeBtns = document.querySelectorAll('[data-set-mode]');
-      const accentBtns = document.querySelectorAll('[data-set-accent]');
-      const btnOpenToc = document.getElementById('btn-open-toc');
+      const navBtns = document.querySelectorAll('[data-set-nav]');
+      const openTocBtns = document.querySelectorAll('.js-open-toc');
+      const toggleModeBtns = document.querySelectorAll('.js-toggle-mode');
+      const autohideBar = document.getElementById('autohide-bar');
+      const bottomDockWrap = document.getElementById('bottom-dock-wrap');
+      const topProgressFill = document.getElementById('top-progress-fill');
+
       const btnCloseToc = document.getElementById('btn-close-toc');
       const btnPinToc = document.getElementById('btn-pin-toc');
       const tocScrim = document.getElementById('toc-scrim');
       const tocSearch = document.getElementById('toc-search');
       const tocTree = document.getElementById('toc-tree');
       const tocProgressText = document.getElementById('toc-progress-text');
-      const navProgressFill = document.getElementById('nav-progress-fill');
       const navToast = document.getElementById('nav-toast');
 
       const emblemCanvas = document.getElementById('emblem-canvas');
@@ -1615,38 +1345,83 @@
         navToast.textContent = msg;
         navToast.classList.add('is-visible');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => navToast.classList.remove('is-visible'), 2200);
+        toastTimer = setTimeout(() => navToast.classList.remove('is-visible'), 2300);
       }
 
-      /* Read active CSS custom properties directly so Canvas stays 100% synced with all 4×2 themes */
       function getCanvasColors() {
         const cs = getComputedStyle(rootEl);
         const isDark = state.mode === 'dark';
-        const input = cs.getPropertyValue('--input').trim();
-        const output = cs.getPropertyValue('--output').trim();
-        const aux = cs.getPropertyValue('--aux').trim();
-        const secant = cs.getPropertyValue('--secant').trim();
-        const plotBg = cs.getPropertyValue('--plot-bg').trim();
-        const tickText = cs.getPropertyValue('--text-faint').trim();
         return {
-          plotBg, input, output, aux, secant, tickText,
+          plotBg: cs.getPropertyValue('--plot-bg').trim(),
+          input: cs.getPropertyValue('--input').trim(),
+          output: cs.getPropertyValue('--output').trim(),
+          aux: cs.getPropertyValue('--aux').trim(),
+          secant: cs.getPropertyValue('--secant').trim(),
+          tickText: cs.getPropertyValue('--text-faint').trim(),
+          contrast: cs.getPropertyValue('--output-contrast').trim(),
           grid: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(24,25,28,0.05)',
           axis: isDark ? 'rgba(255,255,255,0.20)' : 'rgba(24,25,28,0.20)',
           emblemSoft: isDark ? 'rgba(255,255,255,0.11)' : 'rgba(24,25,28,0.10)',
           triStroke: isDark ? 'rgba(255,255,255,0.30)' : 'rgba(24,25,28,0.32)',
-          pointCenter: plotBg,
-          contrast: cs.getPropertyValue('--output-contrast').trim()
+          pointCenter: cs.getPropertyValue('--plot-bg').trim()
         };
       }
 
       function hexAlpha(hex, a) {
         if (!hex.startsWith('#')) return hex;
         const h = hex.slice(1);
-        const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
-        return `rgba(${r},${g},${b},${a})`;
+        return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`;
       }
 
+      /* ---------------- NAVIGATION MODE SWITCHER & SMART SCROLL ---------------- */
+      function setNavMode(navKey, announce = false) {
+        if (!NAV_LABELS[navKey]) return;
+        state.nav = navKey;
+        rootEl.setAttribute('data-nav', navKey);
+        navBtns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.setNav === navKey)));
+        autohideBar.classList.remove('is-hidden');
+        bottomDockWrap.classList.remove('is-dimmed');
+        if (announce) showToast(NAV_LABELS[navKey]);
+      }
+
+      navBtns.forEach((b) => b.addEventListener('click', () => setNavMode(b.dataset.setNav, true)));
+
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        const delta = y - lastScrollY;
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        topProgressFill.style.width = `${clamp(y / docH, 0, 1) * 100}%`;
+
+        // Auto-hide top bar behavior (Nav 2 desktop/mobile + Nav 1 mobile)
+        autohideBar.classList.toggle('is-scrolled', y > 24);
+        if (y <= 48) {
+          autohideBar.classList.remove('is-hidden');
+        } else if (delta > 8) {
+          autohideBar.classList.add('is-hidden');
+        } else if (delta < -6) {
+          autohideBar.classList.remove('is-hidden');
+        }
+
+        // Bottom dock gentle dimming while actively scrolling down (Nav 3)
+        if (state.nav === 'bottom-dock') {
+          if (delta > 6 && y > 80) {
+            bottomDockWrap.classList.add('is-dimmed');
+          } else if (delta < -4 || y <= 40) {
+            bottomDockWrap.classList.remove('is-dimmed');
+          }
+          clearTimeout(dockIdleTimer);
+          dockIdleTimer = setTimeout(() => bottomDockWrap.classList.remove('is-dimmed'), 900);
+        }
+
+        lastScrollY = y;
+      }, { passive: true });
+
       /* ---------------- TOC SHEET ---------------- */
+      function syncTocExpanded() {
+        const expanded = String(state.tocOpen || state.tocPinned);
+        openTocBtns.forEach((b) => b.setAttribute('aria-expanded', expanded));
+      }
+
       function renderToc(q = '') {
         const term = q.trim().toLowerCase();
         tocTree.innerHTML = '';
@@ -1664,8 +1439,7 @@
           if (!matched.length) return;
 
           const pEl = document.createElement('div');
-          pEl.className = 'toc-part';
-          pEl.textContent = grp.part;
+          pEl.className = 'toc-part'; pEl.textContent = grp.part;
           tocTree.appendChild(pEl);
 
           matched.forEach(({ ch, secs }) => {
@@ -1708,7 +1482,7 @@
       function setTocOpen(open) {
         state.tocOpen = open;
         document.body.classList.toggle('toc-open', open);
-        btnOpenToc.setAttribute('aria-expanded', String(open || state.tocPinned));
+        syncTocExpanded();
         if (open) setTimeout(() => tocSearch.focus(), 140);
       }
 
@@ -1716,12 +1490,12 @@
         state.tocPinned = window.innerWidth >= 1280 && pin;
         document.body.classList.toggle('toc-pinned', state.tocPinned);
         btnPinToc.setAttribute('aria-pressed', String(state.tocPinned));
-        btnOpenToc.setAttribute('aria-expanded', String(state.tocOpen || state.tocPinned));
         if (state.tocPinned) { state.tocOpen = false; document.body.classList.remove('toc-open'); }
+        syncTocExpanded();
         setTimeout(() => { renderEmblem(); renderSim(); }, 270);
       }
 
-      btnOpenToc.addEventListener('click', () => state.tocPinned ? setTocPinned(false) : setTocOpen(!state.tocOpen));
+      openTocBtns.forEach((b) => b.addEventListener('click', () => state.tocPinned ? setTocPinned(false) : setTocOpen(!state.tocOpen)));
       btnCloseToc.addEventListener('click', () => { if (state.tocPinned) setTocPinned(false); setTocOpen(false); });
       btnPinToc.addEventListener('click', () => setTocPinned(!state.tocPinned));
       tocScrim.addEventListener('click', () => setTocOpen(false));
@@ -1746,8 +1520,7 @@
       }
 
       function renderEmblem() {
-        const c = getCanvasColors();
-        const softOut = hexAlpha(c.output, 0.44);
+        const c = getCanvasColors(), softOut = hexAlpha(c.output, 0.44);
         const dpr = Math.min(window.devicePixelRatio || 1, 3);
         const size = Math.round(emblemCanvas.getBoundingClientRect().width) || 188;
         if (emblemCanvas.width !== Math.floor(size * dpr)) {
@@ -1833,10 +1606,7 @@
       emblemCanvas.addEventListener('click', (e) => { const r = emblemCanvas.getBoundingClientRect(); const h = hitEmblem(e.clientX - r.left, e.clientY - r.top); if (h !== -1) { state.emblemIdx = h; renderEmblem(); } });
 
       /* ---------------- SIMULATOR ENGINE ---------------- */
-      function applyDetent(raw) {
-        for (const d of DETENTS) if (Math.abs(raw - d.val) <= 0.048) { state.snapLabel = d.label; return d.val; }
-        state.snapLabel = null; return raw;
-      }
+      function applyDetent(raw) { for (const d of DETENTS) if (Math.abs(raw - d.val) <= 0.048) { state.snapLabel = d.label; return d.val; } state.snapLabel = null; return raw; }
       function detectDetent(x) { for (const d of DETENTS) if (Math.abs(x - d.val) < 0.008) return d.label; return null; }
 
       function computeMetrics() {
@@ -1878,7 +1648,6 @@
 
         legIn.textContent = `f(x) = ${m.fn.labelF}`;
         legOut.textContent = `Df(x) = ${m.fn.labelDf}`;
-
         const det = state.snapLabel || detectDetent(m.x0);
         snapNote.textContent = det ? `x₀ = ${det}` : '';
         snapNote.classList.toggle('is-locked', Boolean(det));
@@ -2048,25 +1817,16 @@
         if (pyDf >= bot.y && pyDf <= bot.y + bot.h) drawDot(pxX0, pyDf, 6.2, c.output, c.pointCenter, 2.2);
       }
 
-      /* ---------------- THEME & ACCENT SWITCHERS ---------------- */
+      /* ---------------- THEME & CONTROLS ---------------- */
       function setMode(mode) {
         state.mode = mode === 'dark' ? 'dark' : 'light';
         rootEl.setAttribute('data-mode', state.mode);
-        modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setMode === state.mode)));
+        const icon = state.mode === 'light' ? '☾' : '☀';
+        toggleModeBtns.forEach((b) => { b.textContent = icon; });
         renderEmblem(); renderSim();
       }
 
-      function setAccent(acc, announce = false) {
-        if (!ACCENT_NAMES[acc]) return;
-        state.accent = acc;
-        rootEl.setAttribute('data-accent', acc);
-        accentBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setAccent === acc)));
-        if (announce) showToast(`Paleta: ${ACCENT_NAMES[acc]}`);
-        renderEmblem(); renderSim();
-      }
-
-      modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.setMode)));
-      accentBtns.forEach((b) => b.addEventListener('click', () => setAccent(b.dataset.setAccent, true)));
+      toggleModeBtns.forEach((b) => b.addEventListener('click', () => setMode(state.mode === 'light' ? 'dark' : 'light')));
 
       window.addEventListener('keydown', (e) => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setTocOpen(!state.tocOpen); return; }
@@ -2075,16 +1835,10 @@
         const k = e.key.toLowerCase();
         if (k === 'i') { e.preventDefault(); state.tocPinned ? setTocPinned(false) : setTocOpen(!state.tocOpen); }
         if (k === 't') setMode(state.mode === 'light' ? 'dark' : 'light');
-        if (k === '1') setAccent('emerald', true);
-        if (k === '2') setAccent('sage-plum', true);
-        if (k === '3') setAccent('crimson', true);
-        if (k === '4') setAccent('olive-plum', true);
+        if (k === '1') setNavMode('corners', true);
+        if (k === '2') setNavMode('autohide', true);
+        if (k === '3') setNavMode('bottom-dock', true);
       });
-
-      window.addEventListener('scroll', () => {
-        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        navProgressFill.style.width = `${clamp(window.scrollY / docH, 0, 1) * 100}%`;
-      }, { passive: true });
 
       function stopAnim() { if (animId !== null) { cancelAnimationFrame(animId); animId = null; btnAnimateH.textContent = '▶ h → 0'; } }
       function animateTo({ x0, h, dur = 620 }) {
@@ -2184,7 +1938,7 @@
 
       renderToc();
       setMode('light');
-      setAccent('emerald', false);
+      setNavMode('corners', false);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderEmblem(); renderSim(); });
     })();
   </script>

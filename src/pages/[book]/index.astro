@@ -35,31 +35,26 @@ const firstSectionHref = getFirstSectionHref(book);
   <SiteHeader homeHref="/" />
 
   <main class="page-shell" id="main-content">
-    <section class="state-panel" aria-labelledby="book-entry-title">
-      <div class="state-panel-bar">
-        <span>{book.vol}</span>
-        <span class="spec-accent">
-          {firstSectionHref ? 'INICIANDO LECTURA' : 'EN PREPARACIÓN'}
-        </span>
+    <section class="open-state" aria-labelledby="book-entry-title">
+      <div class="chapter-eyebrow">
+        {book.vol} · {firstSectionHref ? 'Iniciando lectura' : 'En preparación'}
       </div>
-      <div class="state-panel-body">
-        <h1 class="state-panel-title" id="book-entry-title">
-          {book.title}
-        </h1>
-        <p class="state-panel-copy">{book.summary}</p>
-        <div class="state-actions">
-          {
-            firstSectionHref ? (
-              <a class="action-link is-primary" href={firstSectionHref}>
-                Comenzar lectura →
-              </a>
-            ) : (
-              <a class="action-link" href="/catalogo">
-                ← Volver al catálogo
-              </a>
-            )
-          }
-        </div>
+      <h1 class="open-state-title" id="book-entry-title">
+        {book.title}
+      </h1>
+      <p class="open-state-copy">{book.summary}</p>
+      <div class="open-state-actions">
+        {
+          firstSectionHref ? (
+            <a class="quiet-pill is-primary" href={firstSectionHref}>
+              Comenzar lectura →
+            </a>
+          ) : (
+            <a class="quiet-pill" href="/catalogo">
+              ← Volver al catálogo
+            </a>
+          )
+        }
       </div>
     </section>
   </main>

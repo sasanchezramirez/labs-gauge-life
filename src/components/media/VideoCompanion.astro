@@ -30,44 +30,41 @@ const watchUrl = buildYouTubeWatchUrl(youtubeId);
 ---
 
 <section
-  class:list={['video-companion', { 'is-collapsed': collapsible }]}
+  class:list={['video-block', { 'is-collapsed': collapsible }]}
   data-video-companion
   data-youtube-id={youtubeId}
   data-video-title={title}
+  data-video-thumb-url={resolvedThumb}
   aria-label={`Video explicativo: ${title}`}
 >
-  <div class="video-bar">
-    <div class="video-bar-left">
-      <span class="video-badge">VIDEO · {duration}</span>
-      <span class="video-title">{title}</span>
-    </div>
+  {
+    collapsible && (
+      <div class="video-collapse-row">
+        <button
+          class="quiet-pill"
+          type="button"
+          data-video-collapse
+          aria-expanded="false"
+        >
+          <span aria-hidden="true">▶</span>
+          <span data-video-collapse-label>Ver video · {title}</span>
+          <span class="video-duration-pill">{duration}</span>
+        </button>
+        <a
+          class="video-ext-link"
+          href={watchUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Ver en YouTube ↗
+        </a>
+      </div>
+    )
+  }
 
-    <div class="video-bar-right">
-      {
-        collapsible && (
-          <button
-            class="video-collapse-btn"
-            type="button"
-            data-video-collapse
-            aria-expanded="false"
-          >
-            Mostrar
-          </button>
-        )
-      }
-      <a
-        class="video-ext-link"
-        href={watchUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Ver en YouTube ↗
-      </a>
-    </div>
-  </div>
-
-  <div class="video-body" data-video-body hidden={collapsible}>
+  <div data-video-body hidden={collapsible}>
     <div class="video-stage" data-video-stage>
+      <div class="video-art" aria-hidden="true"></div>
       <img
         class="video-thumb"
         src={resolvedThumb}
@@ -78,37 +75,54 @@ const watchUrl = buildYouTubeWatchUrl(youtubeId);
       />
       <div class="video-scrim" aria-hidden="true"></div>
       <button
-        class="video-play-btn"
+        class="video-play-lens liquid-glass"
         type="button"
         data-video-play
         data-start="0"
         aria-label={`Reproducir video: ${title}`}
       >
-        <span class="video-play-icon" aria-hidden="true">▶</span>
-        <span>Reproducir</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.5v13l11-6.5-11-6.5z" />
+        </svg>
       </button>
+    </div>
+
+    <div class="video-caption-bar">
+      <div class="video-meta-line">
+        <strong>{title}</strong>
+        <span class="video-meta-duration">{duration}</span>
+      </div>
+      {
+        !collapsible && (
+          <a
+            class="video-ext-link"
+            href={watchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ver en YouTube ↗
+          </a>
+        )
+      }
     </div>
 
     {
       chapters.length > 0 && (
-        <div class="video-chapters" role="group" aria-label="Capítulos del video">
-          <span class="video-chapters-label">Capítulos</span>
-          <div class="video-chapters-list">
-            {chapters.map((chapter) => {
-              const safeTime = sanitizeSeconds(chapter.time);
-              return (
-                <button
-                  class="video-chapter-btn"
-                  type="button"
-                  data-video-play
-                  data-start={safeTime}
-                >
-                  <span class="video-chapter-time">{formatTimestamp(safeTime)}</span>
-                  <span>{chapter.label}</span>
-                </button>
-              );
-            })}
-          </div>
+        <div class="ts-links" role="group" aria-label="Capítulos del video">
+          {chapters.map((chapter) => {
+            const safeTime = sanitizeSeconds(chapter.time);
+            return (
+              <button
+                class="ts-btn"
+                type="button"
+                data-video-play
+                data-start={safeTime}
+              >
+                <span>{formatTimestamp(safeTime)}</span>
+                {chapter.label}
+              </button>
+            );
+          })}
         </div>
       )
     }
@@ -132,18 +146,40 @@ const watchUrl = buildYouTubeWatchUrl(youtubeId);
       const body = widget.querySelector<HTMLElement>('[data-video-body]');
       const stage = widget.querySelector<HTMLElement>('[data-video-stage]');
       const collapseBtn = widget.querySelector<HTMLButtonElement>('[data-video-collapse]');
-      const thumb = widget.querySelector<HTMLImageElement>('[data-video-thumb]');
+      const collapseLabel = widget.querySelector<HTMLElement>('[data-video-collapse-label]');
 
-      thumb?.addEventListener('error', () => {
-        thumb.hidden = true;
-      });
+      const initialFacadeNodes = stage ? Array.from(stage.children) : [];
+
+      const bindThumbError = () => {
+        const thumb = stage?.querySelector<HTMLImageElement>('[data-video-thumb]');
+        thumb?.addEventListener(
+          'error',
+          () => {
+            thumb.hidden = true;
+          },
+          { once: true },
+        );
+      };
+
+      bindThumbError();
+
+      const restoreFacade = () => {
+        if (!stage || !widget.classList.contains('is-playing')) return;
+        stage.replaceChildren(...initialFacadeNodes);
+        widget.classList.remove('is-playing');
+      };
 
       const setCollapsed = (collapsed: boolean) => {
+        if (collapsed) {
+          restoreFacade();
+        }
         widget.classList.toggle('is-collapsed', collapsed);
         if (body) body.hidden = collapsed;
         if (collapseBtn) {
           collapseBtn.setAttribute('aria-expanded', String(!collapsed));
-          collapseBtn.textContent = collapsed ? 'Mostrar' : 'Ocultar';
+        }
+        if (collapseLabel) {
+          collapseLabel.textContent = collapsed ? `Ver video · ${title}` : `Ocultar video · ${title}`;
         }
       };
 

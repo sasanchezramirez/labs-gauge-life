@@ -3,58 +3,48 @@ import type { EmblemType } from '@/data/books';
 
 export interface Props {
   chapterCode: string;
+  chapterTitle: string;
   sectionCode: string;
   title: string;
   subtitle?: string;
-  symbol?: string;
   partCode: string;
   partTitle: string;
   emblemType: EmblemType;
 }
 
-const EMBLEM_NOTES: Record<EmblemType, string> = {
-  reals: 'simetrías en 𝔻',
-  calculus: 'cáustica en 𝔻',
-  fields: 'flujo y lazo en 𝔻',
-  quantum: 'interferencia en 𝔻',
-};
-
 const {
   chapterCode,
+  chapterTitle,
   sectionCode,
   title,
   subtitle,
-  symbol,
   partCode,
   partTitle,
   emblemType,
 } = Astro.props;
-
-const emblemNote = EMBLEM_NOTES[emblemType];
 ---
 
 <section class="chapter-hero" aria-label="Portada de la sección">
-  <div class="hero-text-col">
-    <div class="spec-strip">
-      <span>Capítulo {chapterCode} · Sección {sectionCode}</span>
-      {symbol && <span class="spec-accent">{symbol}</span>}
+  <div>
+    <div class="chapter-eyebrow">
+      Capítulo {chapterCode} · {chapterTitle} · Sección {sectionCode}
     </div>
     <h1 class="chapter-h1">{title}</h1>
     {subtitle && <p class="chapter-lead">{subtitle}</p>}
   </div>
 
-  <div class="hero-emblem-col">
-    <div class="emblem-wrap">
+  <div class="lens-col">
+    <div class="optical-lens">
       <canvas
-        width="240"
-        height="204"
+        width="188"
+        height="188"
         data-emblem-type={emblemType}
         data-emblem-variant="hero"
-        aria-label={`Disco hiperbólico de Poincaré para Parte ${partCode}: ${partTitle}`}
+        aria-label={`Lente óptica hiperbólica para Parte ${partCode}: ${partTitle}`}
       ></canvas>
     </div>
-    <div class="emblem-caption">
-      <strong>Parte {partCode} · {partTitle}</strong> — {emblemNote}
+    <div class="lens-caption">
+      Parte {partCode} · {partTitle}
     </div>
   </div>
 </section>
