@@ -99,7 +99,7 @@ No hagas clic en **Upgrade to add more environments** (eso te pasaría al plan P
 ```
 
 3. **Cómo funciona `"spa_fallback": "/404.html"`:**
-   - Rutas existentes en `dist/` (`/`, `/catalogo/`, `/libro-1/...`, `/aidlc/...`) se sirven con normalidad.
+   - Rutas existentes en `dist/` (`/`, `/catalogo/`, `/viendo-operadores/...`, `/aidlc/...`) se sirven con normalidad.
    - Archivos faltantes con extensión (`.js`, `.css`, `.woff2`) siguen devolviendo `404 Not Found`.
    - Rutas inexistentes sin extensión muestran tu página visual `/404.html`.
    - Como `spa_fallback` entrega `/404.html` con estado HTTP `200`, `src/pages/404.astro` incluye `<meta name="robots" content="noindex" />` para impedir su indexación en buscadores.

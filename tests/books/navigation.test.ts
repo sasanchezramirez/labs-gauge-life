@@ -97,9 +97,9 @@ const draftBook: BookManifest = {
 };
 
 describe('Registro maestro actual de libros publicados', () => {
-  it('expone ambos volúmenes iniciales (libro-1 y aidlc) activando el modo catálogo', () => {
+  it('expone ambos volúmenes iniciales (viendo-operadores y aidlc) activando el modo catálogo', () => {
     const published = getAllPublishedBooks();
-    expect(published.map((book) => book.slug)).toEqual(['libro-1', 'aidlc']);
+    expect(published.map((book) => book.slug)).toEqual(['viendo-operadores', 'aidlc']);
     expect(getCurrentHomeMode()).toBe('catalog');
   });
 
@@ -126,21 +126,27 @@ describe('Registro maestro actual de libros publicados', () => {
     }
   });
 
-  it('registra exactamente 9 secciones en libro-1 y 6 secciones (2 con video) en aidlc', () => {
-    const libro1 = getBookBySlug('libro-1', BOOKS);
+  it('registra exactamente 27 secciones en viendo-operadores y 6 secciones (2 con video) en aidlc', () => {
+    const operadores = getBookBySlug('viendo-operadores', BOOKS);
     const aidlc = getBookBySlug('aidlc', BOOKS);
 
-    expect(libro1).toBeDefined();
+    expect(operadores).toBeDefined();
     expect(aidlc).toBeDefined();
 
-    if (libro1) {
-      expect(getBookStats(libro1)).toEqual({
-        partsCount: 2,
-        chaptersCount: 3,
-        sectionsCount: 9,
+    if (operadores) {
+      expect(getBookStats(operadores)).toEqual({
+        partsCount: 4,
+        chaptersCount: 7,
+        sectionsCount: 27,
         simulatorsCount: 0,
         videosCount: 0,
       });
+
+      const flat = flattenBookSections(operadores);
+      expect(flat[0]?.href).toBe('/viendo-operadores/00-operando-bits/operar-con-bits');
+      expect(flat[0]?.next?.href).toBe('/viendo-operadores/01-numeros/cuatro-operaciones-basicas');
+      expect(flat[26]?.href).toBe('/viendo-operadores/06-qubits/operar-con-qubits');
+      expect(flat[26]?.prev?.href).toBe('/viendo-operadores/05-estados-fisicos/conmutador');
     }
 
     if (aidlc) {

@@ -1,6 +1,6 @@
 import type { BookManifest } from './types';
 import { AIDLC_BOOK } from './aidlc';
-import { LIBRO_1 } from './libro-1';
+import { VIENDO_OPERADORES } from './viendo-operadores';
 import {
   findFlatSection,
   flattenBookSections,
@@ -17,7 +17,7 @@ import {
 /**
  * Registro maestro de libros de labs.gaugelife.me.
  */
-export const BOOKS: readonly BookManifest[] = [LIBRO_1, AIDLC_BOOK];
+export const BOOKS: readonly BookManifest[] = [VIENDO_OPERADORES, AIDLC_BOOK];
 
 export function getAllPublishedBooks(): BookManifest[] {
   return getPublishedBooks(BOOKS);
