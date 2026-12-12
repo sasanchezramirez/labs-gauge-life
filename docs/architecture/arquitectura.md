@@ -185,18 +185,17 @@ labs-gauge-life/
 │   │   ├── CanvasSurface.ts
 │   │   ├── Viewport2D.ts
 │   │   ├── Animator.ts
+│   │   ├── VerticalSelectorBand.ts     # Banda selectora vertical 3D reutilizable
 │   │   └── themeTokens.ts
 │   ├── components/
 │   │   ├── shell/                      # SiteHeader, TocDrawer, ChapterHero, CatalogHome
-│   │   ├── media/                      # VideoCompanion (YouTube Lite Embed)
-│   │   └── lab/                        # OperatorWidget, VernierSlider, ReadoutGrid, PresetTrigger
-│   ├── labs/
-│   │   └── operadores/
-│   │       ├── ch01-reals/
-│   │       ├── ch02-functions/
-│   │       │   └── DerivativeLab.ts
-│   │       ├── ch03-vectors/
-│   │       └── ch04-quantum/
+│   │   └── media/                      # VideoCompanion (YouTube Lite Embed)
+│   ├── labs/                           # Simuladores concretos en espejo 1:1 con src/content/books/
+│   │   └── <libro>/
+│   │       └── <capitulo>/
+│   │           └── <seccion>/
+│   │               ├── <Simulador>.astro
+│   │               └── <Simulador>Lab.ts
 │   ├── layouts/
 │   │   ├── BaseLayout.astro            # Head anti-FOUC, fuentes, grano, tema
 │   │   └── BookLayout.astro            # Header 2 niveles, Drawer, Hero, Footer

@@ -1388,6 +1388,304 @@ body.has-toc.toc-pinned .toc-sheet {
 }
 
 /* ==========================================================================
+   5B. SIMULADORES INTERACTIVOS ABIERTOS (.sim-section)
+   ========================================================================== */
+
+.sim-section {
+  margin: 36px 0 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sim-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.sim-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: var(--text-muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.leg-line {
+  width: 14px;
+  height: 2.5px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.leg-line.is-in {
+  background: var(--input);
+}
+
+.leg-line.is-out {
+  background: var(--output);
+}
+
+.leg-line.is-sec {
+  border-top: 2px dashed var(--secant);
+  height: 0;
+}
+
+.leg-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.leg-swatch.is-low {
+  background: rgba(125, 130, 141, 0.34);
+  border: 1px solid var(--rule-strong);
+}
+
+.leg-swatch.is-high {
+  background: var(--input);
+}
+
+.snap-note {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--output);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.snap-note.is-locked {
+  opacity: 1;
+}
+
+.canvas-surface {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  border-radius: var(--r-xl);
+  background: var(--plot-bg);
+  border: 1px solid var(--rule);
+  box-shadow: var(--plot-shadow);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.canvas-surface.is-frameless {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.canvas-surface.bit-logic-stage {
+  height: 268px;
+}
+
+.canvas-surface canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.canvas-surface canvas:focus-visible {
+  outline: 2px solid var(--output);
+  outline-offset: -3px;
+  border-radius: var(--r-xl);
+}
+
+.canvas-hint {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.readout-strip {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 2px 4px 14px;
+  border-bottom: 1px solid var(--rule);
+  flex-wrap: wrap;
+}
+
+.ro-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 84px;
+}
+
+.ro-item-expr {
+  min-width: 116px;
+}
+
+.ro-label {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.ro-val {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.ro-val.is-in {
+  color: var(--input);
+}
+
+.ro-val.is-out {
+  color: var(--output);
+}
+
+.ro-val.is-ok {
+  color: var(--ok);
+}
+
+.ro-val.is-muted {
+  color: var(--text-faint);
+}
+
+.sim-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.pill-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.op-pill-sym {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  opacity: 0.72;
+}
+
+.quiet-pill.is-active {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.quiet-pill.is-active:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.quiet-pill.is-toggle[aria-pressed='true'],
+.quiet-pill.is-toggle[aria-expanded='true'] {
+  background: var(--output);
+  color: var(--output-contrast);
+}
+
+.quiet-pill.is-toggle[aria-pressed='true']:hover,
+.quiet-pill.is-toggle[aria-expanded='true']:hover {
+  background: var(--output);
+  color: var(--output-contrast);
+}
+
+.lab-open {
+  display: none;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lab-open.is-open {
+  display: flex;
+}
+
+.lab-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lab-label {
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.truth-table {
+  width: 100%;
+  max-width: 360px;
+  border-collapse: collapse;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose .truth-table {
+  margin: 0;
+}
+
+.truth-table th,
+.truth-table td {
+  padding: 8px 14px;
+  text-align: center;
+  border-bottom: 1px solid var(--rule);
+}
+
+.truth-table thead th {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.truth-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.truth-table .truth-out {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.truth-table tr.is-active-row td {
+  background: var(--output-tint);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.truth-table tr.is-active-row td.truth-out {
+  color: var(--output);
+}
+
+/* ==========================================================================
    6. PIE DE CAPÍTULO ABIERTO (.chapter-footer)
    ========================================================================== */
 
@@ -1657,6 +1955,22 @@ body.has-toc.toc-pinned .toc-sheet {
 
   .catalog-row-cta {
     grid-column: 1 / -1;
+  }
+
+  .canvas-surface {
+    height: 310px;
+  }
+
+  .canvas-surface.bit-logic-stage {
+    height: 240px;
+  }
+
+  .readout-strip {
+    gap: 12px 16px;
+  }
+
+  .ro-item {
+    min-width: 72px;
   }
 }
 

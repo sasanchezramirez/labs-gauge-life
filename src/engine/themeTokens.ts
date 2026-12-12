@@ -2,6 +2,7 @@ export type ThemeMode = 'light' | 'dark';
 
 export interface CanvasTheme {
   mode: ThemeMode;
+  bg: string;
   plotBg: string;
   input: string;
   output: string;
@@ -15,6 +16,7 @@ export interface CanvasTheme {
 
 const LIGHT_FALLBACK: CanvasTheme = {
   mode: 'light',
+  bg: '#F7F6F2',
   plotBg: '#FFFFFF',
   input: '#23252A',
   output: '#B52945',
@@ -28,6 +30,7 @@ const LIGHT_FALLBACK: CanvasTheme = {
 
 const DARK_FALLBACK: CanvasTheme = {
   mode: 'dark',
+  bg: '#121315',
   plotBg: '#17191D',
   input: '#E5E3DD',
   output: '#EC6B82',
@@ -61,6 +64,7 @@ export function readCanvasTheme(): CanvasTheme {
 
   return {
     mode,
+    bg: readVar(styles, '--bg', base.bg),
     plotBg: readVar(styles, '--plot-bg', base.plotBg),
     input: readVar(styles, '--input', base.input),
     output: readVar(styles, '--output', base.output),

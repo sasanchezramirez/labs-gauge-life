@@ -1,0 +1,337 @@
+---
+import {
+  DEFAULT_FLOW_THRESHOLD,
+  LOGIC_OPERATORS,
+  binarizeFlow,
+  clampFlow,
+  evaluateLogicOperator,
+  formatLogicExpression,
+  getLogicOperator,
+  getTruthTable,
+  type LogicOperatorId,
+} from '@/math/logic';
+
+interface Props {
+  initialFlowA?: number;
+  initialFlowB?: number;
+  threshold?: number;
+  initialOperator?: LogicOperatorId;
+}
+
+const {
+  initialFlowA = 0.82,
+  initialFlowB = 0.28,
+  threshold = DEFAULT_FLOW_THRESHOLD,
+  initialOperator = 'AND',
+} = Astro.props;
+
+const flowA = clampFlow(initialFlowA);
+const flowB = clampFlow(initialFlowB);
+const safeThreshold = clampFlow(threshold);
+const initialA = binarizeFlow(flowA, safeThreshold);
+const initialB = binarizeFlow(flowB, safeThreshold);
+const pctA = Math.round(flowA * 100);
+const pctB = Math.round(flowB * 100);
+
+const opDef = getLogicOperator(initialOperator);
+const initialOut = evaluateLogicOperator(initialOperator, initialA, initialB);
+const initialExpr = formatLogicExpression(initialOperator, initialA, initialB);
+const initialRows = getTruthTable(initialOperator);
+const panelId = `bit-logic-truth-${initialOperator.toLowerCase()}-${pctA}-${pctB}`;
+---
+
+<section
+  class="sim-section"
+  data-bit-logic-sim
+  data-initial-flow-a={String(flowA)}
+  data-initial-flow-b={String(flowB)}
+  data-threshold={String(safeThreshold)}
+  data-initial-op={initialOperator}
+  aria-label="Simulador interactivo de tuberías con umbral, operadores lógicos y alarma"
+>
+  <div class="sim-top-row">
+    <div class="sim-legend">
+      <span class="leg-item">
+        <span class="leg-swatch is-low" aria-hidden="true"></span>
+        Flujo &lt; umbral (0)
+      </span>
+      <span class="leg-item">
+        <span class="leg-swatch is-high" aria-hidden="true"></span>
+        Flujo ≥ umbral (1)
+      </span>
+      <span class="leg-item">
+        <span class="leg-line is-out" aria-hidden="true"></span>
+        Umbral / Alarma
+      </span>
+    </div>
+    <span
+      class:list={['snap-note', opDef.arity === 1 && 'is-locked']}
+      data-lock-note
+      aria-live="polite"
+    >
+      NOT activo · B bloqueada
+    </span>
+  </div>
+
+  <div class="canvas-surface is-frameless bit-logic-stage">
+    <canvas
+      data-sim-canvas
+      tabindex="0"
+      role="application"
+      aria-label="Simulador de tuberías con umbral y alarma: arrastra o haz clic en las tuberías A y B para cambiar el flujo respecto al umbral, y desliza o usa las flechas arriba y abajo sobre la banda selectora vertical para cambiar el operador lógico."
+    ></canvas>
+  </div>
+
+  <div class="readout-strip" aria-live="polite">
+    <div class="ro-item">
+      <span class="ro-label">Tubería A</span>
+      <span class="ro-val is-in" data-ro-a>{pctA}% → {initialA}</span>
+    </div>
+    <div class="ro-item">
+      <span class="ro-label">Operador</span>
+      <span class="ro-val" data-ro-op>{opDef.label} ({opDef.symbol})</span>
+    </div>
+    <div class="ro-item">
+      <span class="ro-label">Tubería B</span>
+      <span
+        class:list={['ro-val', opDef.arity === 1 ? 'is-muted' : 'is-in']}
+        data-ro-b
+      >
+        {opDef.arity === 1 ? 'Bloqueada' : `${pctB}% → ${initialB}`}
+      </span>
+    </div>
+    <div class="ro-item">
+      <span class="ro-label">Alarma</span>
+      <span
+        class:list={['ro-val', initialOut === 1 ? 'is-out' : 'is-muted']}
+        data-ro-out
+      >
+        {initialOut === 1 ? '1 · Encendida' : '0 · Apagada'}
+      </span>
+    </div>
+    <div class="ro-item ro-item-expr">
+      <span class="ro-label">Expresión</span>
+      <span class="ro-val" data-ro-expr>{initialExpr}</span>
+    </div>
+  </div>
+
+  <div class="sim-actions">
+    <div class="pill-row" role="group" aria-label="Selector rápido de operador lógico">
+      {
+        LOGIC_OPERATORS.map((op) => (
+          <button
+            type="button"
+            class:list={['quiet-pill', op.id === initialOperator && 'is-active']}
+            data-op-btn={op.id}
+            aria-pressed={op.id === initialOperator ? 'true' : 'false'}
+          >
+            <span>{op.label}</span>
+            <span class="op-pill-sym" aria-hidden="true">{op.symbol}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <button
+      type="button"
+      class="quiet-pill is-toggle"
+      data-table-toggle
+      aria-expanded="false"
+      aria-controls={panelId}
+    >
+      Tabla de verdad
+    </button>
+  </div>
+
+  <div class="lab-open" id={panelId} data-table-panel>
+    <div class="lab-row">
+      <span class="lab-label" data-op-summary>{opDef.summary}</span>
+    </div>
+
+    <table class="truth-table" data-truth-table>
+      <thead>
+        <tr>
+          <th scope="col">A</th>
+          {opDef.arity === 2 && <th scope="col">B</th>}
+          <th scope="col">Alarma ({opDef.arity === 1 ? `${opDef.symbol}A` : `A ${opDef.symbol} B`})</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          initialRows.map((row) => {
+            const isActive =
+              row.a === initialA && (row.b === null || row.b === initialB);
+            return (
+              <tr class:list={[isActive && 'is-active-row']}>
+                <td>{row.a}</td>
+                {row.b !== null && <td>{row.b}</td>}
+                <td class="truth-out">{row.output}</td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+  import { BitLogicLab, type BitLogicSnapshot } from './BitLogicLab';
+  import {
+    DEFAULT_FLOW_THRESHOLD,
+    getTruthTable,
+    isLogicOperatorId,
+  } from '@/math/logic';
+
+  const mounted = new WeakSet<HTMLElement>();
+
+  function renderTruthTable(
+    table: HTMLTableElement,
+    snapshot: BitLogicSnapshot,
+  ): void {
+    const thead = table.tHead ?? table.createTHead();
+    const tbody = table.tBodies[0] ?? table.createTBody();
+    const { operator, a, b } = snapshot;
+
+    thead.replaceChildren();
+    const headRow = document.createElement('tr');
+    const headers =
+      operator.arity === 1
+        ? ['A', `Alarma (${operator.symbol}A)`]
+        : ['A', 'B', `Alarma (A ${operator.symbol} B)`];
+
+    for (const text of headers) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = text;
+      headRow.appendChild(th);
+    }
+    thead.appendChild(headRow);
+
+    tbody.replaceChildren();
+    const rows = getTruthTable(operator.id);
+    for (const row of rows) {
+      const tr = document.createElement('tr');
+      const isActive = row.a === a && (row.b === null || row.b === b);
+      if (isActive) {
+        tr.classList.add('is-active-row');
+      }
+
+      const tdA = document.createElement('td');
+      tdA.textContent = String(row.a);
+      tr.appendChild(tdA);
+
+      if (row.b !== null) {
+        const tdB = document.createElement('td');
+        tdB.textContent = String(row.b);
+        tr.appendChild(tdB);
+      }
+
+      const tdOut = document.createElement('td');
+      tdOut.className = 'truth-out';
+      tdOut.textContent = String(row.output);
+      tr.appendChild(tdOut);
+
+      tbody.appendChild(tr);
+    }
+  }
+
+  function initBitLogicSimulators(): void {
+    document.querySelectorAll<HTMLElement>('[data-bit-logic-sim]').forEach((root) => {
+      if (mounted.has(root)) return;
+
+      const canvas = root.querySelector<HTMLCanvasElement>('[data-sim-canvas]');
+      if (!canvas) return;
+      mounted.add(root);
+
+      const lockNote = root.querySelector<HTMLElement>('[data-lock-note]');
+      const roA = root.querySelector<HTMLElement>('[data-ro-a]');
+      const roOp = root.querySelector<HTMLElement>('[data-ro-op]');
+      const roB = root.querySelector<HTMLElement>('[data-ro-b]');
+      const roOut = root.querySelector<HTMLElement>('[data-ro-out]');
+      const roExpr = root.querySelector<HTMLElement>('[data-ro-expr]');
+      const opSummary = root.querySelector<HTMLElement>('[data-op-summary]');
+      const truthTable = root.querySelector<HTMLTableElement>('[data-truth-table]');
+      const opButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-op-btn]'));
+      const tableToggle = root.querySelector<HTMLButtonElement>('[data-table-toggle]');
+      const tablePanel = root.querySelector<HTMLElement>('[data-table-panel]');
+
+      const parsedA = Number(root.dataset.initialFlowA);
+      const parsedB = Number(root.dataset.initialFlowB);
+      const parsedThresh = Number(root.dataset.threshold);
+      const initialFlowA = Number.isFinite(parsedA) ? parsedA : 0.82;
+      const initialFlowB = Number.isFinite(parsedB) ? parsedB : 0.28;
+      const threshold = Number.isFinite(parsedThresh) ? parsedThresh : DEFAULT_FLOW_THRESHOLD;
+      const rawOp = root.dataset.initialOp ?? 'AND';
+      const initialOperator = isLogicOperatorId(rawOp) ? rawOp : 'AND';
+
+      const syncUI = (snapshot: BitLogicSnapshot): void => {
+        const pctA = Math.round(snapshot.flowA * 100);
+        const pctB = Math.round(snapshot.flowB * 100);
+
+        if (roA) roA.textContent = `${pctA}% → ${snapshot.a}`;
+        if (roOp) roOp.textContent = `${snapshot.operator.label} (${snapshot.operator.symbol})`;
+        if (roB) {
+          roB.textContent = snapshot.bLocked ? 'Bloqueada' : `${pctB}% → ${snapshot.b}`;
+          roB.classList.toggle('is-muted', snapshot.bLocked);
+          roB.classList.toggle('is-in', !snapshot.bLocked);
+        }
+        if (roOut) {
+          roOut.textContent = snapshot.output === 1 ? '1 · Encendida' : '0 · Apagada';
+          roOut.classList.toggle('is-out', snapshot.output === 1);
+          roOut.classList.toggle('is-muted', snapshot.output === 0);
+        }
+        if (roExpr) roExpr.textContent = snapshot.expression;
+        if (lockNote) lockNote.classList.toggle('is-locked', snapshot.bLocked);
+        if (opSummary) opSummary.textContent = snapshot.operator.summary;
+
+        opButtons.forEach((btn) => {
+          const isCurrent = btn.dataset.opBtn === snapshot.operator.id;
+          btn.classList.toggle('is-active', isCurrent);
+          btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+        });
+
+        if (truthTable) {
+          renderTruthTable(truthTable, snapshot);
+        }
+      };
+
+      const lab = new BitLogicLab({
+        canvas,
+        initialFlowA,
+        initialFlowB,
+        threshold,
+        initialOperator,
+        onStateChange: syncUI,
+      });
+
+      opButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const opId = btn.dataset.opBtn ?? '';
+          if (isLogicOperatorId(opId)) {
+            lab.setOperator(opId);
+          }
+        });
+      });
+
+      if (tableToggle && tablePanel) {
+        tableToggle.addEventListener('click', () => {
+          const nextOpen = !tablePanel.classList.contains('is-open');
+          tablePanel.classList.toggle('is-open', nextOpen);
+          tableToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        });
+      }
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          lab.destroy();
+        },
+        { once: true },
+      );
+    });
+  }
+
+  initBitLogicSimulators();
+  document.addEventListener('astro:page-load', initBitLogicSimulators);
+</script>
