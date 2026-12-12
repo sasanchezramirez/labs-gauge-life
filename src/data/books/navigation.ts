@@ -1,5 +1,6 @@
 import type {
   BookManifest,
+  BookReadingNode,
   BookStats,
   ChapterMeta,
   FlatSection,
@@ -35,10 +36,34 @@ export function formatBookHref(bookSlug: string): string {
   return `/${normalizeSegment(bookSlug)}/`;
 }
 
+export function formatChapterHref(bookSlug: string, chapterSlug: string): string {
+  const cleanBook = normalizeSegment(bookSlug);
+  const cleanChapter = normalizeSegment(chapterSlug);
+  return `/${cleanBook}/${cleanChapter}`;
+}
+
 export function formatSectionHref(bookSlug: string, sectionSlug: string): string {
   const cleanBook = normalizeSegment(bookSlug);
   const cleanSection = normalizeSegment(sectionSlug);
   return `/${cleanBook}/${cleanSection}`;
+}
+
+export function hasChapterMotivation(chapter: ChapterMeta): boolean {
+  return Boolean(chapter.motivation);
+}
+
+export function getChapterMotivationLabel(chapter: ChapterMeta): string {
+  if (typeof chapter.motivation === 'object' && chapter.motivation.title) {
+    return chapter.motivation.title;
+  }
+  return 'Motivación';
+}
+
+export function getChapterMotivationSubtitle(chapter: ChapterMeta): string | undefined {
+  if (typeof chapter.motivation === 'object') {
+    return chapter.motivation.subtitle;
+  }
+  return undefined;
 }
 
 export function formatProgressCounter(currentIndex: number, total: number): string {
@@ -100,6 +125,74 @@ export function flattenBookSections(book: BookManifest): FlatSection[] {
   });
 }
 
+export function flattenBookReadingNodes(book: BookManifest): BookReadingNode[] {
+  const cleanBook = normalizeSegment(book.slug);
+  const rawNodes: Array<Omit<BookReadingNode, 'index' | 'total' | 'prev' | 'next'>> = [];
+
+  for (const part of book.parts) {
+    for (const chapter of part.chapters) {
+      if (hasChapterMotivation(chapter)) {
+        const cleanChapter = normalizeSegment(chapter.slug);
+        const motivationLabel = getChapterMotivationLabel(chapter);
+        rawNodes.push({
+          kind: 'motivation',
+          slug: cleanChapter,
+          entryId: `${cleanBook}/${cleanChapter}`,
+          href: formatChapterHref(cleanBook, cleanChapter),
+          title: `${motivationLabel} · ${chapter.title}`,
+          subtitle: getChapterMotivationSubtitle(chapter),
+          code: `Cap. ${chapter.code}`,
+          part,
+          chapter,
+        });
+      }
+
+      for (const section of chapter.sections) {
+        const cleanSection = normalizeSegment(section.slug);
+        rawNodes.push({
+          kind: 'section',
+          slug: cleanSection,
+          entryId: `${cleanBook}/${cleanSection}`,
+          href: formatSectionHref(cleanBook, cleanSection),
+          title: section.title,
+          subtitle: section.subtitle,
+          code: section.code,
+          part,
+          chapter,
+          section,
+        });
+      }
+    }
+  }
+
+  const total = rawNodes.length;
+
+  return rawNodes.map((node, idx) => {
+    const prevNode = idx > 0 ? rawNodes[idx - 1] : undefined;
+    const nextNode = idx < total - 1 ? rawNodes[idx + 1] : undefined;
+
+    return {
+      ...node,
+      index: idx + 1,
+      total,
+      prev: prevNode
+        ? {
+            code: prevNode.code,
+            title: prevNode.title,
+            href: prevNode.href,
+          }
+        : null,
+      next: nextNode
+        ? {
+            code: nextNode.code,
+            title: nextNode.title,
+            href: nextNode.href,
+          }
+        : null,
+    };
+  });
+}
+
 export function findFlatSection(
   book: BookManifest,
   sectionSlug: string,
@@ -110,8 +203,21 @@ export function findFlatSection(
   );
 }
 
+export function findReadingNode(
+  book: BookManifest,
+  nodeSlug: string,
+): BookReadingNode | undefined {
+  const target = normalizeSegment(nodeSlug);
+  return flattenBookReadingNodes(book).find((item) => item.slug === target);
+}
+
 export function getFirstSectionHref(book: BookManifest): string | null {
   const first = flattenBookSections(book)[0];
+  return first ? first.href : null;
+}
+
+export function getFirstReadingHref(book: BookManifest): string | null {
+  const first = flattenBookReadingNodes(book)[0];
   return first ? first.href : null;
 }
 

@@ -2,35 +2,30 @@
 import type { EmblemType } from '@/data/books';
 
 export interface Props {
-  chapterCode: string;
-  chapterTitle: string;
-  sectionCode: string;
+  eyebrow: string;
   title: string;
   subtitle?: string;
-  partCode: string;
-  partTitle: string;
+  caption: string;
   emblemType: EmblemType;
+  emblemLabel?: string;
 }
 
 const {
-  chapterCode,
-  chapterTitle,
-  sectionCode,
+  eyebrow,
   title,
   subtitle,
-  partCode,
-  partTitle,
+  caption,
   emblemType,
+  emblemLabel = `Lente óptica hiperbólica: ${caption}`,
 } = Astro.props;
 ---
 
-<section class="chapter-hero" aria-label="Portada de la sección">
+<section class="chapter-hero" aria-label={title}>
   <div>
-    <div class="chapter-eyebrow">
-      Capítulo {chapterCode} · {chapterTitle} · Sección {sectionCode}
-    </div>
+    <div class="chapter-eyebrow">{eyebrow}</div>
     <h1 class="chapter-h1">{title}</h1>
     {subtitle && <p class="chapter-lead">{subtitle}</p>}
+    <slot name="actions" />
   </div>
 
   <div class="lens-col">
@@ -40,12 +35,10 @@ const {
         height="188"
         data-emblem-type={emblemType}
         data-emblem-variant="hero"
-        aria-label={`Lente óptica hiperbólica para Parte ${partCode}: ${partTitle}`}
+        aria-label={emblemLabel}
       ></canvas>
     </div>
-    <div class="lens-caption">
-      Parte {partCode} · {partTitle}
-    </div>
+    <div class="lens-caption">{caption}</div>
   </div>
 </section>
 

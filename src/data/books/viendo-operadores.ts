@@ -20,6 +20,7 @@ export const VIENDO_OPERADORES: BookManifest = {
           code: '00',
           title: 'Operar con bits',
           symbol: '0/1',
+          motivation: true,
           sections: [
             {
               slug: '00-operando-bits/operar-con-bits',
@@ -33,6 +34,7 @@ export const VIENDO_OPERADORES: BookManifest = {
           code: '01',
           title: 'Operar números',
           symbol: 'ℝ',
+          motivation: true,
           sections: [
             {
               slug: '01-numeros/cuatro-operaciones-basicas',
@@ -57,6 +59,7 @@ export const VIENDO_OPERADORES: BookManifest = {
           code: '02',
           title: 'Operar vectores y matrices',
           symbol: 'M',
+          motivation: true,
           sections: [
             {
               slug: '02-vectores-matrices/producto-punto',
@@ -92,6 +95,7 @@ export const VIENDO_OPERADORES: BookManifest = {
           code: '03',
           title: 'Operar funciones',
           symbol: 'D',
+          motivation: true,
           sections: [
             {
               slug: '03-funciones/derivada',
@@ -142,6 +146,7 @@ export const VIENDO_OPERADORES: BookManifest = {
           code: '04',
           title: 'Operar campos',
           symbol: '∇',
+          motivation: true,
           sections: [
             {
               slug: '04-campos/gradiente',
@@ -182,6 +187,7 @@ export const VIENDO_OPERADORES: BookManifest = {
           code: '05',
           title: 'Operar estados físicos',
           symbol: 'Ĥ',
+          motivation: true,
           sections: [
             {
               slug: '05-estados-fisicos/operador-posicion',
@@ -221,6 +227,7 @@ export const VIENDO_OPERADORES: BookManifest = {
           code: '06',
           title: 'Operar con qubits',
           symbol: '|ψ⟩',
+          motivation: true,
           sections: [
             {
               slug: '06-qubits/operar-con-qubits',

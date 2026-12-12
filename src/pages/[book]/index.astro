@@ -1,69 +1,134 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import SiteHeader from '@/components/shell/SiteHeader.astro';
+import { getEntry, render } from 'astro:content';
+import BookLayout from '@/layouts/BookLayout.astro';
+import ChapterHero from '@/components/shell/ChapterHero.astro';
 import {
+  formatChapterHref,
+  formatSectionHref,
   getAllPublishedBooks,
-  getFirstSectionHref,
+  getBookStats,
+  getChapterMotivationLabel,
+  getFirstReadingHref,
+  hasChapterMotivation,
   type BookManifest,
 } from '@/data/books';
 
 export function getStaticPaths() {
-  return getAllPublishedBooks().map((book) => ({
+  const publishedBooks = getAllPublishedBooks();
+  const showAllBooksLink = publishedBooks.length > 1;
+
+  return publishedBooks.map((book) => ({
     params: { book: book.slug },
-    props: { book },
+    props: { book, showAllBooksLink },
   }));
 }
 
 export interface Props {
   book: BookManifest;
+  showAllBooksLink: boolean;
 }
 
-const { book } = Astro.props;
-const firstSectionHref = getFirstSectionHref(book);
+const { book, showAllBooksLink } = Astro.props;
+const stats = getBookStats(book);
+const firstReadingHref = getFirstReadingHref(book);
+const overviewEntry = await getEntry('books', book.slug);
+const renderedOverview = overviewEntry ? await render(overviewEntry) : null;
+const OverviewContent = renderedOverview?.Content;
+
+const heroTitle = overviewEntry?.data.title ?? book.title;
+const heroSubtitle = overviewEntry?.data.subtitle ?? book.subtitle;
+const eyebrow = `${book.vol} · ${stats.chaptersCount} ${stats.chaptersCount === 1 ? 'capítulo' : 'capítulos'} · ${stats.sectionsCount} ${stats.sectionsCount === 1 ? 'sección' : 'secciones'}`;
 ---
 
-<BaseLayout title={`${book.title} — labs.gaugelife.me`} description={book.summary}>
-  {
-    firstSectionHref && (
-      <Fragment slot="head">
-        <meta http-equiv="refresh" content={`0;url=${firstSectionHref}`} />
-        <link rel="canonical" href={firstSectionHref} />
-      </Fragment>
-    )
-  }
+<BookLayout
+  book={book}
+  showAllBooksLink={showAllBooksLink}
+  pageTitle={`${book.title} — labs.gaugelife.me`}
+  pageDescription={heroSubtitle || book.summary}
+>
+  <ChapterHero
+    eyebrow={eyebrow}
+    title={heroTitle}
+    subtitle={heroSubtitle}
+    caption={`${book.vol} · ${book.title}`}
+    emblemType={book.emblemType}
+  >
+    <div class="hero-actions" slot="actions">
+      {
+        firstReadingHref && (
+          <a class="quiet-pill is-primary" href={firstReadingHref}>
+            Comenzar lectura →
+          </a>
+        )
+      }
+      {
+        showAllBooksLink && (
+          <a class="quiet-pill" href="/">
+            ← Todos los libros
+          </a>
+        )
+      }
+    </div>
+  </ChapterHero>
 
-  <SiteHeader homeHref="/" />
+  <article class="prose" aria-label="Resumen del libro">
+    {OverviewContent ? <OverviewContent /> : <p>{book.summary}</p>}
+  </article>
 
-  <main class="page-shell" id="main-content">
-    <section class="open-state" aria-labelledby="book-entry-title">
-      <div class="chapter-eyebrow">
-        {book.vol} · {firstSectionHref ? 'Iniciando lectura' : 'En preparación'}
-      </div>
-      <h1 class="open-state-title" id="book-entry-title">
-        {book.title}
-      </h1>
-      <p class="open-state-copy">{book.summary}</p>
-      <div class="open-state-actions">
-        {
-          firstSectionHref ? (
-            <a class="quiet-pill is-primary" href={firstSectionHref}>
-              Comenzar lectura →
-            </a>
-          ) : (
-            <a class="quiet-pill" href="/catalogo">
-              ← Volver al catálogo
-            </a>
-          )
-        }
-      </div>
-    </section>
-  </main>
+  <section class="book-toc" aria-labelledby="book-contents-heading">
+    <h2 class="book-toc-heading" id="book-contents-heading">Contenido</h2>
 
-  {
-    firstSectionHref && (
-      <script is:inline define:vars={{ firstSectionHref }}>
-        window.location.replace(firstSectionHref);
-      </script>
-    )
-  }
-</BaseLayout>
+    {
+      book.parts.map((part) => (
+        <div class="book-toc-part">
+          <div class="book-toc-part-title">
+            Parte {part.code} · {part.title}
+          </div>
+
+          {part.chapters.map((chapter) => {
+            const hasMotivation = hasChapterMotivation(chapter);
+            const motivationLabel = getChapterMotivationLabel(chapter);
+
+            return (
+              <div class="book-toc-chapter">
+                <div class="book-toc-ch-head">
+                  <div class="book-toc-ch-title-wrap">
+                    <span class="book-toc-ch-sym" aria-hidden="true">
+                      {chapter.symbol}
+                    </span>
+                    <h3 class="book-toc-ch-title">
+                      Capítulo {chapter.code} · {chapter.title}
+                    </h3>
+                  </div>
+
+                  {hasMotivation && (
+                    <a
+                      class="book-toc-motivation-link"
+                      href={formatChapterHref(book.slug, chapter.slug)}
+                    >
+                      {motivationLabel} →
+                    </a>
+                  )}
+                </div>
+
+                <ul class="book-toc-sections">
+                  {chapter.sections.map((section) => (
+                    <li>
+                      <a
+                        class="book-toc-sec-link"
+                        href={formatSectionHref(book.slug, section.slug)}
+                      >
+                        <span class="book-toc-sec-code">{section.code}</span>
+                        <span>{section.title}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      ))
+    }
+  </section>
+</BookLayout>

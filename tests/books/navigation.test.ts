@@ -2,14 +2,18 @@ import { describe, expect, it } from 'vitest';
 import {
   BOOKS,
   findFlatSection,
+  findReadingNode,
+  flattenBookReadingNodes,
   flattenBookSections,
   formatBookHref,
+  formatChapterHref,
   formatProgressCounter,
   formatSectionHref,
   getAllPublishedBooks,
   getBookBySlug,
   getBookStats,
   getCurrentHomeMode,
+  getFirstReadingHref,
   getFirstSectionHref,
   getHomeMode,
   getPublishedBooks,
@@ -35,6 +39,7 @@ const sampleBookA: BookManifest = {
           code: '01',
           title: 'Capítulo Uno',
           symbol: 'ℝ',
+          motivation: true,
           sections: [
             {
               slug: '01-base/intro',
@@ -103,7 +108,7 @@ describe('Registro maestro actual de libros publicados', () => {
     expect(getCurrentHomeMode()).toBe('catalog');
   });
 
-  it('mantiene integridad exacta entre manifiestos y archivos MDX en disco', () => {
+  it('mantiene integridad exacta entre manifiestos y archivos MDX (portada, motivaciones y secciones)', () => {
     const mdxModules = import.meta.glob('/src/content/books/**/*.mdx');
     const availablePaths = new Set(Object.keys(mdxModules));
     const bookSlugs = new Set<string>();
@@ -112,21 +117,29 @@ describe('Registro maestro actual de libros publicados', () => {
       expect(bookSlugs.has(book.slug)).toBe(false);
       bookSlugs.add(book.slug);
 
-      const flat = flattenBookSections(book);
-      expect(flat.length).toBeGreaterThan(0);
+      const bookOverviewPath = `/src/content/books/${book.slug}/index.mdx`;
+      expect(availablePaths.has(bookOverviewPath), `Falta portada MDX: ${bookOverviewPath}`).toBe(
+        true,
+      );
 
-      const sectionSlugs = new Set<string>();
-      for (const item of flat) {
-        expect(sectionSlugs.has(item.section.slug)).toBe(false);
-        sectionSlugs.add(item.section.slug);
+      const nodes = flattenBookReadingNodes(book);
+      expect(nodes.length).toBeGreaterThan(0);
 
-        const expectedPath = `/src/content/books/${book.slug}/${item.section.slug}.mdx`;
+      const nodeSlugs = new Set<string>();
+      for (const node of nodes) {
+        expect(nodeSlugs.has(node.slug)).toBe(false);
+        nodeSlugs.add(node.slug);
+
+        const expectedPath =
+          node.kind === 'motivation'
+            ? `/src/content/books/${node.entryId}/index.mdx`
+            : `/src/content/books/${node.entryId}.mdx`;
         expect(availablePaths.has(expectedPath), `Falta archivo MDX: ${expectedPath}`).toBe(true);
       }
     }
   });
 
-  it('registra exactamente 27 secciones en viendo-operadores y 6 secciones (2 con video) en aidlc', () => {
+  it('registra 27 secciones + 7 motivaciones (34 nodos) en viendo-operadores y 6 secciones + 3 motivaciones (9 nodos) en aidlc', () => {
     const operadores = getBookBySlug('viendo-operadores', BOOKS);
     const aidlc = getBookBySlug('aidlc', BOOKS);
 
@@ -142,11 +155,14 @@ describe('Registro maestro actual de libros publicados', () => {
         videosCount: 0,
       });
 
-      const flat = flattenBookSections(operadores);
-      expect(flat[0]?.href).toBe('/viendo-operadores/00-operando-bits/operar-con-bits');
-      expect(flat[0]?.next?.href).toBe('/viendo-operadores/01-numeros/cuatro-operaciones-basicas');
-      expect(flat[26]?.href).toBe('/viendo-operadores/06-qubits/operar-con-qubits');
-      expect(flat[26]?.prev?.href).toBe('/viendo-operadores/05-estados-fisicos/conmutador');
+      const nodes = flattenBookReadingNodes(operadores);
+      expect(nodes).toHaveLength(34);
+      expect(nodes[0]?.href).toBe('/viendo-operadores/00-operando-bits');
+      expect(nodes[0]?.kind).toBe('motivation');
+      expect(nodes[1]?.href).toBe('/viendo-operadores/00-operando-bits/operar-con-bits');
+      expect(nodes[2]?.href).toBe('/viendo-operadores/01-numeros');
+      expect(nodes[2]?.kind).toBe('motivation');
+      expect(nodes[33]?.href).toBe('/viendo-operadores/06-qubits/operar-con-qubits');
     }
 
     if (aidlc) {
@@ -157,6 +173,10 @@ describe('Registro maestro actual de libros publicados', () => {
         simulatorsCount: 0,
         videosCount: 2,
       });
+
+      const nodes = flattenBookReadingNodes(aidlc);
+      expect(nodes).toHaveLength(9);
+      expect(getFirstReadingHref(aidlc)).toBe('/aidlc/01-fundamentos');
     }
   });
 });
@@ -185,7 +205,32 @@ describe('Comportamiento condicional multi-libro', () => {
   });
 });
 
-describe('Navegación, aplanado y estadísticas de BookManifest', () => {
+describe('Navegación, motivaciones opcionales y estadísticas de BookManifest', () => {
+  it('incluye motivaciones opcionales en el flujo lineal Anterior/Siguiente sin romper capítulos sin motivación', () => {
+    const nodes = flattenBookReadingNodes(sampleBookA);
+    expect(nodes).toHaveLength(4);
+
+    // Cap. 01 sí tiene motivación
+    expect(nodes[0]?.kind).toBe('motivation');
+    expect(nodes[0]?.index).toBe(1);
+    expect(nodes[0]?.href).toBe('/vol-alpha/01-base');
+    expect(nodes[0]?.entryId).toBe('vol-alpha/01-base');
+    expect(nodes[0]?.prev).toBeNull();
+    expect(nodes[0]?.next?.href).toBe('/vol-alpha/01-base/intro');
+
+    // Sec 1.2 enlaza directamente a Sec 2.1 porque Cap. 02 NO tiene motivación
+    expect(nodes[2]?.href).toBe('/vol-alpha/01-base/composicion');
+    expect(nodes[2]?.next?.href).toBe('/vol-alpha/02-derivada/limite');
+
+    expect(nodes[3]?.kind).toBe('section');
+    expect(nodes[3]?.prev?.href).toBe('/vol-alpha/01-base/composicion');
+    expect(nodes[3]?.next).toBeNull();
+
+    expect(findReadingNode(sampleBookA, '/01-base/')?.kind).toBe('motivation');
+    expect(getFirstReadingHref(sampleBookA)).toBe('/vol-alpha/01-base');
+    expect(getFirstReadingHref(sampleBookB)).toBeNull();
+  });
+
   it('aplana secciones en orden con índices, rutas y enlaces prev/next correctos', () => {
     const flat = flattenBookSections(sampleBookA);
     expect(flat).toHaveLength(3);
@@ -235,6 +280,7 @@ describe('Navegación, aplanado y estadísticas de BookManifest', () => {
 
   it('formatea URLs y contadores de progreso con padding tabular', () => {
     expect(formatBookHref('/vol-alpha/')).toBe('/vol-alpha/');
+    expect(formatChapterHref('/vol-alpha/', '/01-base/')).toBe('/vol-alpha/01-base');
     expect(formatSectionHref('/vol-alpha/', '/01-base/intro/')).toBe('/vol-alpha/01-base/intro');
     expect(formatProgressCounter(4, 20)).toBe('04 / 20');
     expect(formatProgressCounter(1, 105)).toBe('001 / 105');

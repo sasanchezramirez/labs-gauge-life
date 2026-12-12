@@ -1,24 +1,30 @@
 ---
 import {
-  flattenBookSections,
+  flattenBookReadingNodes,
+  formatBookHref,
+  formatChapterHref,
   formatSectionHref,
+  getChapterMotivationLabel,
+  hasChapterMotivation,
   type BookManifest,
 } from '@/data/books';
 
 export interface Props {
   book: BookManifest;
-  currentSectionSlug: string;
+  currentNodeSlug?: string;
   showAllBooksLink: boolean;
 }
 
-const { book, currentSectionSlug, showAllBooksLink } = Astro.props;
-const allSections = flattenBookSections(book);
-const totalSections = allSections.length;
-const currentEntry = allSections.find(
-  (item) => item.section.slug === currentSectionSlug,
-);
+const { book, currentNodeSlug = '', showAllBooksLink } = Astro.props;
+const allNodes = flattenBookReadingNodes(book);
+const totalNodes = allNodes.length;
+const currentEntry = currentNodeSlug
+  ? allNodes.find((item) => item.slug === currentNodeSlug)
+  : undefined;
 const currentIndex = currentEntry?.index ?? 0;
 const currentChapterSlug = currentEntry?.chapter.slug ?? '';
+const firstChapterSlug = book.parts[0]?.chapters[0]?.slug ?? '';
+const bookHref = formatBookHref(book.slug);
 ---
 
 <div class="toc-scrim" id="toc-scrim" aria-hidden="true"></div>
@@ -27,14 +33,20 @@ const currentChapterSlug = currentEntry?.chapter.slug ?? '';
   class="toc-sheet"
   id="toc-sheet"
   data-book-slug={book.slug}
-  data-current-section={currentSectionSlug}
-  data-total-sections={totalSections}
+  data-current-node={currentNodeSlug}
+  data-total-nodes={totalNodes}
   aria-label={`Índice de ${book.title}`}
 >
   <div class="toc-head">
     <div class="toc-head-meta">
-      <span class="toc-title">{book.title}</span>
-      <span class="toc-sub">labs.gaugelife.me</span>
+      <a
+        class="toc-title-link"
+        href={bookHref}
+        aria-current={currentNodeSlug === '' ? 'page' : undefined}
+      >
+        {book.title}
+      </a>
+      <span class="toc-sub">Portada y resumen</span>
     </div>
     <div class="toc-actions">
       <button
@@ -91,23 +103,31 @@ const currentChapterSlug = currentEntry?.chapter.slug ?? '';
           </div>
           {part.chapters.map((chapter) => {
             const isCurrentChapter = chapter.slug === currentChapterSlug;
+            const isDefaultOpen =
+              isCurrentChapter || (currentNodeSlug === '' && chapter.slug === firstChapterSlug);
             const chapterSearch =
               `${chapter.code} ${chapter.title} ${chapter.symbol}`.toLowerCase();
+            const showMotivation = hasChapterMotivation(chapter);
+            const motivationLabel = getChapterMotivationLabel(chapter);
+            const isMotivationActive =
+              showMotivation && currentNodeSlug === chapter.slug;
+            const motivationSearch =
+              `motivacion motivación intro ${chapter.code} ${chapter.title} ${motivationLabel}`.toLowerCase();
 
             return (
               <div
                 class:list={[
                   'toc-chapter',
-                  { 'is-open': isCurrentChapter, 'is-current': isCurrentChapter },
+                  { 'is-open': isDefaultOpen, 'is-current': isCurrentChapter },
                 ]}
                 data-toc-chapter
-                data-default-open={isCurrentChapter ? '1' : '0'}
+                data-default-open={isDefaultOpen ? '1' : '0'}
                 data-search={chapterSearch}
               >
                 <button
                   class="toc-ch-btn"
                   type="button"
-                  aria-expanded={isCurrentChapter ? 'true' : 'false'}
+                  aria-expanded={isDefaultOpen ? 'true' : 'false'}
                   data-toc-chapter-toggle
                 >
                   <span class="toc-ch-left">
@@ -122,8 +142,29 @@ const currentChapterSlug = currentEntry?.chapter.slug ?? '';
                 </button>
 
                 <ul class="toc-sec-list">
+                  {showMotivation && (
+                    <li data-toc-section-item data-search={motivationSearch}>
+                      <a
+                        class:list={[
+                          'toc-sec-link',
+                          'is-motivation',
+                          { 'is-active': isMotivationActive },
+                        ]}
+                        href={formatChapterHref(book.slug, chapter.slug)}
+                        data-section-slug={chapter.slug}
+                        aria-current={isMotivationActive ? 'page' : undefined}
+                      >
+                        <span>
+                          <span class="toc-sec-num">Intro</span>
+                          {motivationLabel}
+                        </span>
+                        <span class="toc-dot" aria-hidden="true" />
+                      </a>
+                    </li>
+                  )}
+
                   {chapter.sections.map((section) => {
-                    const isActive = section.slug === currentSectionSlug;
+                    const isActive = section.slug === currentNodeSlug;
                     const sectionSearch =
                       `${section.code} ${section.title} ${section.symbol ?? ''}`.toLowerCase();
 
@@ -166,9 +207,9 @@ const currentChapterSlug = currentEntry?.chapter.slug ?? '';
       <span
         class="toc-progress-count"
         id="toc-progress-label"
-        aria-label="Posición de la sección actual en el volumen"
+        aria-label="Posición actual en el volumen"
       >
-        {currentIndex} / {totalSections}
+        {currentIndex} / {totalNodes}
       </span>
     </div>
   </div>
@@ -190,8 +231,8 @@ const currentChapterSlug = currentEntry?.chapter.slug ?? '';
 
   if (sheet) {
     const bookSlug = sheet.dataset.bookSlug ?? '';
-    const currentSection = sheet.dataset.currentSection ?? '';
-    const totalSections = Number(sheet.dataset.totalSections ?? '0');
+    const currentNode = sheet.dataset.currentNode ?? '';
+    const totalNodes = Number(sheet.dataset.totalNodes ?? '0');
 
     const isWideDesktop = () => window.innerWidth >= DESKTOP_PIN_MIN_WIDTH;
 
@@ -249,12 +290,12 @@ const currentChapterSlug = currentEntry?.chapter.slug ?? '';
           });
         }
       }
-      if (currentSection) {
-        visited.add(currentSection);
+      if (currentNode) {
+        visited.add(currentNode);
         localStorage.setItem(progressKey, JSON.stringify([...visited]));
       }
     } catch {
-      if (currentSection) visited.add(currentSection);
+      if (currentNode) visited.add(currentNode);
     }
 
     const sectionLinks = sheet.querySelectorAll<HTMLAnchorElement>('[data-section-slug]');
@@ -306,7 +347,7 @@ const currentChapterSlug = currentEntry?.chapter.slug ?? '';
     const applyFilter = (query: string) => {
       const normalized = query.trim().toLowerCase();
       const partGroups = sheet.querySelectorAll<HTMLElement>('[data-toc-part]');
-      let visibleSections = 0;
+      let visibleItems = 0;
 
       partGroups.forEach((partEl) => {
         const chapters = partEl.querySelectorAll<HTMLElement>('[data-toc-chapter]');
@@ -325,7 +366,7 @@ const currentChapterSlug = currentEntry?.chapter.slug ?? '';
             item.hidden = !match;
             if (match) {
               visibleInChapter += 1;
-              visibleSections += 1;
+              visibleItems += 1;
             }
           });
 
@@ -345,7 +386,7 @@ const currentChapterSlug = currentEntry?.chapter.slug ?? '';
       });
 
       if (emptyState) {
-        emptyState.hidden = visibleSections > 0 || totalSections === 0;
+        emptyState.hidden = visibleItems > 0 || totalNodes === 0;
       }
     };
 
@@ -394,7 +435,7 @@ const currentChapterSlug = currentEntry?.chapter.slug ?? '';
 
     window.addEventListener('resize', syncControls);
 
-    // Barra de progreso de lectura (2px) en la cápsula superior
+    // Barra de progreso de lectura (2px) en el borde superior
     if (readingBar) {
       let ticking = false;
       const updateReadingBar = () => {

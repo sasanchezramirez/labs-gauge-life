@@ -1,0 +1,14 @@
+---
+title: "Por qué necesitamos compuertas antes de codificar"
+subtitle: "El problema de pasar de una frase ambigua a editar diez archivos sin contrato previo."
+---
+
+Cuando un agente de desarrollo recibe una instrucción abierta y empieza a escribir archivos de inmediato, la velocidad aparente de los primeros treinta segundos suele convertirse en horas de depuración: dependencias no acordadas, nombres incompatibles y decisiones de arquitectura implícitas que nadie aprobó.
+
+**Principios de AI-DLC** nace para invertir ese orden. Antes de modificar una sola línea de producción, convierte la conversación en una secuencia explícita de acuerdos pequeños y verificables.
+
+## Qué problema resuelve este capítulo
+
+- **Evitar el código especulativo:** separa claramente el momento de *aclarar y decidir* del momento de *implementar*.
+- **Mantener el alcance bajo control:** define qué entra y qué queda fuera de la iteración para impedir refactors oportunistas.
+- **Preservar memoria técnica:** deja cada decisión escrita y versionada en `docs/aidlc/` junto al propio código.

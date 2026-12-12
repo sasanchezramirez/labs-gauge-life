@@ -20,6 +20,10 @@ export const AIDLC_BOOK: BookManifest = {
           code: '01',
           title: 'Principios de AI-DLC',
           symbol: 'Δ',
+          motivation: {
+            title: 'Motivación',
+            subtitle: 'Por qué el desarrollo con agentes de IA necesita compuertas explícitas antes de editar código.',
+          },
           sections: [
             {
               slug: '01-fundamentos/ciclo-y-compuertas',
@@ -45,6 +49,10 @@ export const AIDLC_BOOK: BookManifest = {
           code: '02',
           title: 'Fase 1: Inception',
           symbol: '∇',
+          motivation: {
+            title: 'Motivación',
+            subtitle: 'Cómo evitar retrabajo costoso resolviendo ambigüedades en un contrato técnico de una página.',
+          },
           sections: [
             {
               slug: '02-inception/aclaracion-y-contexto',
@@ -76,6 +84,10 @@ export const AIDLC_BOOK: BookManifest = {
           code: '03',
           title: 'Construction y Review',
           symbol: 'Ĥ',
+          motivation: {
+            title: 'Motivación',
+            subtitle: 'Separar el acto de construir del acto de auditar para garantizar calidad verificable.',
+          },
           sections: [
             {
               slug: '03-ejecucion/construccion-incremental',

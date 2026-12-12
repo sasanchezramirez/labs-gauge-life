@@ -1,0 +1,14 @@
+---
+title: "Construir con disciplina y auditar sin sesgo"
+subtitle: "Separar el rol que escribe el código del rol que verifica el cumplimiento del contrato."
+---
+
+Incluso con una buena especificación, la fase de implementación puede desviarse si se agregan paquetes sobre la marcha, se saltan validaciones locales o el mismo paso que escribió el código decide que "todo quedó bien" sin contrastar contra el plan original.
+
+Este capítulo cierra el ciclo conectando **Construction** (ejecución incremental y validación real) con **Review** (auditoría en modo estrictamente de solo lectura).
+
+## Claves del cierre confiable
+
+- **Cero desviaciones silenciosas:** cualquier cambio fuera del plan se consulta y documenta antes de aplicarse.
+- **Evidencia reproducible:** las afirmaciones de calidad se apoyan en salidas reales (`astro check`, `tsc`, `vitest`, `astro build`).
+- **Veredicto binario:** toda auditoría termina en `APROBADO` o `REQUIERE CAMBIOS` con severidad explícita por hallazgo.

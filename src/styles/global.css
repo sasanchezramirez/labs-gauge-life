@@ -435,7 +435,7 @@ body.has-toc.toc-pinned .toc-sheet {
   min-width: 0;
 }
 
-.toc-title {
+.toc-title-link {
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: 700;
@@ -444,6 +444,13 @@ body.has-toc.toc-pinned .toc-sheet {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--t-fast);
+}
+
+.toc-title-link:hover,
+.toc-title-link[aria-current='page'] {
+  color: var(--output);
 }
 
 .toc-sub {
@@ -648,6 +655,11 @@ body.has-toc.toc-pinned .toc-sheet {
   font-weight: 600;
 }
 
+.toc-sec-link.is-motivation .toc-sec-num {
+  color: var(--output);
+  opacity: 0.9;
+}
+
 .toc-sec-num {
   font-family: var(--font-mono);
   font-size: 10.5px;
@@ -763,6 +775,188 @@ body.has-toc.toc-pinned .toc-sheet {
   line-height: 1.62;
   color: var(--text-muted);
   margin: 0;
+}
+
+.hero-actions {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   3.1 PORTADA DEL LIBRO — TABLA DE CONTENIDO ABIERTA Y ROADMAP DE CAPÍTULO
+   ========================================================================== */
+
+.book-toc {
+  margin-top: 44px;
+  padding-top: 32px;
+  border-top: 1px solid var(--rule);
+}
+
+.book-toc-heading {
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: 0 0 24px;
+  color: var(--text);
+}
+
+.book-toc-part {
+  margin-bottom: 34px;
+}
+
+.book-toc-part:last-child {
+  margin-bottom: 0;
+}
+
+.book-toc-part-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--output);
+  margin: 0 0 14px;
+}
+
+.book-toc-chapter {
+  padding: 16px 0 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.book-toc-ch-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.book-toc-ch-title-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.book-toc-ch-sym {
+  font-family: var(--font-math);
+  font-style: italic;
+  font-size: 1.05em;
+  color: var(--output);
+}
+
+.book-toc-ch-title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  margin: 0;
+}
+
+.book-toc-motivation-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--output);
+  text-decoration: none;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--output-tint);
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+
+.book-toc-motivation-link:hover {
+  background: var(--output);
+  color: var(--output-contrast);
+}
+
+.book-toc-sections {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 4px 20px;
+}
+
+.book-toc-sec-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 0.94rem;
+  color: var(--text-body);
+  text-decoration: none;
+  transition: color var(--t-fast);
+}
+
+.book-toc-sec-link:hover {
+  color: var(--output);
+}
+
+.book-toc-sec-code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.chapter-roadmap {
+  margin-top: 40px;
+  padding-top: 26px;
+  border-top: 1px solid var(--rule);
+}
+
+.chapter-roadmap-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+
+.chapter-roadmap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.chapter-roadmap-item {
+  border-bottom: 1px solid var(--rule);
+}
+
+.chapter-roadmap-item:last-child {
+  border-bottom: none;
+}
+
+.chapter-roadmap-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  text-decoration: none;
+  color: var(--text-body);
+  transition: color var(--t-fast);
+}
+
+.chapter-roadmap-link:hover {
+  color: var(--output);
+}
+
+.chapter-roadmap-left {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.chapter-roadmap-arrow {
+  font-size: 13px;
+  color: var(--text-faint);
 }
 
 .lens-col {

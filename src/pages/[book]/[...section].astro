@@ -3,10 +3,11 @@ import { getEntry, render } from 'astro:content';
 import BookLayout from '@/layouts/BookLayout.astro';
 import ChapterHero from '@/components/shell/ChapterHero.astro';
 import {
-  flattenBookSections,
+  flattenBookReadingNodes,
+  formatSectionHref,
   getAllPublishedBooks,
   type BookManifest,
-  type FlatSection,
+  type BookReadingNode,
 } from '@/data/books';
 
 export function getStaticPaths() {
@@ -14,10 +15,10 @@ export function getStaticPaths() {
   const showAllBooksLink = publishedBooks.length > 1;
 
   return publishedBooks.flatMap((book) =>
-    flattenBookSections(book).map((current) => ({
+    flattenBookReadingNodes(book).map((current) => ({
       params: {
         book: book.slug,
-        section: current.section.slug,
+        section: current.slug,
       },
       props: {
         book,
@@ -30,22 +31,27 @@ export function getStaticPaths() {
 
 export interface Props {
   book: BookManifest;
-  current: FlatSection;
+  current: BookReadingNode;
   showAllBooksLink: boolean;
 }
 
 const { book, current, showAllBooksLink } = Astro.props;
-const entryId = `${book.slug}/${current.section.slug}`;
-const entry = await getEntry('books', entryId);
+const entry = await getEntry('books', current.entryId);
 
 if (!entry) {
-  throw new Error(
-    `Falta el archivo de contenido MDX para la sección "${entryId}" dentro de src/content/books/.`,
-  );
+  const expectedFile =
+    current.kind === 'motivation'
+      ? `src/content/books/${current.entryId}/index.mdx`
+      : `src/content/books/${current.entryId}.mdx`;
+  throw new Error(`Falta el archivo de contenido MDX "${expectedFile}".`);
 }
 
 const { Content } = await render(entry);
-const leadText = entry.data.subtitle ?? current.section.subtitle;
+const leadText = entry.data.subtitle ?? current.subtitle;
+const eyebrow =
+  current.kind === 'motivation'
+    ? `Capítulo ${current.chapter.code} · ${current.chapter.title} · Motivación`
+    : `Capítulo ${current.chapter.code} · ${current.chapter.title} · Sección ${current.code}`;
 ---
 
 <BookLayout
@@ -54,17 +60,40 @@ const leadText = entry.data.subtitle ?? current.section.subtitle;
   showAllBooksLink={showAllBooksLink}
 >
   <ChapterHero
-    chapterCode={current.chapter.code}
-    chapterTitle={current.chapter.title}
-    sectionCode={current.section.code}
+    eyebrow={eyebrow}
     title={entry.data.title}
     subtitle={leadText}
-    partCode={current.part.code}
-    partTitle={current.part.title}
+    caption={`Parte ${current.part.code} · ${current.part.title}`}
     emblemType={current.part.emblemType}
   />
 
   <article class="prose">
     <Content />
   </article>
+
+  {
+    current.kind === 'motivation' && current.chapter.sections.length > 0 && (
+      <section class="chapter-roadmap" aria-label="Secciones de este capítulo">
+        <h2 class="chapter-roadmap-title">En este capítulo</h2>
+        <ul class="chapter-roadmap-list">
+          {current.chapter.sections.map((section) => (
+            <li class="chapter-roadmap-item">
+              <a
+                class="chapter-roadmap-link"
+                href={formatSectionHref(book.slug, section.slug)}
+              >
+                <span class="chapter-roadmap-left">
+                  <span class="book-toc-sec-code">{section.code}</span>
+                  <span>{section.title}</span>
+                </span>
+                <span class="chapter-roadmap-arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 </BookLayout>

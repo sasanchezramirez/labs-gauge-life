@@ -4,6 +4,11 @@ export type EmblemType = 'reals' | 'calculus' | 'fields' | 'quantum';
 
 export type HomeMode = 'empty' | 'single' | 'catalog';
 
+export interface ChapterMotivationMeta {
+  title?: string;
+  subtitle?: string;
+}
+
 export interface SectionMeta {
   /** Ruta relativa al libro, ej. "02-funciones/derivada" */
   slug: string;
@@ -23,6 +28,8 @@ export interface ChapterMeta {
   code: string;
   title: string;
   symbol: string;
+  /** Habilita la página dedicada de motivación en /<book>/<chapter.slug> */
+  motivation?: boolean | ChapterMotivationMeta;
   sections: readonly SectionMeta[];
 }
 
@@ -61,6 +68,32 @@ export interface FlatSection {
   section: SectionMeta;
   prev: SectionNavLink | null;
   next: SectionNavLink | null;
+}
+
+export interface ReadingNavLink {
+  code?: string;
+  title: string;
+  href: string;
+}
+
+export interface BookReadingNode {
+  kind: 'motivation' | 'section';
+  /** Índice 1-based dentro del recorrido lineal del libro */
+  index: number;
+  total: number;
+  /** Slug relativo al libro (chapter.slug o section.slug) */
+  slug: string;
+  /** ID de entrada en Content Layer (<bookSlug>/<slug>) */
+  entryId: string;
+  href: string;
+  title: string;
+  subtitle?: string;
+  code?: string;
+  part: PartMeta;
+  chapter: ChapterMeta;
+  section?: SectionMeta;
+  prev: ReadingNavLink | null;
+  next: ReadingNavLink | null;
 }
 
 export interface BookStats {

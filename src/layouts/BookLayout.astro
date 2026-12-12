@@ -5,12 +5,12 @@ import TocDrawer from '@/components/shell/TocDrawer.astro';
 import {
   formatBookHref,
   type BookManifest,
-  type FlatSection,
+  type BookReadingNode,
 } from '@/data/books';
 
 export interface Props {
   book: BookManifest;
-  current: FlatSection;
+  current?: BookReadingNode;
   showAllBooksLink: boolean;
   pageTitle?: string;
   pageDescription?: string;
@@ -20,11 +20,19 @@ const {
   book,
   current,
   showAllBooksLink,
-  pageTitle = `${current.section.code} ${current.section.title} — ${book.title} · labs.gaugelife.me`,
-  pageDescription = current.section.subtitle ?? book.summary,
+  pageTitle = current
+    ? `${current.code ? `${current.code} · ` : ''}${current.title} — ${book.title} · labs.gaugelife.me`
+    : `${book.title} — labs.gaugelife.me`,
+  pageDescription = current?.subtitle ?? book.summary,
 } = Astro.props;
 
-const sectionLabel = `${current.section.code} ${current.section.title}`;
+const bookHref = formatBookHref(book.slug);
+const sectionCode = current?.code ?? 'Portada';
+const sectionLabel = current
+  ? current.kind === 'motivation'
+    ? `Cap. ${current.chapter.code} · Motivación`
+    : `${current.code ?? ''} ${current.title}`.trim()
+  : 'Portada y contenido';
 ---
 
 <BaseLayout
@@ -35,43 +43,54 @@ const sectionLabel = `${current.section.code} ${current.section.title}`;
 >
   <TocDrawer
     book={book}
-    currentSectionSlug={current.section.slug}
+    currentNodeSlug={current?.slug ?? ''}
     showAllBooksLink={showAllBooksLink}
   />
 
   <SiteHeader
-    homeHref={showAllBooksLink ? '/' : formatBookHref(book.slug)}
+    homeHref={showAllBooksLink ? '/' : bookHref}
     showBookBar={true}
     bookTitle={book.title}
-    bookHref={formatBookHref(book.slug)}
-    sectionCode={current.section.code}
+    bookHref={bookHref}
+    sectionCode={sectionCode}
     sectionLabel={sectionLabel}
   />
 
   <main class="page-shell" id="main-content">
     <slot />
 
-    <footer class="chapter-footer" aria-label="Navegación entre secciones">
-      {
-        current.prev && (
-          <a class="footer-link" href={current.prev.href}>
-            <span class="footer-dir">← Sección anterior</span>
-            <span class="footer-title">
-              {current.prev.code} {current.prev.title}
-            </span>
-          </a>
-        )
-      }
-      {
-        current.next && (
-          <a class="footer-link is-next" href={current.next.href}>
-            <span class="footer-dir">Siguiente sección →</span>
-            <span class="footer-title">
-              {current.next.code} {current.next.title}
-            </span>
-          </a>
-        )
-      }
-    </footer>
+    {
+      current ? (
+        <footer class="chapter-footer" aria-label="Navegación entre páginas del libro">
+          {current.prev && (
+            <a class="footer-link" href={current.prev.href}>
+              <span class="footer-dir">← Anterior</span>
+              <span class="footer-title">
+                {current.prev.code ? `${current.prev.code} · ` : ''}
+                {current.prev.title}
+              </span>
+            </a>
+          )}
+          {current.next && (
+            <a class="footer-link is-next" href={current.next.href}>
+              <span class="footer-dir">Siguiente →</span>
+              <span class="footer-title">
+                {current.next.code ? `${current.next.code} · ` : ''}
+                {current.next.title}
+              </span>
+            </a>
+          )}
+        </footer>
+      ) : (
+        <footer class="site-footer-meta">
+          {showAllBooksLink ? (
+            <a href="/">← Todos los libros</a>
+          ) : (
+            <span>{book.vol} · {book.title}</span>
+          )}
+          <a href="https://gaugelife.me">gaugelife.me ↗</a>
+        </footer>
+      )
+    }
   </main>
 </BaseLayout>

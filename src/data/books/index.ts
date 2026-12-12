@@ -3,15 +3,22 @@ import { AIDLC_BOOK } from './aidlc';
 import { VIENDO_OPERADORES } from './viendo-operadores';
 import {
   findFlatSection,
+  findReadingNode,
+  flattenBookReadingNodes,
   flattenBookSections,
   formatBookHref,
+  formatChapterHref,
   formatProgressCounter,
   formatSectionHref,
   getBookBySlug,
   getBookStats,
+  getChapterMotivationLabel,
+  getChapterMotivationSubtitle,
+  getFirstReadingHref,
   getFirstSectionHref,
   getHomeMode,
   getPublishedBooks,
+  hasChapterMotivation,
 } from './navigation';
 
 /**
@@ -33,26 +40,36 @@ export function findRegisteredBook(slug: string): BookManifest | undefined {
 
 export type {
   BookManifest,
+  BookReadingNode,
   BookStats,
   BookStatus,
   ChapterMeta,
+  ChapterMotivationMeta,
   EmblemType,
   FlatSection,
   HomeMode,
   PartMeta,
+  ReadingNavLink,
   SectionMeta,
   SectionNavLink,
 } from './types';
 
 export {
   findFlatSection,
+  findReadingNode,
+  flattenBookReadingNodes,
   flattenBookSections,
   formatBookHref,
+  formatChapterHref,
   formatProgressCounter,
   formatSectionHref,
   getBookBySlug,
   getBookStats,
+  getChapterMotivationLabel,
+  getChapterMotivationSubtitle,
+  getFirstReadingHref,
   getFirstSectionHref,
   getHomeMode,
   getPublishedBooks,
+  hasChapterMotivation,
 };
