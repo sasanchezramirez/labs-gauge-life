@@ -21,11 +21,13 @@ export const VIENDO_OPERADORES: BookManifest = {
           title: 'Operar con bits',
           symbol: '0/1',
           motivation: true,
+          status: 'published',
           sections: [
             {
               slug: '00-operando-bits/operar-con-bits',
               code: '0.1',
               title: 'Operar con bits',
+              hasSimulator: true,
             },
           ],
         },
@@ -35,6 +37,7 @@ export const VIENDO_OPERADORES: BookManifest = {
           title: 'Operar números',
           symbol: 'ℝ',
           motivation: true,
+          status: 'draft',
           sections: [
             {
               slug: '01-numeros/cuatro-operaciones-basicas',
@@ -60,6 +63,7 @@ export const VIENDO_OPERADORES: BookManifest = {
           title: 'Operar vectores y matrices',
           symbol: 'M',
           motivation: true,
+          status: 'draft',
           sections: [
             {
               slug: '02-vectores-matrices/producto-punto',
@@ -96,6 +100,7 @@ export const VIENDO_OPERADORES: BookManifest = {
           title: 'Operar funciones',
           symbol: 'D',
           motivation: true,
+          status: 'draft',
           sections: [
             {
               slug: '03-funciones/derivada',
@@ -147,6 +152,7 @@ export const VIENDO_OPERADORES: BookManifest = {
           title: 'Operar campos',
           symbol: '∇',
           motivation: true,
+          status: 'draft',
           sections: [
             {
               slug: '04-campos/gradiente',
@@ -188,6 +194,7 @@ export const VIENDO_OPERADORES: BookManifest = {
           title: 'Operar estados físicos',
           symbol: 'Ĥ',
           motivation: true,
+          status: 'draft',
           sections: [
             {
               slug: '05-estados-fisicos/operador-posicion',
@@ -228,6 +235,7 @@ export const VIENDO_OPERADORES: BookManifest = {
           title: 'Operar con qubits',
           symbol: '|ψ⟩',
           motivation: true,
+          status: 'draft',
           sections: [
             {
               slug: '06-qubits/operar-con-qubits',

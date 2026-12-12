@@ -17,6 +17,7 @@ import {
   getFirstReadingHref,
   getFirstSectionHref,
   getHomeMode,
+  getPublishedBookTree,
   getPublishedBooks,
   hasChapterMotivation,
 } from './navigation';
@@ -45,6 +46,7 @@ export type {
   BookStatus,
   ChapterMeta,
   ChapterMotivationMeta,
+  ContentStatus,
   EmblemType,
   FlatSection,
   HomeMode,
@@ -52,6 +54,7 @@ export type {
   ReadingNavLink,
   SectionMeta,
   SectionNavLink,
+  VisibilityOptions,
 } from './types';
 
 export {
@@ -70,6 +73,7 @@ export {
   getFirstReadingHref,
   getFirstSectionHref,
   getHomeMode,
+  getPublishedBookTree,
   getPublishedBooks,
   hasChapterMotivation,
 };

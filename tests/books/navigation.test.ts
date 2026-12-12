@@ -16,6 +16,7 @@ import {
   getFirstReadingHref,
   getFirstSectionHref,
   getHomeMode,
+  getPublishedBookTree,
   getPublishedBooks,
   type BookManifest,
 } from '@/data/books';
@@ -122,7 +123,7 @@ describe('Registro maestro actual de libros publicados', () => {
         true,
       );
 
-      const nodes = flattenBookReadingNodes(book);
+      const nodes = flattenBookReadingNodes(book, { includeDrafts: true });
       expect(nodes.length).toBeGreaterThan(0);
 
       const nodeSlugs = new Set<string>();
@@ -139,7 +140,7 @@ describe('Registro maestro actual de libros publicados', () => {
     }
   });
 
-  it('registra 27 secciones + 7 motivaciones (34 nodos) en viendo-operadores y 6 secciones + 3 motivaciones (9 nodos) en aidlc', () => {
+  it('publica solo el Cap. 00 (2 nodos) en viendo-operadores conservando los 34 nodos totales en borrador, y mantiene 9 nodos en aidlc', () => {
     const operadores = getBookBySlug('viendo-operadores', BOOKS);
     const aidlc = getBookBySlug('aidlc', BOOKS);
 
@@ -147,22 +148,31 @@ describe('Registro maestro actual de libros publicados', () => {
     expect(aidlc).toBeDefined();
 
     if (operadores) {
+      // Vista publicada: solo Cap. 00 (Motivación + 0.1 Operar con bits)
       expect(getBookStats(operadores)).toEqual({
-        partsCount: 4,
-        chaptersCount: 7,
-        sectionsCount: 27,
-        simulatorsCount: 0,
+        partsCount: 1,
+        chaptersCount: 1,
+        sectionsCount: 1,
+        simulatorsCount: 1,
         videosCount: 0,
       });
 
-      const nodes = flattenBookReadingNodes(operadores);
-      expect(nodes).toHaveLength(34);
-      expect(nodes[0]?.href).toBe('/viendo-operadores/00-operando-bits');
-      expect(nodes[0]?.kind).toBe('motivation');
-      expect(nodes[1]?.href).toBe('/viendo-operadores/00-operando-bits/operar-con-bits');
-      expect(nodes[2]?.href).toBe('/viendo-operadores/01-numeros');
-      expect(nodes[2]?.kind).toBe('motivation');
-      expect(nodes[33]?.href).toBe('/viendo-operadores/06-qubits/operar-con-qubits');
+      const publishedNodes = flattenBookReadingNodes(operadores);
+      expect(publishedNodes).toHaveLength(2);
+      expect(publishedNodes[0]?.href).toBe('/viendo-operadores/00-operando-bits');
+      expect(publishedNodes[0]?.kind).toBe('motivation');
+      expect(publishedNodes[1]?.href).toBe('/viendo-operadores/00-operando-bits/operar-con-bits');
+      expect(publishedNodes[1]?.next).toBeNull();
+
+      // Árbol completo incluyendo borradores: conserva intactos los 7 capítulos / 27 secciones
+      expect(getBookStats(operadores, { includeDrafts: true })).toEqual({
+        partsCount: 4,
+        chaptersCount: 7,
+        sectionsCount: 27,
+        simulatorsCount: 1,
+        videosCount: 0,
+      });
+      expect(flattenBookReadingNodes(operadores, { includeDrafts: true })).toHaveLength(34);
     }
 
     if (aidlc) {
@@ -285,5 +295,54 @@ describe('Navegación, motivaciones opcionales y estadísticas de BookManifest',
     expect(formatProgressCounter(4, 20)).toBe('04 / 20');
     expect(formatProgressCounter(1, 105)).toBe('001 / 105');
     expect(formatProgressCounter(0, 0)).toBe('00 / 00');
+  });
+
+  it('oculta partes, capítulos y secciones en borrador y poda contenedores vacíos', () => {
+    const partialBook: BookManifest = {
+      ...sampleBookA,
+      parts: [
+        {
+          ...sampleBookA.parts[0],
+          chapters: [
+            {
+              ...sampleBookA.parts[0].chapters[0],
+              sections: [
+                sampleBookA.parts[0].chapters[0].sections[0],
+                {
+                  ...sampleBookA.parts[0].chapters[0].sections[1],
+                  status: 'draft',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          ...sampleBookA.parts[1],
+          chapters: [
+            {
+              ...sampleBookA.parts[1].chapters[0],
+              status: 'draft',
+            },
+          ],
+        },
+      ],
+    };
+
+    const publishedTree = getPublishedBookTree(partialBook);
+    // Parte II se poda al quedar sin capítulos publicados
+    expect(publishedTree.parts).toHaveLength(1);
+    expect(publishedTree.parts[0]?.chapters).toHaveLength(1);
+    expect(publishedTree.parts[0]?.chapters[0]?.sections.map((s) => s.code)).toEqual(['1.1']);
+
+    const nodes = flattenBookReadingNodes(partialBook);
+    expect(nodes.map((n) => n.href)).toEqual(['/vol-alpha/01-base', '/vol-alpha/01-base/intro']);
+    expect(nodes[1]?.next).toBeNull();
+    expect(getBookStats(partialBook)).toEqual({
+      partsCount: 1,
+      chaptersCount: 1,
+      sectionsCount: 1,
+      simulatorsCount: 1,
+      videosCount: 0,
+    });
   });
 });

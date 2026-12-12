@@ -9,6 +9,7 @@ import {
   getBookStats,
   getChapterMotivationLabel,
   getFirstReadingHref,
+  getPublishedBookTree,
   hasChapterMotivation,
   type BookManifest,
 } from '@/data/books';
@@ -29,8 +30,9 @@ export interface Props {
 }
 
 const { book, showAllBooksLink } = Astro.props;
-const stats = getBookStats(book);
-const firstReadingHref = getFirstReadingHref(book);
+const visibleBook = getPublishedBookTree(book);
+const stats = getBookStats(visibleBook);
+const firstReadingHref = getFirstReadingHref(visibleBook);
 const overviewEntry = await getEntry('books', book.slug);
 const renderedOverview = overviewEntry ? await render(overviewEntry) : null;
 const OverviewContent = renderedOverview?.Content;
@@ -79,7 +81,7 @@ const eyebrow = `${book.vol} · ${stats.chaptersCount} ${stats.chaptersCount ===
     <h2 class="book-toc-heading" id="book-contents-heading">Contenido</h2>
 
     {
-      book.parts.map((part) => (
+      visibleBook.parts.map((part) => (
         <div class="book-toc-part">
           <div class="book-toc-part-title">
             Parte {part.code} · {part.title}

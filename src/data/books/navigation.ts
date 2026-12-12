@@ -3,18 +3,63 @@ import type {
   BookReadingNode,
   BookStats,
   ChapterMeta,
+  ContentStatus,
   FlatSection,
   HomeMode,
   PartMeta,
   SectionMeta,
+  VisibilityOptions,
 } from './types';
 
 function normalizeSegment(segment: string): string {
   return segment.replace(/^\/+|\/+$/g, '');
 }
 
+function isPublishedStatus(status?: ContentStatus): boolean {
+  return status !== 'draft';
+}
+
+export function getPublishedBookTree(book: BookManifest): BookManifest {
+  const parts: PartMeta[] = [];
+
+  for (const part of book.parts) {
+    if (!isPublishedStatus(part.status)) continue;
+
+    const chapters: ChapterMeta[] = [];
+    for (const chapter of part.chapters) {
+      if (!isPublishedStatus(chapter.status)) continue;
+
+      const sections = chapter.sections.filter((section) => isPublishedStatus(section.status));
+      if (!hasChapterMotivation(chapter) && sections.length === 0) continue;
+
+      chapters.push({
+        ...chapter,
+        sections,
+      });
+    }
+
+    if (chapters.length === 0) continue;
+
+    parts.push({
+      ...part,
+      chapters,
+    });
+  }
+
+  return {
+    ...book,
+    parts,
+  };
+}
+
+function resolveBookTree(book: BookManifest, options?: VisibilityOptions): BookManifest {
+  return options?.includeDrafts ? book : getPublishedBookTree(book);
+}
+
 export function getPublishedBooks(books: readonly BookManifest[]): BookManifest[] {
-  return books.filter((book) => book.status === 'published');
+  return books
+    .filter((book) => book.status === 'published')
+    .map((book) => getPublishedBookTree(book));
 }
 
 export function getBookBySlug(
@@ -73,7 +118,11 @@ export function formatProgressCounter(currentIndex: number, total: number): stri
   return `${String(clampedCurrent).padStart(width, '0')} / ${String(clampedTotal).padStart(width, '0')}`;
 }
 
-export function flattenBookSections(book: BookManifest): FlatSection[] {
+export function flattenBookSections(
+  book: BookManifest,
+  options?: VisibilityOptions,
+): FlatSection[] {
+  const source = resolveBookTree(book, options);
   const entries: Array<{
     part: PartMeta;
     chapter: ChapterMeta;
@@ -81,14 +130,14 @@ export function flattenBookSections(book: BookManifest): FlatSection[] {
     href: string;
   }> = [];
 
-  for (const part of book.parts) {
+  for (const part of source.parts) {
     for (const chapter of part.chapters) {
       for (const section of chapter.sections) {
         entries.push({
           part,
           chapter,
           section,
-          href: formatSectionHref(book.slug, section.slug),
+          href: formatSectionHref(source.slug, section.slug),
         });
       }
     }
@@ -125,11 +174,15 @@ export function flattenBookSections(book: BookManifest): FlatSection[] {
   });
 }
 
-export function flattenBookReadingNodes(book: BookManifest): BookReadingNode[] {
-  const cleanBook = normalizeSegment(book.slug);
+export function flattenBookReadingNodes(
+  book: BookManifest,
+  options?: VisibilityOptions,
+): BookReadingNode[] {
+  const source = resolveBookTree(book, options);
+  const cleanBook = normalizeSegment(source.slug);
   const rawNodes: Array<Omit<BookReadingNode, 'index' | 'total' | 'prev' | 'next'>> = [];
 
-  for (const part of book.parts) {
+  for (const part of source.parts) {
     for (const chapter of part.chapters) {
       if (hasChapterMotivation(chapter)) {
         const cleanChapter = normalizeSegment(chapter.slug);
@@ -221,13 +274,14 @@ export function getFirstReadingHref(book: BookManifest): string | null {
   return first ? first.href : null;
 }
 
-export function getBookStats(book: BookManifest): BookStats {
+export function getBookStats(book: BookManifest, options?: VisibilityOptions): BookStats {
+  const source = resolveBookTree(book, options);
   let chaptersCount = 0;
   let sectionsCount = 0;
   let simulatorsCount = 0;
   let videosCount = 0;
 
-  for (const part of book.parts) {
+  for (const part of source.parts) {
     chaptersCount += part.chapters.length;
     for (const chapter of part.chapters) {
       sectionsCount += chapter.sections.length;
@@ -239,7 +293,7 @@ export function getBookStats(book: BookManifest): BookStats {
   }
 
   return {
-    partsCount: book.parts.length,
+    partsCount: source.parts.length,
     chaptersCount,
     sectionsCount,
     simulatorsCount,

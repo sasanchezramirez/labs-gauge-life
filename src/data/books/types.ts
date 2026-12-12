@@ -1,4 +1,10 @@
-export type BookStatus = 'published' | 'draft';
+export type ContentStatus = 'published' | 'draft';
+
+export type BookStatus = ContentStatus;
+
+export interface VisibilityOptions {
+  includeDrafts?: boolean;
+}
 
 export type EmblemType = 'reals' | 'calculus' | 'fields' | 'quantum';
 
@@ -19,6 +25,8 @@ export interface SectionMeta {
   symbol?: string;
   hasSimulator?: boolean;
   hasVideo?: boolean;
+  /** Estado de publicación de la sección (por defecto 'published') */
+  status?: ContentStatus;
 }
 
 export interface ChapterMeta {
@@ -30,6 +38,8 @@ export interface ChapterMeta {
   symbol: string;
   /** Habilita la página dedicada de motivación en /<book>/<chapter.slug> */
   motivation?: boolean | ChapterMotivationMeta;
+  /** Estado de publicación del capítulo completo (por defecto 'published') */
+  status?: ContentStatus;
   sections: readonly SectionMeta[];
 }
 
@@ -38,6 +48,8 @@ export interface PartMeta {
   code: string;
   title: string;
   emblemType: EmblemType;
+  /** Estado de publicación de la parte completa (por defecto 'published') */
+  status?: ContentStatus;
   chapters: readonly ChapterMeta[];
 }
 

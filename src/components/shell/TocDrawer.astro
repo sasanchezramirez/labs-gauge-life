@@ -5,6 +5,7 @@ import {
   formatChapterHref,
   formatSectionHref,
   getChapterMotivationLabel,
+  getPublishedBookTree,
   hasChapterMotivation,
   type BookManifest,
 } from '@/data/books';
@@ -16,15 +17,16 @@ export interface Props {
 }
 
 const { book, currentNodeSlug = '', showAllBooksLink } = Astro.props;
-const allNodes = flattenBookReadingNodes(book);
+const visibleBook = getPublishedBookTree(book);
+const allNodes = flattenBookReadingNodes(visibleBook);
 const totalNodes = allNodes.length;
 const currentEntry = currentNodeSlug
   ? allNodes.find((item) => item.slug === currentNodeSlug)
   : undefined;
 const currentIndex = currentEntry?.index ?? 0;
 const currentChapterSlug = currentEntry?.chapter.slug ?? '';
-const firstChapterSlug = book.parts[0]?.chapters[0]?.slug ?? '';
-const bookHref = formatBookHref(book.slug);
+const firstChapterSlug = visibleBook.parts[0]?.chapters[0]?.slug ?? '';
+const bookHref = formatBookHref(visibleBook.slug);
 ---
 
 <div class="toc-scrim" id="toc-scrim" aria-hidden="true"></div>
@@ -96,7 +98,7 @@ const bookHref = formatBookHref(book.slug);
 
   <nav class="toc-scroll" id="toc-tree" aria-label="Capítulos y secciones">
     {
-      book.parts.map((part) => (
+      visibleBook.parts.map((part) => (
         <div class="toc-part-group" data-toc-part>
           <div class="toc-part">
             Parte {part.code} · {part.title}
