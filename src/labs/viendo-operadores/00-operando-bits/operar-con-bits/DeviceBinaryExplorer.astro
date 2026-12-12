@@ -1,0 +1,485 @@
+---
+interface ComponentMeta {
+  id: 'camara' | 'cpu' | 'bateria';
+  label: string;
+  callout: string;
+  code: string;
+}
+
+const COMPONENTS: readonly ComponentMeta[] = [
+  { id: 'camara', label: 'Cámara', callout: 'Ver cámara', code: '01 · SENSOR ÓPTICO' },
+  { id: 'cpu', label: 'CPU', callout: 'Ver CPU', code: '02 · PROCESAMIENTO' },
+  { id: 'bateria', label: 'Batería', callout: 'Ver batería', code: '03 · ENERGÍA Y UMBRALES' },
+];
+---
+
+<section
+  class="device-explorer"
+  data-device-explorer
+  data-active=""
+  aria-label="Esquema interactivo de operaciones binarias en tu dispositivo"
+>
+  <div class="device-explorer-grid">
+    <div class="device-stage">
+      {/* === PERSPECTIVA ESCRITORIO: PORTÁTIL / PC === */}
+      <svg
+        class="device-svg is-desktop"
+        viewBox="0 0 640 340"
+        role="img"
+        aria-label="Esquema de un portátil con cotas hacia cámara, batería y CPU"
+      >
+        <g class="device-scene-g" data-scene-desktop>
+          {/* Marco exterior e interior de pantalla */}
+          <rect
+            class="dev-stroke-main"
+            x="180"
+            y="56"
+            width="280"
+            height="174"
+            rx="10"
+          />
+          <rect
+            class="dev-stroke-soft"
+            x="194"
+            y="72"
+            width="252"
+            height="144"
+            rx="3"
+          />
+
+          {/* Bisagra y base en perspectiva */}
+          <line class="dev-stroke-soft" x1="176" y1="234" x2="464" y2="234" />
+          <path
+            class="dev-stroke-main"
+            d="M 176 234 L 464 234 L 518 308 L 122 308 Z"
+          />
+          <line class="dev-stroke-soft" x1="122" y1="314" x2="518" y2="314" />
+
+          {/* Teclado y trackpad esquemáticos */}
+          <path
+            class="dev-stroke-faint"
+            d="M 196 244 L 444 244 L 468 282 L 172 282 Z"
+          />
+          <line class="dev-stroke-faint" x1="190" y1="256" x2="450" y2="256" />
+          <line class="dev-stroke-faint" x1="182" y1="269" x2="458" y2="269" />
+          <path
+            class="dev-stroke-faint"
+            d="M 282 288 L 358 288 L 364 302 L 276 302 Z"
+          />
+
+          {/* Micro-detalles internos revelados únicamente al hacer zoom */}
+          <g class="dev-micro" data-micro="camara">
+            <circle cx="320" cy="64" r="14" class="dev-micro-ring" />
+            <circle cx="320" cy="64" r="8" class="dev-micro-accent" />
+            <rect x="316" y="60" width="8" height="8" rx="1" class="dev-micro-fill" />
+            <line x1="302" y1="64" x2="310" y2="64" class="dev-micro-tick" />
+            <line x1="330" y1="64" x2="338" y2="64" class="dev-micro-tick" />
+          </g>
+
+          <g class="dev-micro" data-micro="bateria">
+            <rect x="150" y="256" width="44" height="20" rx="3" class="dev-micro-ring" />
+            <rect x="194" y="262" width="4" height="8" rx="1" class="dev-micro-fill" />
+            <rect x="155" y="260" width="9" height="12" rx="1" class="dev-micro-fill" />
+            <rect x="167" y="260" width="9" height="12" rx="1" class="dev-micro-fill" />
+            <rect x="179" y="260" width="9" height="12" rx="1" class="dev-micro-accent" />
+          </g>
+
+          <g class="dev-micro" data-micro="cpu">
+            <rect x="448" y="244" width="32" height="32" rx="3" class="dev-micro-ring" />
+            <rect x="456" y="252" width="16" height="16" rx="1.5" class="dev-micro-fill" />
+            <line x1="454" y1="239" x2="454" y2="244" class="dev-micro-tick" />
+            <line x1="464" y1="239" x2="464" y2="244" class="dev-micro-tick" />
+            <line x1="474" y1="239" x2="474" y2="244" class="dev-micro-tick" />
+            <line x1="454" y1="276" x2="454" y2="281" class="dev-micro-tick" />
+            <line x1="464" y1="276" x2="464" y2="281" class="dev-micro-tick" />
+            <line x1="474" y1="276" x2="474" y2="281" class="dev-micro-tick" />
+            <line x1="443" y1="254" x2="448" y2="254" class="dev-micro-tick" />
+            <line x1="443" y1="266" x2="448" y2="266" class="dev-micro-tick" />
+            <line x1="480" y1="254" x2="485" y2="254" class="dev-micro-tick" />
+            <line x1="480" y1="266" x2="485" y2="266" class="dev-micro-tick" />
+          </g>
+
+          {/* Cota 1: Cámara (superior central) */}
+          <g
+            class="dev-callout"
+            data-hotspot="camara"
+            role="button"
+            tabindex="0"
+            aria-label="Ver cámara"
+            aria-expanded="false"
+          >
+            <circle cx="320" cy="64" r="16" class="dev-hit" />
+            <circle cx="320" cy="64" r="11" class="dev-reticle" />
+            <circle cx="320" cy="64" r="3.2" class="dev-anchor" />
+            <g class="dev-leader-group">
+              <path class="dev-leader" d="M 320 53 Q 332 32 356 32 L 414 32" />
+              <path class="dev-arrow" d="M 409 28.5 L 415 32 L 409 35.5" />
+              <rect x="418" y="18" width="98" height="28" rx="6" class="dev-hit" />
+              <text x="424" y="36" class="dev-label">Ver cámara</text>
+            </g>
+          </g>
+
+          {/* Cota 2: Batería (base inferior izquierda) */}
+          <g
+            class="dev-callout"
+            data-hotspot="bateria"
+            role="button"
+            tabindex="0"
+            aria-label="Ver batería"
+            aria-expanded="false"
+          >
+            <circle cx="172" cy="266" r="18" class="dev-hit" />
+            <circle cx="172" cy="266" r="9" class="dev-reticle is-subtle" />
+            <circle cx="172" cy="266" r="3.4" class="dev-anchor" />
+            <g class="dev-leader-group">
+              <path class="dev-leader" d="M 168 266 L 100 266 Q 88 266 88 254 L 88 214" />
+              <path class="dev-arrow" d="M 84.5 219 L 88 213 L 91.5 219" />
+              <rect x="34" y="182" width="108" height="28" rx="6" class="dev-hit" />
+              <text x="88" y="200" text-anchor="middle" class="dev-label">Ver batería</text>
+            </g>
+          </g>
+
+          {/* Cota 3: CPU (base inferior derecha) */}
+          <g
+            class="dev-callout"
+            data-hotspot="cpu"
+            role="button"
+            tabindex="0"
+            aria-label="Ver CPU"
+            aria-expanded="false"
+          >
+            <circle cx="464" cy="260" r="18" class="dev-hit" />
+            <circle cx="464" cy="260" r="9" class="dev-reticle is-subtle" />
+            <circle cx="464" cy="260" r="3.4" class="dev-anchor" />
+            <g class="dev-leader-group">
+              <path class="dev-leader" d="M 468 257 L 486 226 Q 492 216 504 216 L 538 216" />
+              <path class="dev-arrow" d="M 533 212.5 L 539 216 L 533 219.5" />
+              <rect x="542" y="202" width="84" height="28" rx="6" class="dev-hit" />
+              <text x="548" y="220" class="dev-label">Ver CPU</text>
+            </g>
+          </g>
+        </g>
+      </svg>
+
+      {/* === PERSPECTIVA MÓVIL: TELÉFONO === */}
+      <svg
+        class="device-svg is-mobile"
+        viewBox="0 0 360 356"
+        role="img"
+        aria-label="Esquema de un teléfono con cotas hacia cámara, CPU y batería"
+      >
+        <g class="device-scene-g" data-scene-mobile>
+          {/* Chasis y marco de pantalla */}
+          <rect
+            class="dev-stroke-main"
+            x="50"
+            y="48"
+            width="148"
+            height="250"
+            rx="20"
+          />
+          <rect
+            class="dev-stroke-soft"
+            x="60"
+            y="62"
+            width="128"
+            height="222"
+            rx="10"
+          />
+
+          {/* Botones laterales discretos */}
+          <line class="dev-stroke-soft" x1="48" y1="104" x2="48" y2="128" />
+          <line class="dev-stroke-soft" x1="48" y1="138" x2="48" y2="162" />
+          <line class="dev-stroke-soft" x1="200" y1="120" x2="200" y2="152" />
+
+          {/* Micro-detalles internos revelados únicamente al hacer zoom */}
+          <g class="dev-micro" data-micro="camara">
+            <circle cx="124" cy="56" r="14" class="dev-micro-ring" />
+            <circle cx="124" cy="56" r="8" class="dev-micro-accent" />
+            <rect x="120" y="52" width="8" height="8" rx="1" class="dev-micro-fill" />
+          </g>
+
+          <g class="dev-micro" data-micro="cpu">
+            <rect x="108" y="154" width="32" height="32" rx="3" class="dev-micro-ring" />
+            <rect x="116" y="162" width="16" height="16" rx="1.5" class="dev-micro-fill" />
+            <line x1="114" y1="149" x2="114" y2="154" class="dev-micro-tick" />
+            <line x1="124" y1="149" x2="124" y2="154" class="dev-micro-tick" />
+            <line x1="134" y1="149" x2="134" y2="154" class="dev-micro-tick" />
+            <line x1="114" y1="186" x2="114" y2="191" class="dev-micro-tick" />
+            <line x1="124" y1="186" x2="124" y2="191" class="dev-micro-tick" />
+            <line x1="134" y1="186" x2="134" y2="191" class="dev-micro-tick" />
+            <line x1="103" y1="164" x2="108" y2="164" class="dev-micro-tick" />
+            <line x1="103" y1="176" x2="108" y2="176" class="dev-micro-tick" />
+            <line x1="140" y1="164" x2="145" y2="164" class="dev-micro-tick" />
+            <line x1="140" y1="176" x2="145" y2="176" class="dev-micro-tick" />
+          </g>
+
+          <g class="dev-micro" data-micro="bateria">
+            <rect x="102" y="256" width="44" height="20" rx="3" class="dev-micro-ring" />
+            <rect x="146" y="262" width="4" height="8" rx="1" class="dev-micro-fill" />
+            <rect x="107" y="260" width="9" height="12" rx="1" class="dev-micro-fill" />
+            <rect x="119" y="260" width="9" height="12" rx="1" class="dev-micro-fill" />
+            <rect x="131" y="260" width="9" height="12" rx="1" class="dev-micro-accent" />
+          </g>
+
+          {/* Cota 1: Cámara (arriba al centro) */}
+          <g
+            class="dev-callout"
+            data-hotspot="camara"
+            role="button"
+            tabindex="0"
+            aria-label="Ver cámara"
+            aria-expanded="false"
+          >
+            <circle cx="124" cy="56" r="16" class="dev-hit" />
+            <circle cx="124" cy="56" r="11" class="dev-reticle" />
+            <circle cx="124" cy="56" r="3.2" class="dev-anchor" />
+            <g class="dev-leader-group">
+              <path class="dev-leader" d="M 124 45 Q 138 24 164 24 L 228 24" />
+              <path class="dev-arrow" d="M 223 20.5 L 229 24 L 223 27.5" />
+              <rect x="232" y="10" width="108" height="28" rx="6" class="dev-hit" />
+              <text x="238" y="28" class="dev-label">Ver cámara</text>
+            </g>
+          </g>
+
+          {/* Cota 2: CPU (centro del teléfono) */}
+          <g
+            class="dev-callout"
+            data-hotspot="cpu"
+            role="button"
+            tabindex="0"
+            aria-label="Ver CPU"
+            aria-expanded="false"
+          >
+            <circle cx="124" cy="170" r="18" class="dev-hit" />
+            <circle cx="124" cy="170" r="9" class="dev-reticle is-subtle" />
+            <circle cx="124" cy="170" r="3.4" class="dev-anchor" />
+            <g class="dev-leader-group">
+              <path class="dev-leader" d="M 128 167 L 154 148 Q 162 142 174 142 L 228 142" />
+              <path class="dev-arrow" d="M 223 138.5 L 229 142 L 223 145.5" />
+              <rect x="232" y="128" width="90" height="28" rx="6" class="dev-hit" />
+              <text x="238" y="146" class="dev-label">Ver CPU</text>
+            </g>
+          </g>
+
+          {/* Cota 3: Batería (abajo al centro) */}
+          <g
+            class="dev-callout"
+            data-hotspot="bateria"
+            role="button"
+            tabindex="0"
+            aria-label="Ver batería"
+            aria-expanded="false"
+          >
+            <circle cx="124" cy="266" r="18" class="dev-hit" />
+            <circle cx="124" cy="266" r="9" class="dev-reticle is-subtle" />
+            <circle cx="124" cy="266" r="3.4" class="dev-anchor" />
+            <g class="dev-leader-group">
+              <path class="dev-leader" d="M 124 270 L 124 322 Q 124 332 136 332 L 194 332" />
+              <path class="dev-arrow" d="M 189 328.5 L 195 332 L 189 335.5" />
+              <rect x="198" y="318" width="114" height="28" rx="6" class="dev-hit" />
+              <text x="204" y="336" class="dev-label">Ver batería</text>
+            </g>
+          </g>
+        </g>
+      </svg>
+
+      <button
+        type="button"
+        class="device-zoom-reset"
+        data-zoom-reset
+        aria-label="Volver a la vista general del dispositivo"
+      >
+        ← Volver al dispositivo
+      </button>
+    </div>
+
+    <div class="device-detail" data-device-detail aria-live="polite" hidden>
+      <div class="device-detail-head">
+        <div class="device-detail-meta">
+          <span class="device-detail-code" data-detail-code></span>
+          <h3 class="device-detail-title" data-detail-title></h3>
+        </div>
+        <button type="button" class="quiet-pill" data-zoom-close>
+          ← Volver
+        </button>
+      </div>
+
+      <div class="device-detail-tabs" role="tablist" aria-label="Componentes del dispositivo">
+        {
+          COMPONENTS.map((comp) => (
+            <button
+              type="button"
+              role="tab"
+              class="quiet-pill"
+              data-detail-tab={comp.id}
+              data-comp-label={comp.label}
+              data-comp-code={comp.code}
+              aria-selected="false"
+            >
+              {comp.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="device-detail-body">
+        <div class="device-slot-panel" data-slot-panel="camara" role="tabpanel" hidden>
+          <slot name="camara" />
+        </div>
+        <div class="device-slot-panel" data-slot-panel="cpu" role="tabpanel" hidden>
+          <slot name="cpu" />
+        </div>
+        <div class="device-slot-panel" data-slot-panel="bateria" role="tabpanel" hidden>
+          <slot name="bateria" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type ComponentId = 'camara' | 'cpu' | 'bateria';
+
+  interface ZoomSpec {
+    x: number;
+    y: number;
+    scale: number;
+  }
+
+  const DESKTOP_CENTER = { x: 320, y: 170 };
+  const MOBILE_CENTER = { x: 180, y: 178 };
+
+  const DESKTOP_ZOOM: Record<ComponentId, ZoomSpec> = {
+    camara: { x: 320, y: 64, scale: 2.65 },
+    bateria: { x: 172, y: 266, scale: 2.65 },
+    cpu: { x: 464, y: 260, scale: 2.65 },
+  };
+
+  const MOBILE_ZOOM: Record<ComponentId, ZoomSpec> = {
+    camara: { x: 124, y: 56, scale: 2.35 },
+    cpu: { x: 124, y: 170, scale: 2.35 },
+    bateria: { x: 124, y: 266, scale: 2.35 },
+  };
+
+  const mounted = new WeakSet<HTMLElement>();
+
+  function isComponentId(value: string | undefined): value is ComponentId {
+    return value === 'camara' || value === 'cpu' || value === 'bateria';
+  }
+
+  function buildTransform(
+    spec: ZoomSpec,
+    center: { x: number; y: number },
+  ): string {
+    const tx = center.x - spec.x * spec.scale;
+    const ty = center.y - spec.y * spec.scale;
+    return `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${spec.scale})`;
+  }
+
+  function initDeviceExplorers(): void {
+    document.querySelectorAll<HTMLElement>('[data-device-explorer]').forEach((root) => {
+      if (mounted.has(root)) return;
+      mounted.add(root);
+
+      const desktopScene = root.querySelector<SVGGElement>('[data-scene-desktop]');
+      const mobileScene = root.querySelector<SVGGElement>('[data-scene-mobile]');
+      const detailPane = root.querySelector<HTMLElement>('[data-device-detail]');
+      const detailCode = root.querySelector<HTMLElement>('[data-detail-code]');
+      const detailTitle = root.querySelector<HTMLElement>('[data-detail-title]');
+      const closeBtn = root.querySelector<HTMLButtonElement>('[data-zoom-close]');
+      const resetBtn = root.querySelector<HTMLButtonElement>('[data-zoom-reset]');
+
+      const hotspots = Array.from(root.querySelectorAll<SVGGElement>('[data-hotspot]'));
+      const micros = Array.from(root.querySelectorAll<SVGGElement>('[data-micro]'));
+      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-detail-tab]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-slot-panel]'));
+
+      let active: ComponentId | null = null;
+
+      const applyState = (next: ComponentId | null): void => {
+        active = next;
+        root.dataset.active = next ?? '';
+        root.classList.toggle('is-zoomed', next !== null);
+
+        if (desktopScene) {
+          desktopScene.style.transform = next
+            ? buildTransform(DESKTOP_ZOOM[next], DESKTOP_CENTER)
+            : 'translate(0px, 0px) scale(1)';
+        }
+
+        if (mobileScene) {
+          mobileScene.style.transform = next
+            ? buildTransform(MOBILE_ZOOM[next], MOBILE_CENTER)
+            : 'translate(0px, 0px) scale(1)';
+        }
+
+        hotspots.forEach((el) => {
+          const id = el.dataset.hotspot;
+          const isSelected = next !== null && id === next;
+          el.classList.toggle('is-selected', isSelected);
+          el.setAttribute('aria-expanded', isSelected ? 'true' : 'false');
+        });
+
+        micros.forEach((el) => {
+          el.classList.toggle('is-visible', next !== null && el.dataset.micro === next);
+        });
+
+        tabs.forEach((tab) => {
+          const isCurrent = next !== null && tab.dataset.detailTab === next;
+          tab.classList.toggle('is-active', isCurrent);
+          tab.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+          if (isCurrent) {
+            if (detailCode) detailCode.textContent = tab.dataset.compCode ?? '';
+            if (detailTitle) detailTitle.textContent = tab.dataset.compLabel ?? '';
+          }
+        });
+
+        panels.forEach((panel) => {
+          panel.hidden = next === null || panel.dataset.slotPanel !== next;
+        });
+
+        if (detailPane) {
+          detailPane.hidden = next === null;
+        }
+      };
+
+      hotspots.forEach((el) => {
+        const activate = () => {
+          const id = el.dataset.hotspot;
+          if (!isComponentId(id)) return;
+          applyState(active === id ? null : id);
+        };
+
+        el.addEventListener('click', activate);
+        el.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            activate();
+          }
+        });
+      });
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const id = tab.dataset.detailTab;
+          if (isComponentId(id)) {
+            applyState(id);
+          }
+        });
+      });
+
+      closeBtn?.addEventListener('click', () => applyState(null));
+      resetBtn?.addEventListener('click', () => applyState(null));
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && active !== null) {
+          applyState(null);
+        }
+      });
+    });
+  }
+
+  initDeviceExplorers();
+  document.addEventListener('astro:page-load', initDeviceExplorers);
+</script>

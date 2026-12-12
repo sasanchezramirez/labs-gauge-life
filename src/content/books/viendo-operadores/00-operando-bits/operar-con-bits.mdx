@@ -3,6 +3,7 @@ title: "Operar con bits"
 ---
 
 import BitLogicSimulator from "@/labs/viendo-operadores/00-operando-bits/operar-con-bits/BitLogicSimulator.astro";
+import DeviceBinaryExplorer from "@/labs/viendo-operadores/00-operando-bits/operar-con-bits/DeviceBinaryExplorer.astro";
 
 Un **bit** es una unidad de información binaria. Algo binario es aquello que tiene exactamente dos posibles estados o valores. Miremos, por ejemplo, un interruptor común: solo puede estar encendido o apagado; no existe un estado «intermedio».
 
@@ -14,7 +15,7 @@ Por lo general, determinamos ciertos umbrales o referencias para segmentar un fe
 
 Miremos, por ejemplo, el flujo de agua en una tubería $A$. Supongamos que queremos alertar sobre un alto flujo en esa tubería para habilitar otra paralela. Podríamos ir al estado binario más básico —la existencia de agua—: _hay flujo_ o _no hay flujo_. Sin embargo, el $1\%$ de la capacidad de la tubería ya sería «hay flujo», cuando en realidad no es lo suficientemente preocupante como para habilitar la tubería paralela.
 
-En este caso, se determinar _qué tanto flujo es preocupante_  permite establecer ese valor como un **umbral**:
+En este caso, determinar _qué tanto flujo es preocupante_ permite establecer ese valor como un **umbral**:
 
 - Si lo supera, definimos el estado <span class="sem-input">$1$</span> (que también puede etiquetarse como _verdadero_, _arriba_ o _positivo_) y se habilita el flujo por otra tubería $B$.
 - Si no lo supera, definimos el estado <span class="sem-input">$0$</span> (que también puede etiquetarse como _falso_, _abajo_ o _negativo_).
@@ -27,10 +28,36 @@ Esto solo representa el estado binario; no representa una operatividad. Los esta
 
 Supongamos ahora que será necesario activar una alerta roja si ambas tuberías superan el umbral de flujo; es decir, si la tubería $A$ **Y** la tubería $B$ están en estado $1$. Esto hará que la alarma quede en estado _encendido_ o _apagado_.
 
-Esta conjunción **Y** es el condicionante para el valor del estado de la alarma; es ese elemento el **operador**: una regla de transformación que toma los estados de dos elementos y los mapea en otro estado. Este operador se llama **AND**.
+Esta conjunción **Y** es el condicionante para el valor del estado de la alarma; es ese elemento el **operador**: una regla de transformación que toma los estados de uno o más elementos y los mapea en otro estado. Este operador se llama **AND**.
 
-Veamos ahora el comportamiento de la alarma según los operadores —reglas de transformación— básicos **AND**, **OR**, **XOR** y **NOT**. Te reto a que identifiques las reglas de los otros 3 operadores que no discutimos:
+Veamos ahora el comportamiento de la alarma según los operadores —reglas de transformación— básicos **AND**, **OR**, **XOR** y **NOT**. Te reto a que identifiques las reglas de los otros tres operadores que no discutimos:
 
 <BitLogicSimulator />
 
-{/* Escribe aquí las explicaciones o reflexiones posteriores al simulador */}
+¿Identificaste que el operador **NOT** no actúa entre dos operandos, sino únicamente sobre uno? Bien: esto se debe a que **NOT** es un **operador unario**. La **aridad** es una característica de los operadores que da cuenta de la cantidad de operandos sobre los que actúan; puede verse como qué elementos necesita la regla para transformar al estado final. **NOT** tiene aridad $1$, mientras que los otros que vimos (**AND**, **OR** y **XOR**) tienen aridad $2$.
+
+## Algunas implicaciones clave
+
+El dispositivo en el que estás viendo esto usa, en sus procesos más fundamentales, operaciones lógicas a partir de estados binarios, bien sea para construir toda la lógica de su procesamiento o para identificar estados y tomar decisiones (las cuales, en el fondo, son también largas cadenas booleanas).
+
+A continuación verás un esquema de tu dispositivo en el que podrás identificar alguna operación binaria fundamental en uno de sus componentes o funcionalidades:
+
+<DeviceBinaryExplorer>
+  <Fragment slot="camara">
+    Aquí se da uno de los procesos de transformación **analógico-digital** más interesantes: la digitalización de la luz en fotografías. La activación de cada píxel de lectura se hace a través de **contadores binarios**.
+  </Fragment>
+
+  <Fragment slot="cpu">
+    «Antes se programaba con perforaciones». Bien: estas perforaciones eran la asignación de estados (*con perforación*, *sin perforación*). Cambiamos ese «lenguaje» de bajo nivel (controlábamos directamente los estados de la central de procesamiento) por un lenguaje de alto nivel.
+
+    Sin embargo, esas unidades centrales de procesamiento (**CPU**) siguen funcionando con estados binarios, solo que ahora, en lugar de perforaciones, se usan **umbrales de voltaje** controlados por cadenas de lo que es la «rueda moderna»: los **transistores**.
+
+    Estos estados son, entonces, operandos de diferentes **compuertas lógicas** (un operador, pero como elemento físico), lo que luego, al subir de nivel, puede convertirse en un `if` en Python o en un `&&` en Java.
+  </Fragment>
+
+  <Fragment slot="bateria">
+    Tal y como vimos anteriormente con el ejemplo del flujo de agua por una tubería, existen sensores que vigilan el voltaje, la corriente y la temperatura de la batería. Para cada uno se definen **umbrales**, generando —como vimos— estados binarios.
+
+    Estos estados se transmiten mediante señales eléctricas que entran en **compuertas lógicas** (operadores, pero como elementos físicos), donde cada sobrepaso del umbral abre un circuito para cortar la energía y evitar daños.
+  </Fragment>
+</DeviceBinaryExplorer>
