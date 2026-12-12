@@ -1,7 +1,7 @@
 # Especificación AI-DLC: Simulador Interactivo de Tuberías, Umbrales y Alarma (`0.1 Operar con bits`)
 
 - **Feature:** `simulador-bits` (Iteración 2: alineación con la metáfora editorial de tuberías con umbral y alarma)
-- **Fase actual:** Inception (pendiente de aprobación para pasar a Construction)
+- **Fase actual:** Completada (Construction y Review aprobados)
 - **Referencias:**
   - `docs/architecture/arquitectura.md` (§4 Separación en 4 Capas)
   - `docs/ux-ui/definiciones-esteticas.md` (§5.2 Estándar de Simuladores Canvas 2D — Tinta + Carmesí, sin cajas anidadas)

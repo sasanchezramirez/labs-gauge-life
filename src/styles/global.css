@@ -1740,6 +1740,7 @@ body.has-toc.toc-pinned .toc-sheet {
 }
 
 .device-scene-g {
+  transform-box: view-box;
   transform-origin: 0 0;
   transition: transform 380ms var(--ease-spring);
 }

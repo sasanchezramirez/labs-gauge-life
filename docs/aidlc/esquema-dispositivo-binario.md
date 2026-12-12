@@ -1,7 +1,7 @@
 # Especificación AI-DLC: Esquema Interactivo del Dispositivo con Zoom (`0.1 Operar con bits`)
 
 - **Feature:** `esquema-dispositivo-binario`
-- **Fase actual:** Inception (pendiente de aprobación para pasar a Construction)
+- **Fase actual:** Completada (Construction y Review aprobados)
 - **Referencias:**
   - `docs/architecture/arquitectura.md` (§4 Separación en 4 Capas y convención espejo `src/labs/<libro>/<capítulo>/<sección>/`)
   - `docs/ux-ui/definiciones-esteticas.md` (Tinta + Carmesí, diseño editorial abierto sin cajas anidadas)

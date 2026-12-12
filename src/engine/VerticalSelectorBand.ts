@@ -250,34 +250,13 @@ export class VerticalSelectorBand<T extends string = string> {
     ctx.save();
     traceRoundedRect(ctx, rect.x, rect.y, rect.w, rect.h, cornerRadius);
 
-    const bandGrad = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
-    if (isDark) {
-      bandGrad.addColorStop(0.0, '#14161B');
-      bandGrad.addColorStop(0.22, '#1E2128');
-      bandGrad.addColorStop(0.5, '#262A33');
-      bandGrad.addColorStop(0.78, '#1E2128');
-      bandGrad.addColorStop(1.0, '#14161B');
-    } else {
-      bandGrad.addColorStop(0.0, '#E4E2E6');
-      bandGrad.addColorStop(0.22, '#F4F3EF');
-      bandGrad.addColorStop(0.5, '#FFFFFF');
-      bandGrad.addColorStop(0.78, '#F3F2EE');
-      bandGrad.addColorStop(1.0, '#E2E0E5');
-    }
-    ctx.fillStyle = bandGrad;
+    // Superficie tonal plana (sin degradados 3D ni sombreado cilíndrico)
+    ctx.fillStyle = isDark ? '#1B1D21' : '#EFECE6';
     ctx.fill();
 
     ctx.save();
     traceRoundedRect(ctx, rect.x, rect.y, rect.w, rect.h, cornerRadius);
     ctx.clip();
-
-    const sideGrad = ctx.createLinearGradient(rect.x, 0, rect.x + rect.w, 0);
-    sideGrad.addColorStop(0, isDark ? 'rgba(0,0,0,0.22)' : 'rgba(24,25,28,0.06)');
-    sideGrad.addColorStop(0.14, 'rgba(0,0,0,0)');
-    sideGrad.addColorStop(0.86, 'rgba(0,0,0,0)');
-    sideGrad.addColorStop(1, isDark ? 'rgba(0,0,0,0.22)' : 'rgba(24,25,28,0.06)');
-    ctx.fillStyle = sideGrad;
-    ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
 
     // Ventana central de selección (Carmesí)
     const bandTop = cy - bandH / 2;
@@ -342,20 +321,6 @@ export class VerticalSelectorBand<T extends string = string> {
 
       ctx.restore();
     }
-
-    // Veladura suave en los extremos conservando la visibilidad de vecinos
-    const shadeH = rect.h * 0.2;
-    const topShade = ctx.createLinearGradient(0, rect.y, 0, rect.y + shadeH);
-    topShade.addColorStop(0, isDark ? 'rgba(12, 14, 18, 0.52)' : 'rgba(24, 25, 28, 0.11)');
-    topShade.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = topShade;
-    ctx.fillRect(rect.x, rect.y, rect.w, shadeH);
-
-    const botShade = ctx.createLinearGradient(0, rect.y + rect.h - shadeH, 0, rect.y + rect.h);
-    botShade.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    botShade.addColorStop(1, isDark ? 'rgba(12, 14, 18, 0.52)' : 'rgba(24, 25, 28, 0.11)');
-    ctx.fillStyle = botShade;
-    ctx.fillRect(rect.x, rect.y + rect.h - shadeH, rect.w, shadeH);
 
     ctx.restore(); // fin clip
 

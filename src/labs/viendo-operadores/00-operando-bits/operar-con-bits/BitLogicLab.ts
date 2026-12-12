@@ -654,41 +654,23 @@ export class BitLogicLab {
       ctx.rect(cavityX, pipe.innerTop, cavityW, pipe.innerH);
       ctx.clip();
 
-      const waterGrad = ctx.createLinearGradient(cavityX, waterY, cavityX + cavityW, waterY);
-      if (exceeded) {
-        if (isDark) {
-          waterGrad.addColorStop(0.0, 'rgba(229, 227, 221, 0.72)');
-          waterGrad.addColorStop(0.28, 'rgba(236, 234, 228, 0.90)');
-          waterGrad.addColorStop(1.0, 'rgba(204, 202, 196, 0.78)');
-        } else {
-          waterGrad.addColorStop(0.0, 'rgba(35, 37, 42, 0.76)');
-          waterGrad.addColorStop(0.28, 'rgba(48, 51, 58, 0.90)');
-          waterGrad.addColorStop(1.0, 'rgba(26, 28, 32, 0.84)');
-        }
-      } else if (isDark) {
-        waterGrad.addColorStop(0.0, 'rgba(148, 153, 164, 0.24)');
-        waterGrad.addColorStop(0.3, 'rgba(168, 173, 184, 0.36)');
-        waterGrad.addColorStop(1.0, 'rgba(130, 135, 146, 0.26)');
-      } else {
-        waterGrad.addColorStop(0.0, 'rgba(125, 130, 141, 0.22)');
-        waterGrad.addColorStop(0.3, 'rgba(140, 146, 158, 0.34)');
-        waterGrad.addColorStop(1.0, 'rgba(110, 115, 126, 0.26)');
-      }
-
-      ctx.fillStyle = waterGrad;
+      // Flujo plano (sin degradados 3D ni brillo tubular), consistente con la alarma plana
+      ctx.fillStyle = exceeded
+        ? theme.input
+        : isDark
+          ? 'rgba(148, 153, 164, 0.28)'
+          : 'rgba(125, 130, 141, 0.26)';
       ctx.fillRect(cavityX, waterY, cavityW, waterH + 1);
 
-      // Menisco superior del agua
-      ctx.strokeStyle = exceeded
-        ? isDark
-          ? '#FFFFFF'
-          : 'rgba(255, 255, 255, 0.52)'
-        : theme.secant;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(cavityX, waterY + 0.8);
-      ctx.lineTo(cavityX + cavityW, waterY + 0.8);
-      ctx.stroke();
+      // Menisco superior limpio
+      if (!exceeded) {
+        ctx.strokeStyle = theme.secant;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cavityX, waterY + 0.7);
+        ctx.lineTo(cavityX + cavityW, waterY + 0.7);
+        ctx.stroke();
+      }
 
       ctx.restore();
     }
@@ -703,10 +685,6 @@ export class BitLogicLab {
       ctx.lineTo(pipe.x + 6, ty);
       ctx.stroke();
     }
-
-    // Reflejo tubular vertical discreto
-    ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.38)';
-    ctx.fillRect(pipe.x + 6, pipe.innerTop + 2, 3, pipe.innerH - 4);
 
     // Paredes laterales de la tubería
     ctx.strokeStyle = opts.hovered ? theme.output : theme.axis;

@@ -1,4 +1,11 @@
 ---
+interface Props {
+  id?: string;
+}
+
+const { id = 'device-explorer' } = Astro.props;
+const detailId = `${id}-detail`;
+
 interface ComponentMeta {
   id: 'camara' | 'cpu' | 'bateria';
   label: string;
@@ -25,7 +32,7 @@ const COMPONENTS: readonly ComponentMeta[] = [
       <svg
         class="device-svg is-desktop"
         viewBox="0 0 640 340"
-        role="img"
+        role="group"
         aria-label="Esquema de un portátil con cotas hacia cámara, batería y CPU"
       >
         <g class="device-scene-g" data-scene-desktop>
@@ -107,6 +114,7 @@ const COMPONENTS: readonly ComponentMeta[] = [
             tabindex="0"
             aria-label="Ver cámara"
             aria-expanded="false"
+            aria-controls={`${detailId}-camara`}
           >
             <circle cx="320" cy="64" r="16" class="dev-hit" />
             <circle cx="320" cy="64" r="11" class="dev-reticle" />
@@ -127,6 +135,7 @@ const COMPONENTS: readonly ComponentMeta[] = [
             tabindex="0"
             aria-label="Ver batería"
             aria-expanded="false"
+            aria-controls={`${detailId}-bateria`}
           >
             <circle cx="172" cy="266" r="18" class="dev-hit" />
             <circle cx="172" cy="266" r="9" class="dev-reticle is-subtle" />
@@ -147,6 +156,7 @@ const COMPONENTS: readonly ComponentMeta[] = [
             tabindex="0"
             aria-label="Ver CPU"
             aria-expanded="false"
+            aria-controls={`${detailId}-cpu`}
           >
             <circle cx="464" cy="260" r="18" class="dev-hit" />
             <circle cx="464" cy="260" r="9" class="dev-reticle is-subtle" />
@@ -165,7 +175,7 @@ const COMPONENTS: readonly ComponentMeta[] = [
       <svg
         class="device-svg is-mobile"
         viewBox="0 0 360 356"
-        role="img"
+        role="group"
         aria-label="Esquema de un teléfono con cotas hacia cámara, CPU y batería"
       >
         <g class="device-scene-g" data-scene-mobile>
@@ -230,6 +240,7 @@ const COMPONENTS: readonly ComponentMeta[] = [
             tabindex="0"
             aria-label="Ver cámara"
             aria-expanded="false"
+            aria-controls={`${detailId}-camara`}
           >
             <circle cx="124" cy="56" r="16" class="dev-hit" />
             <circle cx="124" cy="56" r="11" class="dev-reticle" />
@@ -250,6 +261,7 @@ const COMPONENTS: readonly ComponentMeta[] = [
             tabindex="0"
             aria-label="Ver CPU"
             aria-expanded="false"
+            aria-controls={`${detailId}-cpu`}
           >
             <circle cx="124" cy="170" r="18" class="dev-hit" />
             <circle cx="124" cy="170" r="9" class="dev-reticle is-subtle" />
@@ -270,6 +282,7 @@ const COMPONENTS: readonly ComponentMeta[] = [
             tabindex="0"
             aria-label="Ver batería"
             aria-expanded="false"
+            aria-controls={`${detailId}-bateria`}
           >
             <circle cx="124" cy="266" r="18" class="dev-hit" />
             <circle cx="124" cy="266" r="9" class="dev-reticle is-subtle" />
@@ -294,7 +307,7 @@ const COMPONENTS: readonly ComponentMeta[] = [
       </button>
     </div>
 
-    <div class="device-detail" data-device-detail aria-live="polite" hidden>
+    <div class="device-detail" id={detailId} data-device-detail aria-live="polite" hidden>
       <div class="device-detail-head">
         <div class="device-detail-meta">
           <span class="device-detail-code" data-detail-code></span>
@@ -312,10 +325,12 @@ const COMPONENTS: readonly ComponentMeta[] = [
               type="button"
               role="tab"
               class="quiet-pill"
+              id={`${detailId}-tab-${comp.id}`}
               data-detail-tab={comp.id}
               data-comp-label={comp.label}
               data-comp-code={comp.code}
               aria-selected="false"
+              aria-controls={`${detailId}-${comp.id}`}
             >
               {comp.label}
             </button>
@@ -324,13 +339,34 @@ const COMPONENTS: readonly ComponentMeta[] = [
       </div>
 
       <div class="device-detail-body">
-        <div class="device-slot-panel" data-slot-panel="camara" role="tabpanel" hidden>
+        <div
+          class="device-slot-panel"
+          id={`${detailId}-camara`}
+          data-slot-panel="camara"
+          role="tabpanel"
+          aria-labelledby={`${detailId}-tab-camara`}
+          hidden
+        >
           <slot name="camara" />
         </div>
-        <div class="device-slot-panel" data-slot-panel="cpu" role="tabpanel" hidden>
+        <div
+          class="device-slot-panel"
+          id={`${detailId}-cpu`}
+          data-slot-panel="cpu"
+          role="tabpanel"
+          aria-labelledby={`${detailId}-tab-cpu`}
+          hidden
+        >
           <slot name="cpu" />
         </div>
-        <div class="device-slot-panel" data-slot-panel="bateria" role="tabpanel" hidden>
+        <div
+          class="device-slot-panel"
+          id={`${detailId}-bateria`}
+          data-slot-panel="bateria"
+          role="tabpanel"
+          aria-labelledby={`${detailId}-tab-bateria`}
+          hidden
+        >
           <slot name="bateria" />
         </div>
       </div>
@@ -472,11 +508,20 @@ const COMPONENTS: readonly ComponentMeta[] = [
       closeBtn?.addEventListener('click', () => applyState(null));
       resetBtn?.addEventListener('click', () => applyState(null));
 
-      document.addEventListener('keydown', (event) => {
+      const handleEscape = (event: KeyboardEvent): void => {
         if (event.key === 'Escape' && active !== null) {
           applyState(null);
         }
-      });
+      };
+
+      document.addEventListener('keydown', handleEscape);
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          document.removeEventListener('keydown', handleEscape);
+        },
+        { once: true },
+      );
     });
   }
 

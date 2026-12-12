@@ -1,7 +1,7 @@
 # Especificación AI-DLC: Publicación Incremental por Capítulo y Sección
 
 - **Feature:** `publicacion-incremental`
-- **Fase actual:** Inception (pendiente de aprobación para pasar a Construction)
+- **Fase actual:** Completada (Construction y Review aprobados)
 - **Referencias:**
   - `docs/architecture/arquitectura.md` (§2 Arquitectura Multi-Libro y §4.1 Capa de Datos)
   - `src/data/books/types.ts`
