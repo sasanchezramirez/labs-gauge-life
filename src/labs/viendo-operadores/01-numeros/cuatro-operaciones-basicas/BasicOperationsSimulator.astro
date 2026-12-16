@@ -15,8 +15,8 @@ interface Props {
 }
 
 const {
-  initialA = 1,
-  initialB = 4,
+  initialA = 3,
+  initialB = 1,
   initialOperator = 'ADD',
 } = Astro.props;
 
@@ -41,11 +41,11 @@ const resultText = evaluated.defined && evaluated.result !== null
     <div class="sim-legend">
       <span class="leg-item">
         <span class="leg-line is-in" aria-hidden="true"></span>
-        Valor inicial (a)
+        Cantidad a (desde 0)
       </span>
       <span class="leg-item">
         <span class="leg-line is-out" aria-hidden="true"></span>
-        Transformación y resultado
+        Cantidad b y transformación
       </span>
     </div>
     <span class="num-transform-tag" data-transform-tag aria-live="polite">
@@ -87,21 +87,26 @@ const resultText = evaluated.defined && evaluated.result !== null
         aria-label="Operando b (escribe un número o usa la rueda del ratón para cambiar en pasos de 1)"
       />
     </label>
-
-    <span class="num-eq" aria-hidden="true">=</span>
-
-    <div class="num-result-wrap" aria-live="polite">
-      <span class="num-operand-label">resultado</span>
-      <span
-        class:list={['num-result-val', !evaluated.defined && 'is-undef']}
-        data-expr-result
-      >
-        {resultText}
-      </span>
-    </div>
   </div>
 
   <div class="canvas-surface is-frameless number-line-stage">
+    <button
+      type="button"
+      class="sim-play-btn is-canvas-overlay"
+      data-animate-btn
+      aria-label="Repetir animación"
+      title="Repetir animación"
+    >
+      <svg
+        width="11"
+        height="12"
+        viewBox="0 0 11 12"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M2.2 1.35a.7.7 0 0 1 1.05-.6l6.7 4.65a.7.7 0 0 1 0 1.2l-6.7 4.65a.7.7 0 0 1-1.05-.6V1.35Z" />
+      </svg>
+    </button>
     <canvas
       data-line-canvas
       aria-label="Recta numérica interactiva que muestra el valor inicial a y la transformación geométrica del operador seleccionado."
@@ -147,10 +152,6 @@ const resultText = evaluated.defined && evaluated.result !== null
         ))
       }
     </div>
-
-    <button type="button" class="quiet-pill" data-animate-btn>
-      Animar
-    </button>
   </div>
 </section>
 
@@ -203,7 +204,6 @@ const resultText = evaluated.defined && evaluated.result !== null
       mounted.add(root);
 
       const transformTag = root.querySelector<HTMLElement>('[data-transform-tag]');
-      const exprResult = root.querySelector<HTMLElement>('[data-expr-result]');
       const roA = root.querySelector<HTMLElement>('[data-ro-a]');
       const roOp = root.querySelector<HTMLElement>('[data-ro-op]');
       const roB = root.querySelector<HTMLElement>('[data-ro-b]');
@@ -214,8 +214,8 @@ const resultText = evaluated.defined && evaluated.result !== null
 
       const parsedA = Number(root.dataset.initialA);
       const parsedB = Number(root.dataset.initialB);
-      const initialA = Number.isFinite(parsedA) ? clampOperand(parsedA) : 1;
-      const initialB = Number.isFinite(parsedB) ? clampOperand(parsedB) : 4;
+      const initialA = Number.isFinite(parsedA) ? clampOperand(parsedA) : 3;
+      const initialB = Number.isFinite(parsedB) ? clampOperand(parsedB) : 1;
       const rawOp = root.dataset.initialOp ?? 'ADD';
       const initialOp: BasicOpId = isBasicOpId(rawOp) ? rawOp : 'ADD';
 
@@ -225,10 +225,6 @@ const resultText = evaluated.defined && evaluated.result !== null
 
         if (transformTag) {
           transformTag.textContent = `${opDef.symbol} ${opDef.label} · ${res.transformLabel}`;
-        }
-        if (exprResult) {
-          exprResult.textContent = outText;
-          exprResult.classList.toggle('is-undef', !res.defined);
         }
         if (roA) roA.textContent = formatNumber(res.a);
         if (roOp) roOp.textContent = `${opDef.label} (${opDef.symbol})`;

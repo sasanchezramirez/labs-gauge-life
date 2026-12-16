@@ -28,15 +28,16 @@ Construir el simulador interactivo de la sección **1.1 Cuatro operaciones bási
 3. **Simulador de recta numérica (`src/labs/viendo-operadores/01-numeros/cuatro-operaciones-basicas/`):**
    - `BasicOperationsLab.ts` (Canvas 2D plano y transparente, sin contenedor visual):
      - Recta numérica horizontal con origen `0` destacado, escala autoajustable y marcas calibradas en tipografía mono tabular.
-     - **Estado inicial ($a$):** barra plana en **Tinta (`--input`)** de `0` a `a` y marcador de anclaje en `a`.
-     - **Transformación en Carmesí plano (`--output`):**
-       - **Suma (`+`) / Resta (`−`):** vector/flecha horizontal de desplazamiento desde `a` hasta el resultado con pasos intermedios sutiles y etiqueta del desplazamiento (`+4`, `−3`).
-       - **Multiplicación (`×`):** barra transformada `[0, resultado]` en Carmesí mostrando el alargamiento o acortamiento respecto a `[0, a]`, subdivisiones de copias enteras cuando `2 ≤ |b| ≤ 12` y arco discreto de reflexión sobre `0` cuando `b < 0`.
-       - **División (`÷`):** partición de `[0, a]` en `|b|` segmentos iguales (cuando `2 ≤ |b| ≤ 12`) destacando la fracción resultante `[0, resultado]` en Carmesí (o alargamiento si `0 < |b| < 1`, reflexión si `b < 0` e indicador claro `÷ 0 · indefinido` si `b = 0`).
-     - Animación suave (`playAnimation()`) mediante `Animator` que recorre $t: 0 \to 1$ respetando `prefers-reduced-motion`.
+     - **Cantidades desde el origen (`0`):** tanto $a$ (`[0, a]` en **Tinta `--input`** sobre la recta) como $b$ (`[0, b]` como referencia sobre el origen) nacen medidas desde `0`.
+     - **Coreografía geométrica en Carmesí plano (`--output`) y modo híbrido fluido:**
+       - **Suma (`+`):** el segmento rígido $b$ nace en `[0, b]`, se traslada con arco curvo hasta el extremo de $a$ y desciende sobre la recta para formar `a + b`.
+       - **Resta (`−`):** el segmento $b$ gira $180^\circ$ alrededor de `0` (`-b`), se traslada hasta el extremo de $a$ y desciende sobre la recta en `a - b`.
+       - **Multiplicación (`×`):** una copia de `[0, a]` se alarga, acorta o refleja sobre `0` según `b` (mostrando subdivisiones enteras cuando `2 ≤ |b| ≤ 12`) y se posa sobre la recta.
+       - **División (`÷`):** el segmento `[0, a]` se divide en `|b|` tramos iguales (o se alarga si `0 < |b| < 1`, reflejándose si `b < 0`, con aviso `÷ 0 · indefinido` si `b = 0`) y la fracción resultante desciende sobre la recta.
+     - **Híbrido fluido:** al cargar, cambiar de operador o pulsar `Repetir animación`, reproduce la coreografía completa desde el origen; al hacer scroll o editar `a`/`b`, interpola suavemente desde los valores anteriores (~220 ms); al arrastrar `a` directo sobre el eje, responde 1:1 al instante.
    - `BasicOperationsSimulator.astro`:
      - Leyenda abierta superior (`.sim-top-row`) con el tipo de transformación geométrica activa.
-     - Fila de expresión abierta sin caja pesada: `[ input a ]  [ Banda selectora vertical (+ − × ÷) ]  [ input b ]  =  [ resultado ]`.
+     - Fila de control abierta sin aspecto de calculadora: `[ input a ]  [ Banda selectora vertical (+ − × ÷) ]  [ input b ]`.
        - Los campos `a` y `b` aceptan escritura directa de **negativos y decimales** (p. ej. `-2.5`, `0.5`) y responden al **scroll (rueda del ratón)** sobre el campo ajustando en pasos de **`±1`** (con `preventDefault` localizado únicamente sobre el input).
        - La banda central monta `VerticalSelectorBand` en un `<canvas>` compacto (arrastre vertical, clic arriba/abajo, rueda localizada, teclado `↑`/`↓`).
      - Escena Canvas 2D sin contenedor visual (`.canvas-surface.is-frameless`) con la recta numérica.

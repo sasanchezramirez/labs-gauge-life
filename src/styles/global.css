@@ -1407,6 +1407,48 @@ body.has-toc.toc-pinned .toc-sheet {
   font-size: 13px;
 }
 
+.sim-play-btn {
+  appearance: none;
+  border: 1px solid var(--rule-strong);
+  background: var(--surface-tint);
+  color: var(--text);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color var(--t-fast),
+    border-color var(--t-fast),
+    color var(--t-fast),
+    transform 120ms var(--ease-spring);
+}
+
+.sim-play-btn.is-canvas-overlay {
+  position: absolute;
+  top: 8px;
+  left: 6px;
+  z-index: 2;
+}
+
+.sim-play-btn:hover {
+  background: var(--output-tint);
+  border-color: var(--output);
+  color: var(--output);
+}
+
+.sim-play-btn:active {
+  transform: scale(0.94);
+}
+
+.sim-play-btn:focus-visible {
+  outline: 2px solid var(--output);
+  outline-offset: 2px;
+}
+
 .sim-legend {
   display: inline-flex;
   align-items: center;
@@ -1496,7 +1538,7 @@ body.has-toc.toc-pinned .toc-sheet {
 }
 
 .canvas-surface.number-line-stage {
-  height: 184px;
+  height: 224px;
 }
 
 .num-transform-tag {
@@ -2513,7 +2555,7 @@ body.has-toc.toc-pinned .toc-sheet {
   }
 
   .canvas-surface.number-line-stage {
-    height: 168px;
+    height: 198px;
   }
 
   .num-expr-bar {
