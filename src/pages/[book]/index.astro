@@ -113,19 +113,21 @@ const eyebrow = `${book.vol} · ${stats.chaptersCount} ${stats.chaptersCount ===
                   )}
                 </div>
 
-                <ul class="book-toc-sections">
-                  {chapter.sections.map((section) => (
-                    <li>
-                      <a
-                        class="book-toc-sec-link"
-                        href={formatSectionHref(book.slug, section.slug)}
-                      >
-                        <span class="book-toc-sec-code">{section.code}</span>
-                        <span>{section.title}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                {chapter.sections.length > 0 && (
+                  <ul class="book-toc-sections">
+                    {chapter.sections.map((section) => (
+                      <li>
+                        <a
+                          class="book-toc-sec-link"
+                          href={formatSectionHref(book.slug, section.slug)}
+                        >
+                          <span class="book-toc-sec-code">{section.code}</span>
+                          <span>{section.title}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             );
           })}

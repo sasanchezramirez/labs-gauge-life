@@ -37,23 +37,26 @@ export const VIENDO_OPERADORES: BookManifest = {
           title: 'Operar números',
           symbol: 'ℝ',
           motivation: true,
-          status: 'draft',
+          status: 'published',
           sections: [
             {
               slug: '01-numeros/cuatro-operaciones-basicas',
               code: '1.1',
               title: 'Cuatro operaciones básicas',
+              status: 'draft',
             },
             {
               slug: '01-numeros/otras-operaciones-basicas',
               code: '1.2',
               title: 'Otras operaciones básicas',
               subtitle: 'Raíz, logaritmo, potencia y valor absoluto.',
+              status: 'draft',
             },
             {
               slug: '01-numeros/operar-imaginarios',
               code: '1.3',
               title: 'Operar imaginarios',
+              status: 'draft',
             },
           ],
         },
