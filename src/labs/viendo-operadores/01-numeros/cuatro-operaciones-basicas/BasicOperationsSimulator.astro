@@ -1,0 +1,469 @@
+---
+import {
+  BASIC_OPERATORS,
+  clampOperand,
+  evaluateBasicOperation,
+  formatNumber,
+  getBasicOperator,
+  type BasicOpId,
+} from '@/math/arithmetic';
+
+interface Props {
+  initialA?: number;
+  initialB?: number;
+  initialOperator?: BasicOpId;
+}
+
+const {
+  initialA = 1,
+  initialB = 4,
+  initialOperator = 'ADD',
+} = Astro.props;
+
+const a = clampOperand(initialA);
+const b = clampOperand(initialB);
+const opDef = getBasicOperator(initialOperator);
+const evaluated = evaluateBasicOperation(initialOperator, a, b);
+const resultText = evaluated.defined && evaluated.result !== null
+  ? formatNumber(evaluated.result)
+  : 'Indef.';
+---
+
+<section
+  class="sim-section"
+  data-basic-ops-sim
+  data-initial-a={String(a)}
+  data-initial-b={String(b)}
+  data-initial-op={initialOperator}
+  aria-label="Simulador interactivo de suma, resta, multiplicación y división sobre la recta numérica"
+>
+  <div class="sim-top-row">
+    <div class="sim-legend">
+      <span class="leg-item">
+        <span class="leg-line is-in" aria-hidden="true"></span>
+        Valor inicial (a)
+      </span>
+      <span class="leg-item">
+        <span class="leg-line is-out" aria-hidden="true"></span>
+        Transformación y resultado
+      </span>
+    </div>
+    <span class="num-transform-tag" data-transform-tag aria-live="polite">
+      {opDef.symbol} {opDef.label} · {evaluated.transformLabel}
+    </span>
+  </div>
+
+  <div class="num-expr-bar" role="group" aria-label="Control de operandos y operador aritmético">
+    <label class="num-operand-wrap">
+      <span class="num-operand-label">a</span>
+      <input
+        type="text"
+        inputmode="decimal"
+        class="num-operand-input"
+        data-input-a
+        value={formatNumber(a)}
+        aria-label="Operando a (escribe un número o usa la rueda del ratón para cambiar en pasos de 1)"
+      />
+    </label>
+
+    <div class="num-selector-wrap">
+      <canvas
+        class="num-selector-canvas"
+        data-op-band-canvas
+        tabindex="0"
+        role="application"
+        aria-label="Banda selectora de operador aritmético: desliza o usa las flechas arriba y abajo para elegir entre suma, resta, multiplicación y división."
+      ></canvas>
+    </div>
+
+    <label class="num-operand-wrap">
+      <span class="num-operand-label">b</span>
+      <input
+        type="text"
+        inputmode="decimal"
+        class="num-operand-input"
+        data-input-b
+        value={formatNumber(b)}
+        aria-label="Operando b (escribe un número o usa la rueda del ratón para cambiar en pasos de 1)"
+      />
+    </label>
+
+    <span class="num-eq" aria-hidden="true">=</span>
+
+    <div class="num-result-wrap" aria-live="polite">
+      <span class="num-operand-label">resultado</span>
+      <span
+        class:list={['num-result-val', !evaluated.defined && 'is-undef']}
+        data-expr-result
+      >
+        {resultText}
+      </span>
+    </div>
+  </div>
+
+  <div class="canvas-surface is-frameless number-line-stage">
+    <canvas
+      data-line-canvas
+      aria-label="Recta numérica interactiva que muestra el valor inicial a y la transformación geométrica del operador seleccionado."
+    ></canvas>
+  </div>
+
+  <div class="readout-strip" aria-live="polite">
+    <div class="ro-item">
+      <span class="ro-label">Operando a</span>
+      <span class="ro-val is-in" data-ro-a>{formatNumber(a)}</span>
+    </div>
+    <div class="ro-item">
+      <span class="ro-label">Operador</span>
+      <span class="ro-val" data-ro-op>{opDef.label} ({opDef.symbol})</span>
+    </div>
+    <div class="ro-item">
+      <span class="ro-label">Operando b</span>
+      <span class="ro-val is-in" data-ro-b>{formatNumber(b)}</span>
+    </div>
+    <div class="ro-item">
+      <span class="ro-label">Resultado</span>
+      <span class="ro-val is-out" data-ro-out>{resultText}</span>
+    </div>
+    <div class="ro-item ro-item-expr">
+      <span class="ro-label">Transformación</span>
+      <span class="ro-val" data-ro-transform>{evaluated.transformLabel}</span>
+    </div>
+  </div>
+
+  <div class="sim-actions">
+    <div class="pill-row" role="group" aria-label="Selector rápido de operación básica">
+      {
+        BASIC_OPERATORS.map((op) => (
+          <button
+            type="button"
+            class:list={['quiet-pill', op.id === initialOperator && 'is-active']}
+            data-op-btn={op.id}
+            aria-pressed={op.id === initialOperator ? 'true' : 'false'}
+          >
+            <span>{op.label}</span>
+            <span class="op-pill-sym" aria-hidden="true">{op.symbol}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <button type="button" class="quiet-pill" data-animate-btn>
+      Animar
+    </button>
+  </div>
+</section>
+
+<script>
+  import { CanvasSurface } from '@/engine/CanvasSurface';
+  import { VerticalSelectorBand } from '@/engine/VerticalSelectorBand';
+  import {
+    BASIC_OPERATORS,
+    clampOperand,
+    formatNumber,
+    getBasicOperator,
+    isBasicOpId,
+    type ArithmeticResult,
+    type BasicOpId,
+  } from '@/math/arithmetic';
+  import { BasicOperationsLab } from './BasicOperationsLab';
+
+  const mounted = new WeakSet<HTMLElement>();
+
+  const BAND_ITEMS = BASIC_OPERATORS.map((op) => ({
+    id: op.id,
+    label: op.symbol,
+  }));
+
+  function parseNumericDraft(raw: string): number | null {
+    const normalized = raw.trim().replace(',', '.');
+    if (
+      normalized === '' ||
+      normalized === '-' ||
+      normalized === '+' ||
+      normalized === '.' ||
+      normalized === '-.' ||
+      normalized === '+.'
+    ) {
+      return null;
+    }
+    const parsed = Number(normalized);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  function initBasicOperationsSimulators(): void {
+    document.querySelectorAll<HTMLElement>('[data-basic-ops-sim]').forEach((root) => {
+      if (mounted.has(root)) return;
+
+      const bandCanvas = root.querySelector<HTMLCanvasElement>('[data-op-band-canvas]');
+      const lineCanvas = root.querySelector<HTMLCanvasElement>('[data-line-canvas]');
+      const inputA = root.querySelector<HTMLInputElement>('[data-input-a]');
+      const inputB = root.querySelector<HTMLInputElement>('[data-input-b]');
+      if (!bandCanvas || !lineCanvas || !inputA || !inputB) return;
+      mounted.add(root);
+
+      const transformTag = root.querySelector<HTMLElement>('[data-transform-tag]');
+      const exprResult = root.querySelector<HTMLElement>('[data-expr-result]');
+      const roA = root.querySelector<HTMLElement>('[data-ro-a]');
+      const roOp = root.querySelector<HTMLElement>('[data-ro-op]');
+      const roB = root.querySelector<HTMLElement>('[data-ro-b]');
+      const roOut = root.querySelector<HTMLElement>('[data-ro-out]');
+      const roTransform = root.querySelector<HTMLElement>('[data-ro-transform]');
+      const opButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-op-btn]'));
+      const animateBtn = root.querySelector<HTMLButtonElement>('[data-animate-btn]');
+
+      const parsedA = Number(root.dataset.initialA);
+      const parsedB = Number(root.dataset.initialB);
+      const initialA = Number.isFinite(parsedA) ? clampOperand(parsedA) : 1;
+      const initialB = Number.isFinite(parsedB) ? clampOperand(parsedB) : 4;
+      const rawOp = root.dataset.initialOp ?? 'ADD';
+      const initialOp: BasicOpId = isBasicOpId(rawOp) ? rawOp : 'ADD';
+
+      const syncUI = (res: ArithmeticResult): void => {
+        const opDef = getBasicOperator(res.op);
+        const outText = res.defined && res.result !== null ? formatNumber(res.result) : 'Indef.';
+
+        if (transformTag) {
+          transformTag.textContent = `${opDef.symbol} ${opDef.label} · ${res.transformLabel}`;
+        }
+        if (exprResult) {
+          exprResult.textContent = outText;
+          exprResult.classList.toggle('is-undef', !res.defined);
+        }
+        if (roA) roA.textContent = formatNumber(res.a);
+        if (roOp) roOp.textContent = `${opDef.label} (${opDef.symbol})`;
+        if (roB) roB.textContent = formatNumber(res.b);
+        if (roOut) roOut.textContent = outText;
+        if (roTransform) roTransform.textContent = res.transformLabel;
+
+        opButtons.forEach((btn) => {
+          const isCurrent = btn.dataset.opBtn === res.op;
+          btn.classList.toggle('is-active', isCurrent);
+          btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+        });
+      };
+
+      const lab = new BasicOperationsLab({
+        canvas: lineCanvas,
+        initialA,
+        initialB,
+        initialOp,
+        onChangeA: (nextA) => {
+          if (document.activeElement !== inputA) {
+            inputA.value = formatNumber(nextA);
+          }
+        },
+        onStateChange: syncUI,
+      });
+
+      // Banda selectora vertical reutilizable (src/engine/VerticalSelectorBand.ts)
+      let bandSurface: CanvasSurface | null = null;
+      const band = new VerticalSelectorBand<BasicOpId>({
+        items: BAND_ITEMS,
+        initialId: initialOp,
+        onRequestRender: () => bandSurface?.requestRender(),
+        onChange: (item) => {
+          lab.setOperator(item.id);
+        },
+      });
+
+      bandSurface = new CanvasSurface({
+        canvas: bandCanvas,
+        onRender: ({ ctx, width, height, theme }) => {
+          ctx.clearRect(0, 0, width, height);
+          const padX = 7;
+          const padY = 4;
+          band.render(
+            ctx,
+            {
+              x: padX,
+              y: padY,
+              w: Math.max(36, width - padX * 2),
+              h: Math.max(72, height - padY * 2),
+            },
+            theme,
+            { compact: width < 72 },
+          );
+        },
+      });
+
+      let bandPointerId: number | null = null;
+
+      const onBandDown = (event: PointerEvent): void => {
+        if (event.button !== 0 && event.pointerType === 'mouse') return;
+        const pt = bandSurface?.toLocalPoint(event);
+        if (!pt || !band.handlePointerDown(pt)) return;
+        bandCanvas.focus({ preventScroll: true });
+        bandPointerId = event.pointerId;
+        bandCanvas.style.cursor = 'grabbing';
+        event.preventDefault();
+        try {
+          bandCanvas.setPointerCapture(event.pointerId);
+        } catch {
+          // Ignorar si no soporta captura.
+        }
+      };
+
+      const onBandMove = (event: PointerEvent): void => {
+        const pt = bandSurface?.toLocalPoint(event);
+        if (!pt) return;
+        if (bandPointerId === event.pointerId && band.isDragging()) {
+          band.handlePointerMove(pt);
+          return;
+        }
+        const over = band.containsPoint(pt, 6);
+        band.setHovered(over);
+        bandCanvas.style.cursor = over ? 'ns-resize' : 'default';
+      };
+
+      const onBandUp = (event: PointerEvent): void => {
+        if (bandPointerId !== event.pointerId) return;
+        const pt = bandSurface?.toLocalPoint(event);
+        bandPointerId = null;
+        try {
+          if (bandCanvas.hasPointerCapture(event.pointerId)) {
+            bandCanvas.releasePointerCapture(event.pointerId);
+          }
+        } catch {
+          // Sin efecto si ya fue liberada.
+        }
+        if (pt) {
+          band.handlePointerUp(pt);
+          const over = band.containsPoint(pt, 6);
+          band.setHovered(over);
+          bandCanvas.style.cursor = over ? 'ns-resize' : 'default';
+        }
+      };
+
+      const onBandLeave = (): void => {
+        if (bandPointerId !== null) return;
+        band.setHovered(false);
+        bandCanvas.style.cursor = 'default';
+      };
+
+      const onBandWheel = (event: WheelEvent): void => {
+        const pt = bandSurface?.toLocalPoint(event);
+        if (pt && band.handleWheel(pt, event.deltaY)) {
+          event.preventDefault();
+        }
+      };
+
+      const onBandKeyDown = (event: KeyboardEvent): void => {
+        if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          band.step(-1);
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          band.step(1);
+        }
+      };
+
+      bandCanvas.addEventListener('pointerdown', onBandDown);
+      bandCanvas.addEventListener('pointermove', onBandMove);
+      bandCanvas.addEventListener('pointerup', onBandUp);
+      bandCanvas.addEventListener('pointercancel', onBandUp);
+      bandCanvas.addEventListener('pointerleave', onBandLeave);
+      bandCanvas.addEventListener('wheel', onBandWheel, { passive: false });
+      bandCanvas.addEventListener('keydown', onBandKeyDown);
+
+      bandSurface.renderNow();
+
+      // Entradas numéricas editables (decimales + negativos) con control por scroll (±1)
+      const bindOperandInput = (
+        input: HTMLInputElement,
+        getCurrent: () => number,
+        applyValue: (val: number) => void,
+      ): void => {
+        const stepBy = (delta: number): void => {
+          const next = clampOperand(getCurrent() + delta);
+          applyValue(next);
+          input.value = formatNumber(next);
+        };
+
+        input.addEventListener('input', () => {
+          const parsed = parseNumericDraft(input.value);
+          if (parsed !== null) {
+            applyValue(clampOperand(parsed));
+          }
+        });
+
+        input.addEventListener('blur', () => {
+          const parsed = parseNumericDraft(input.value);
+          const next = parsed !== null ? clampOperand(parsed) : getCurrent();
+          applyValue(next);
+          input.value = formatNumber(next);
+        });
+
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            stepBy(1);
+          } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            stepBy(-1);
+          } else if (event.key === 'Enter') {
+            input.blur();
+          }
+        });
+
+        let lastWheelTime = 0;
+        input.addEventListener(
+          'wheel',
+          (event) => {
+            event.preventDefault();
+            const now = performance.now();
+            if (now - lastWheelTime < 55 || Math.abs(event.deltaY) < 2) return;
+            lastWheelTime = now;
+            stepBy(event.deltaY < 0 ? 1 : -1);
+          },
+          { passive: false },
+        );
+      };
+
+      bindOperandInput(
+        inputA,
+        () => lab.getResult().a,
+        (val) => lab.setA(val),
+      );
+      bindOperandInput(
+        inputB,
+        () => lab.getResult().b,
+        (val) => lab.setB(val),
+      );
+
+      opButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const opId = btn.dataset.opBtn ?? '';
+          if (isBasicOpId(opId)) {
+            band.selectById(opId, true);
+            lab.setOperator(opId);
+          }
+        });
+      });
+
+      animateBtn?.addEventListener('click', () => {
+        lab.playAnimation();
+      });
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          bandCanvas.removeEventListener('pointerdown', onBandDown);
+          bandCanvas.removeEventListener('pointermove', onBandMove);
+          bandCanvas.removeEventListener('pointerup', onBandUp);
+          bandCanvas.removeEventListener('pointercancel', onBandUp);
+          bandCanvas.removeEventListener('pointerleave', onBandLeave);
+          bandCanvas.removeEventListener('wheel', onBandWheel);
+          bandCanvas.removeEventListener('keydown', onBandKeyDown);
+          band.destroy();
+          bandSurface?.destroy();
+          lab.destroy();
+        },
+        { once: true },
+      );
+    });
+  }
+
+  initBasicOperationsSimulators();
+  document.addEventListener('astro:page-load', initBasicOperationsSimulators);
+</script>

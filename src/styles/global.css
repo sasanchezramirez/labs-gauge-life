@@ -1495,6 +1495,234 @@ body.has-toc.toc-pinned .toc-sheet {
   height: 268px;
 }
 
+.canvas-surface.number-line-stage {
+  height: 184px;
+}
+
+.num-transform-tag {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--output);
+}
+
+.num-expr-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 6px 0 2px;
+}
+
+.num-operand-wrap,
+.num-result-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.num-operand-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.num-operand-input {
+  width: 82px;
+  height: 54px;
+  padding: 0 10px;
+  border-radius: 14px;
+  border: 1.5px solid var(--rule-strong);
+  background: var(--surface-tint);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: ns-resize;
+  transition:
+    border-color var(--t-fast),
+    background-color var(--t-fast);
+}
+
+.num-operand-input:hover {
+  border-color: var(--input);
+}
+
+.num-operand-input:focus {
+  outline: none;
+  border-color: var(--output);
+  background: var(--plot-bg);
+  cursor: text;
+}
+
+.num-selector-wrap {
+  width: 78px;
+  height: 112px;
+  flex-shrink: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.num-selector-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.num-selector-canvas:focus-visible {
+  outline: 2px solid var(--output);
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+
+.num-eq {
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding-top: 16px;
+}
+
+.num-result-val {
+  min-width: 74px;
+  height: 54px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1.32rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--output);
+  border-bottom: 2px solid var(--output);
+}
+
+.num-result-val.is-undef {
+  font-size: 1.05rem;
+}
+
+.canvas-surface.number-line-stage {
+  height: 196px;
+}
+
+/* Fila abierta de expresión numérica (operandos editables + banda selectora) */
+.arith-expr-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 4px 0 2px;
+}
+
+.operand-field,
+.operand-result-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.operand-caption {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-faint);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.operand-caption.is-out {
+  color: var(--output);
+}
+
+.operand-input {
+  width: 78px;
+  height: 52px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid var(--rule-strong);
+  background: var(--surface-tint);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1.28rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transition:
+    border-color var(--t-fast),
+    background-color var(--t-fast);
+}
+
+.operand-input:hover {
+  border-color: var(--text-muted);
+  cursor: ns-resize;
+}
+
+.operand-input:focus {
+  outline: none;
+  border-color: var(--output);
+  background: var(--plot-bg);
+  cursor: text;
+}
+
+.op-band-wrap {
+  width: 72px;
+  height: 108px;
+  flex-shrink: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.op-band-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.op-band-canvas:focus-visible {
+  outline: 2px solid var(--output);
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+
+.arith-eq {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding-top: 16px;
+}
+
+.operand-result {
+  min-width: 72px;
+  height: 52px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1.32rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--output);
+}
+
+.operand-result.is-undef {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
 .canvas-surface canvas {
   display: block;
   width: 100%;
@@ -2282,6 +2510,56 @@ body.has-toc.toc-pinned .toc-sheet {
 
   .canvas-surface.bit-logic-stage {
     height: 240px;
+  }
+
+  .canvas-surface.number-line-stage {
+    height: 168px;
+  }
+
+  .num-expr-bar {
+    gap: 10px;
+  }
+
+  .num-operand-input {
+    width: 70px;
+    height: 48px;
+    font-size: 1.12rem;
+  }
+
+  .num-selector-wrap {
+    width: 68px;
+    height: 102px;
+  }
+
+  .num-result-val {
+    min-width: 62px;
+    height: 48px;
+    font-size: 1.16rem;
+  }
+
+  .canvas-surface.number-line-stage {
+    height: 184px;
+  }
+
+  .arith-expr-bar {
+    gap: 10px;
+  }
+
+  .operand-input {
+    width: 68px;
+    height: 46px;
+    font-size: 1.12rem;
+  }
+
+  .op-band-wrap {
+    width: 64px;
+    height: 98px;
+  }
+
+  .operand-result {
+    min-width: 58px;
+    height: 46px;
+    font-size: 1.15rem;
   }
 
   .readout-strip {

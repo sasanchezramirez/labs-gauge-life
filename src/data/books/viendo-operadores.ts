@@ -43,7 +43,8 @@ export const VIENDO_OPERADORES: BookManifest = {
               slug: '01-numeros/cuatro-operaciones-basicas',
               code: '1.1',
               title: 'Cuatro operaciones básicas',
-              status: 'draft',
+              hasSimulator: true,
+              status: 'published',
             },
             {
               slug: '01-numeros/otras-operaciones-basicas',
