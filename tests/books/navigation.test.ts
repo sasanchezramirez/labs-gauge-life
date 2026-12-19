@@ -140,7 +140,7 @@ describe('Registro maestro actual de libros publicados', () => {
     }
   });
 
-  it('publica Cap. 00 completo y Cap. 01 hasta 1.1 (4 nodos) en viendo-operadores conservando 34 nodos totales en borrador, y mantiene 9 nodos en aidlc', () => {
+  it('publica Cap. 00 completo y Cap. 01 hasta 1.2 (5 nodos) en viendo-operadores conservando 34 nodos totales en borrador, y mantiene 9 nodos en aidlc', () => {
     const operadores = getBookBySlug('viendo-operadores', BOOKS);
     const aidlc = getBookBySlug('aidlc', BOOKS);
 
@@ -148,17 +148,17 @@ describe('Registro maestro actual de libros publicados', () => {
     expect(aidlc).toBeDefined();
 
     if (operadores) {
-      // Vista publicada: Cap. 00 (Motivación + 0.1) y Cap. 01 (Motivación + 1.1)
+      // Vista publicada: Cap. 00 (Motivación + 0.1) y Cap. 01 (Motivación + 1.1 + 1.2)
       expect(getBookStats(operadores)).toEqual({
         partsCount: 1,
         chaptersCount: 2,
-        sectionsCount: 2,
-        simulatorsCount: 2,
+        sectionsCount: 3,
+        simulatorsCount: 3,
         videosCount: 0,
       });
 
       const publishedNodes = flattenBookReadingNodes(operadores);
-      expect(publishedNodes).toHaveLength(4);
+      expect(publishedNodes).toHaveLength(5);
       expect(publishedNodes[0]?.href).toBe('/viendo-operadores/00-operando-bits');
       expect(publishedNodes[0]?.kind).toBe('motivation');
       expect(publishedNodes[1]?.href).toBe('/viendo-operadores/00-operando-bits/operar-con-bits');
@@ -171,14 +171,20 @@ describe('Registro maestro actual de libros publicados', () => {
       expect(publishedNodes[3]?.href).toBe(
         '/viendo-operadores/01-numeros/cuatro-operaciones-basicas',
       );
-      expect(publishedNodes[3]?.next).toBeNull();
+      expect(publishedNodes[3]?.next?.href).toBe(
+        '/viendo-operadores/01-numeros/otras-operaciones-basicas',
+      );
+      expect(publishedNodes[4]?.href).toBe(
+        '/viendo-operadores/01-numeros/otras-operaciones-basicas',
+      );
+      expect(publishedNodes[4]?.next).toBeNull();
 
       // Árbol completo incluyendo borradores: conserva intactos los 7 capítulos / 27 secciones
       expect(getBookStats(operadores, { includeDrafts: true })).toEqual({
         partsCount: 4,
         chaptersCount: 7,
         sectionsCount: 27,
-        simulatorsCount: 2,
+        simulatorsCount: 3,
         videosCount: 0,
       });
       expect(flattenBookReadingNodes(operadores, { includeDrafts: true })).toHaveLength(34);

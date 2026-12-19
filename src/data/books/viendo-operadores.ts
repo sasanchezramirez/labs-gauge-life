@@ -51,7 +51,8 @@ export const VIENDO_OPERADORES: BookManifest = {
               code: '1.2',
               title: 'Otras operaciones básicas',
               subtitle: 'Raíz, logaritmo, potencia y valor absoluto.',
-              status: 'draft',
+              hasSimulator: true,
+              status: 'published',
             },
             {
               slug: '01-numeros/operar-imaginarios',

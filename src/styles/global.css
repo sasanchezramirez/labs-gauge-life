@@ -1604,6 +1604,15 @@ body.has-toc.toc-pinned .toc-sheet {
   cursor: text;
 }
 
+.num-operand-wrap.is-locked {
+  opacity: 0.42;
+}
+
+.num-operand-wrap.is-locked .num-operand-input {
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
 .num-selector-wrap {
   width: 78px;
   height: 112px;
