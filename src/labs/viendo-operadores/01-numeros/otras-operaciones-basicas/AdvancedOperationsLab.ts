@@ -148,7 +148,11 @@ export class AdvancedOperationsLab {
       return;
     }
 
-    const duration = this.op === 'ABS' ? 760 : 940;
+    let duration = this.op === 'ABS' ? 760 : 940;
+    if (this.op === 'POW') {
+      const flipsCount = this.buildPowFlips(evaluated).length;
+      duration = clamp(460 + flipsCount * 300, 920, 1950);
+    }
 
     this.stageAnimator.animate({
       from: 0,
@@ -593,8 +597,53 @@ export class AdvancedOperationsLab {
   }
 
   /**
-   * POTENCIACIÓN (a^b): saltos multiplicativos sucesivos desde 1 (1 -> a -> a² -> ... -> a^b)
-   * y descenso final de [0, a^b] sobre la recta.
+   * Construye la secuencia discreta de giros rotacionales sobre el ancla (extremo actual)
+   * para visualizar la potenciación como reincorporación/despliegue del segmento base.
+   */
+  private buildPowFlips(
+    ev: AdvancedArithmeticResult,
+  ): Array<{ from: number; pivot: number; to: number; label: string }> {
+    const hops = ev.hopPoints;
+    if (hops.length < 2) return [];
+
+    const flips: Array<{ from: number; pivot: number; to: number; label: string }> = [];
+    const baseInt = Math.round(this.a);
+    const isSmallPositiveIntBase =
+      Math.abs(this.a - baseInt) < EPS && baseInt >= 2 && baseInt <= 5 && this.b > 0;
+
+    for (let i = 0; i < hops.length - 1; i += 1) {
+      const vStart = hops[i];
+      const vEnd = hops[i + 1];
+
+      if (isSmallPositiveIntBase) {
+        // Desplegar (a - 1) copias rígidas de longitud vStart rotando 180° sobre el extremo actual
+        for (let copy = 1; copy < baseInt; copy += 1) {
+          const anchor = vStart * copy;
+          flips.push({
+            from: anchor - vStart,
+            pivot: anchor,
+            to: anchor + vStart,
+            label: copy === baseInt - 1 ? `×${baseInt}` : '',
+          });
+        }
+      } else {
+        // Caso general (bases > 5, negativas o exponentes negativos): giro discreto por paso
+        const stepLabel = this.b < 0 ? `÷${formatNumber(this.a)}` : `×${formatNumber(this.a)}`;
+        flips.push({
+          from: 0,
+          pivot: vStart,
+          to: vEnd,
+          label: stepLabel,
+        });
+      }
+    }
+
+    return flips;
+  }
+
+  /**
+   * POTENCIACIÓN (a^b): reincorporación discreta del segmento base mediante rotación
+   * de 180° sobre su ancla (el extremo actual en ese instante) y descenso final sobre la recta.
    */
   private drawPowChoreography(
     ctx: CanvasRenderingContext2D,
@@ -604,66 +653,168 @@ export class AdvancedOperationsLab {
   ): void {
     const result = ev.result ?? 0;
     const t = this.stageProgress;
-    const hopT = easeOutCubic(clamp(t / 0.74, 0, 1));
-    const dropT = easeOutCubic(clamp((t - 0.74) / 0.26, 0, 1));
+    const unfoldPhaseEnd = 0.78;
+    const unfoldT = clamp(t / unfoldPhaseEnd, 0, 1);
+    const dropT = easeOutCubic(clamp((t - unfoldPhaseEnd) / (1 - unfoldPhaseEnd), 0, 1));
 
     const x0 = this.xOf(0, metrics);
     this.drawUnitAnchor(ctx, metrics, theme);
 
-    const hops = ev.hopPoints;
-    let currentVal = 1 + (result - 1) * hopT;
+    const flips = this.buildPowFlips(ev);
+    const rodY = metrics.hoverY + (metrics.axisY - metrics.hoverY) * dropT;
 
-    if (hops.length >= 2) {
-      const segCount = hops.length - 1;
-      const progressIdx = hopT * segCount;
-      const completed = Math.min(segCount, Math.floor(progressIdx));
-      const frac = progressIdx - completed;
+    if (flips.length > 0) {
+      const totalFlips = flips.length;
+      const exactStep = unfoldT * totalFlips;
+      const completed = Math.min(totalFlips, Math.floor(exactStep));
+      const localT = easeOutCubic(exactStep - completed);
 
-      const stepLabel = this.b < 0 ? `÷${formatNumber(this.a)}` : `×${formatNumber(this.a)}`;
+      // Valor acumulado ya consolidado antes del giro en curso
+      const settledVal = completed > 0 ? flips[completed - 1].to : 1;
+      const xSettled = this.xOf(settledVal, metrics);
 
+      // Segmento acumulado consolidado [0, settledVal]
+      this.drawRigidRod(ctx, x0, xSettled, rodY, theme, 6.5);
+
+      // Juntas discretas en los anclajes ya desplegados
+      ctx.save();
+      ctx.strokeStyle = theme.bg;
+      ctx.lineWidth = 1.6;
       for (let i = 0; i < completed; i += 1) {
-        const fromX = this.xOf(hops[i], metrics);
-        const toX = this.xOf(hops[i + 1], metrics);
-        this.drawHopArc(ctx, fromX, toX, metrics.hoverY, theme, i === completed - 1 ? stepLabel : null, 0.62);
+        const px = this.xOf(flips[i].pivot, metrics);
+        if (Math.abs(px - x0) > 3 && Math.abs(px - xSettled) > 3) {
+          ctx.beginPath();
+          ctx.moveTo(px, rodY - 4);
+          ctx.lineTo(px, rodY + 4);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Arcos sutiles de los giros ya completados (memoria visual de las reincorporaciones)
+      for (let i = 0; i < completed; i += 1) {
+        const f = flips[i];
+        const fx = this.xOf(f.from, metrics);
+        const px = this.xOf(f.pivot, metrics);
+        const tx = this.xOf(f.to, metrics);
+        const rx = Math.max(Math.abs(px - fx), Math.abs(tx - px));
+        const ry = clamp(rx * 0.42, 12, Math.max(18, metrics.hoverY - 22));
+        if (rx > 5) {
+          ctx.save();
+          ctx.globalAlpha = 0.24 * (1 - dropT * 0.4);
+          ctx.strokeStyle = theme.output;
+          ctx.lineWidth = 1.1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.ellipse(px, metrics.hoverY, rx, ry, 0, Math.PI, 0, false);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
-      if (completed < segCount) {
-        const startV = hops[completed];
-        const endV = hops[completed + 1];
-        currentVal = startV + (endV - startV) * frac;
-        this.drawHopArc(
-          ctx,
-          this.xOf(startV, metrics),
-          this.xOf(currentVal, metrics),
-          metrics.hoverY,
-          theme,
-          stepLabel,
-          0.8,
-        );
-      } else {
-        currentVal = hops[hops.length - 1];
+      // Giro rotacional activo alrededor del ancla (extremo actual)
+      if (completed < totalFlips) {
+        const active = flips[completed];
+        const xFrom = this.xOf(active.from, metrics);
+        const xPivot = this.xOf(active.pivot, metrics);
+        const xTo = this.xOf(active.to, metrics);
+
+        const startVec = xFrom - xPivot;
+        const endVec = xTo - xPivot;
+        const lenStart = Math.abs(startVec);
+        const lenEnd = Math.abs(endVec);
+        const curLen = lenStart + (lenEnd - lenStart) * localT;
+        const dir = endVec >= 0 ? 1 : -1;
+
+        // Rotación de 180° (de π a 0) alrededor del ancla xPivot
+        const theta = Math.PI * (1 - localT);
+        const ry = clamp(Math.max(lenStart, lenEnd) * 0.45, 16, Math.max(22, metrics.hoverY - 18));
+
+        const tipX = xPivot + dir * curLen * Math.cos(theta);
+        const tipY = metrics.hoverY - ry * Math.sin(theta);
+
+        // Trayectoria rotacional punteada sobre el ancla
+        if (Math.max(lenStart, lenEnd) > 6) {
+          ctx.save();
+          ctx.globalAlpha = 0.55;
+          ctx.strokeStyle = theme.output;
+          ctx.lineWidth = 1.25;
+          ctx.setLineDash([3.5, 3]);
+          ctx.beginPath();
+          ctx.ellipse(
+            xPivot,
+            metrics.hoverY,
+            Math.max(lenStart, lenEnd),
+            ry,
+            0,
+            Math.PI,
+            0,
+            false,
+          );
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Brazo rígido rotando desde el ancla hacia su nueva posición
+        ctx.save();
+        ctx.strokeStyle = theme.output;
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(xPivot, metrics.hoverY);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+
+        // Extremo móvil del brazo
+        ctx.fillStyle = theme.output;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 4.5, 0, TWO_PI);
+        ctx.fill();
+
+        // Ancla de rotación destacada (pivote)
+        ctx.fillStyle = theme.bg;
+        ctx.beginPath();
+        ctx.arc(xPivot, metrics.hoverY, 5.2, 0, TWO_PI);
+        ctx.fill();
+        ctx.strokeStyle = theme.output;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        if (active.label) {
+          ctx.font = `600 10px "JetBrains Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillStyle = theme.output;
+          ctx.fillText(active.label, xPivot, metrics.hoverY - ry - 6);
+        }
+        ctx.restore();
+      }
+
+      if (t > unfoldPhaseEnd - 0.04) {
+        this.drawDropArrow(ctx, this.xOf(result, metrics), metrics.hoverY, metrics.axisY, theme, 0.45 * dropT);
       }
     } else {
-      // Exponente fraccionario o caso general: arco continuo desde 1 hasta resultado
+      // Exponente fraccionario o b = 0: transición limpia desde 1 hasta el resultado
+      const eased = easeOutCubic(unfoldT);
+      const currentVal = 1 + (result - 1) * eased;
+      const xCurr = this.xOf(currentVal, metrics);
+
       this.drawHopArc(
         ctx,
         this.xOf(1, metrics),
-        this.xOf(currentVal, metrics),
+        xCurr,
         metrics.hoverY,
         theme,
         `^${formatNumber(this.b)}`,
         0.7,
       );
+
+      if (t > unfoldPhaseEnd - 0.04) {
+        this.drawDropArrow(ctx, xCurr, metrics.hoverY, metrics.axisY, theme, 0.45 * dropT);
+      }
+
+      this.drawRigidRod(ctx, x0, xCurr, rodY, theme, 6.5);
     }
-
-    const xCurr = this.xOf(currentVal, metrics);
-    const rodY = metrics.hoverY + (metrics.axisY - metrics.hoverY) * dropT;
-
-    if (t > 0.7) {
-      this.drawDropArrow(ctx, xCurr, metrics.hoverY, metrics.axisY, theme, 0.45 * dropT);
-    }
-
-    this.drawRigidRod(ctx, x0, xCurr, rodY, theme, 6.5);
 
     if (dropT > 0.15) {
       this.drawResultMarker(ctx, this.xOf(result, metrics), metrics.axisY, result, theme, metrics.compact, dropT);

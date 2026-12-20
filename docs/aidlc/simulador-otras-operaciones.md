@@ -33,7 +33,7 @@ Replicar el lenguaje visual e interactivo del simulador de `1.1` (recta numéric
    - Reutilizar directamente `CanvasSurface.ts`, `Animator.ts`, `themeTokens.ts` y `VerticalSelectorBand.ts` (plana).
 3. **Simulador Canvas 2D (`src/labs/viendo-operadores/01-numeros/otras-operaciones-basicas/`):**
    - `AdvancedOperationsLab.ts` (recta numérica plana, transparente y sin contenedor visual):
-     - **Potenciación (`^`):** muestra la unidad `1` y anima los saltos multiplicativos sucesivos desde `1` (`1 → a → a² → ... → a^b`) con arcos curvos planos (o estiramiento continuo para exponentes decimales) y el descenso final sobre la recta.
+     - **Potenciación (`^`):** reincorporación discreta del segmento base mediante giros rotacionales de $180^\circ$ sobre su ancla (el extremo actual en cada instante: $1 \to 2 \to 4 \to 8$ en $2^3$), mostrando el pivote y la trayectoria punteada antes del descenso final sobre la recta.
      - **Raíz (`√`):** muestra el radicando `[0, a]` en Tinta, revela los `b` saltos multiplicativos iguales desde `1` hasta `a`, aísla el factor base `[0, r]` y lo baja a la recta numérica.
      - **Logaritmo (`log`):** muestra el argumento `[0, a]` en Tinta, cuenta paso a paso los saltos multiplicativos de base `b` desde `1` hasta `a` (`1, 2, 3...`) y baja ese conteo `[0, log_b(a)]` a la recta numérica.
      - **Valor absoluto (`|a|`):** muestra `[0, a]` en Tinta; si `a < 0`, eleva una copia Carmesí, la pliega $180^\circ$ alrededor de `0` hacia el semieje positivo y la deposita en `[0, |a|]` (si `a ≥ 0`, resalta la distancia intacta al origen).
