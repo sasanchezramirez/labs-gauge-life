@@ -22,6 +22,7 @@ export interface AdvancedOperationsLabOptions {
   initialA?: number;
   initialB?: number;
   initialOp?: AdvancedOpId;
+  autoPlay?: boolean;
   onChangeA?: (nextA: number) => void;
   onStateChange?: (result: AdvancedArithmeticResult) => void;
 }
@@ -102,7 +103,9 @@ export class AdvancedOperationsLab {
 
     this.emitState();
     this.surface.renderNow();
-    this.playAnimation();
+    if (options.autoPlay ?? true) {
+      this.playAnimation();
+    }
   }
 
   getResult(): AdvancedArithmeticResult {
@@ -152,6 +155,12 @@ export class AdvancedOperationsLab {
     if (this.op === 'POW') {
       const flipsCount = this.buildPowFlips(evaluated).length;
       duration = clamp(460 + flipsCount * 300, 920, 1950);
+    } else if (this.op === 'ROOT') {
+      const flipsCount = this.buildRootReverseFlips(evaluated).length;
+      duration = clamp(460 + flipsCount * 320, 920, 1950);
+    } else if (this.op === 'LOG') {
+      const flipsCount = this.buildLogFlips(evaluated).length;
+      duration = clamp(500 + flipsCount * 280, 960, 2000);
     }
 
     this.stageAnimator.animate({
@@ -822,8 +831,64 @@ export class AdvancedOperationsLab {
   }
 
   /**
-   * RAÍZ (ᵇ√a): revela los b saltos multiplicativos iguales desde 1 hasta a,
-   * y contrae/aísla el factor base [0, r] bajándolo a la recta numérica.
+   * Construye la secuencia inversa de plegados rotacionales (0 → π sobre cada ancla)
+   * devolviendo los mapeos de potenciación desde el radicando a hasta el factor base r.
+   */
+  private buildRootReverseFlips(
+    ev: AdvancedArithmeticResult,
+  ): Array<{ startTip: number; pivot: number; endTip: number; afterVal: number; label: string }> {
+    const hops = ev.hopPoints;
+    const rootVal = ev.result;
+    if (hops.length < 3 || rootVal === null) return [];
+
+    const flips: Array<{
+      startTip: number;
+      pivot: number;
+      endTip: number;
+      afterVal: number;
+      label: string;
+    }> = [];
+
+    const rootInt = Math.round(rootVal);
+    const isSmallPositiveIntRoot =
+      Math.abs(rootVal - rootInt) < 1e-4 && rootInt >= 2 && rootInt <= 5;
+
+    // Recorrer de atrás hacia adelante: a = r^b -> r^(b-1) -> ... -> r^1 = r
+    for (let i = hops.length - 1; i >= 2; i -= 1) {
+      const vHigh = hops[i];
+      const vLow = hops[i - 1];
+
+      if (isSmallPositiveIntRoot && vLow > 0) {
+        // Reverso exacto de buildPowFlips: plegar (r - 1) copias desde afuera hacia adentro
+        for (let copy = rootInt - 1; copy >= 1; copy -= 1) {
+          const anchor = vLow * copy;
+          flips.push({
+            startTip: anchor + vLow,
+            pivot: anchor,
+            endTip: anchor - vLow,
+            afterVal: anchor,
+            label: copy === 1 ? `÷${rootInt}` : '',
+          });
+        }
+      } else {
+        // Caso general (raíces irracionales como √5, r > 5 o raíces impares negativas)
+        flips.push({
+          startTip: vHigh,
+          pivot: vLow,
+          endTip: 0,
+          afterVal: vLow,
+          label: `÷${formatNumber(rootVal)}`,
+        });
+      }
+    }
+
+    return flips;
+  }
+
+  /**
+   * RAÍZ (ᵇ√a): devuelve los mapeos rotacionales de la potenciación en sentido inverso
+   * (plegando 180° hacia atrás sobre cada ancla desde a hasta el factor base r)
+   * y deposita [0, r] sobre la recta numérica.
    */
   private drawRootChoreography(
     ctx: CanvasRenderingContext2D,
@@ -833,39 +898,182 @@ export class AdvancedOperationsLab {
   ): void {
     const result = ev.result ?? 0;
     const t = this.stageProgress;
-    const isolateT = easeOutCubic(clamp(t / 0.72, 0, 1));
-    const dropT = easeOutCubic(clamp((t - 0.72) / 0.28, 0, 1));
+    const foldPhaseEnd = 0.78;
+    const foldT = clamp(t / foldPhaseEnd, 0, 1);
+    const dropT = easeOutCubic(clamp((t - foldPhaseEnd) / (1 - foldPhaseEnd), 0, 1));
 
     const x0 = this.xOf(0, metrics);
+    const xA = this.xOf(this.displayA, metrics);
     this.drawUnitAnchor(ctx, metrics, theme);
 
-    // Mostrar los b saltos multiplicativos iguales que reconstruyen a desde 1
-    const hops = ev.hopPoints;
-    if (hops.length >= 2) {
-      const factorLabel = `×${formatNumber(result)}`;
-      for (let i = 0; i < hops.length - 1; i += 1) {
-        const alpha = i === 0 ? 0.78 : 0.34;
-        this.drawHopArc(
-          ctx,
-          this.xOf(hops[i], metrics),
-          this.xOf(hops[i + 1], metrics),
-          metrics.hoverY,
-          theme,
-          i === 0 ? factorLabel : null,
-          alpha,
-        );
-      }
-    }
+    // Referencia punteada del radicando original [0, a] en hoverY para ver cuánto se replegó
+    ctx.save();
+    ctx.strokeStyle = theme.axis;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(x0, metrics.hoverY);
+    ctx.lineTo(xA, metrics.hoverY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
 
-    const currentVal = this.displayA + (result - this.displayA) * isolateT;
-    const xCurr = this.xOf(currentVal, metrics);
+    const flips = this.buildRootReverseFlips(ev);
     const rodY = metrics.hoverY + (metrics.axisY - metrics.hoverY) * dropT;
 
-    if (t > 0.68) {
-      this.drawDropArrow(ctx, xCurr, metrics.hoverY, metrics.axisY, theme, 0.45 * dropT);
-    }
+    if (flips.length > 0) {
+      const totalFlips = flips.length;
+      const exactStep = foldT * totalFlips;
+      const completed = Math.min(totalFlips, Math.floor(exactStep));
+      const localT = easeOutCubic(exactStep - completed);
 
-    this.drawRigidRod(ctx, x0, xCurr, rodY, theme, 6.5);
+      // Base restante consolidada: mientras un brazo se pliega, ya queda visible su parte interior
+      const remainingVal =
+        completed < totalFlips ? flips[completed].afterVal : result;
+      const xRemaining = this.xOf(remainingVal, metrics);
+
+      this.drawRigidRod(ctx, x0, xRemaining, rodY, theme, 6.5);
+
+      // Juntas aún por devolver (cuando todavía quedan pliegues pendientes)
+      if (completed < totalFlips) {
+        ctx.save();
+        ctx.strokeStyle = theme.bg;
+        ctx.lineWidth = 1.6;
+        for (let i = completed + 1; i < totalFlips; i += 1) {
+          const px = this.xOf(flips[i].pivot, metrics);
+          if (Math.abs(px - x0) > 3 && Math.abs(px - xRemaining) > 3) {
+            ctx.beginPath();
+            ctx.moveTo(px, rodY - 4);
+            ctx.lineTo(px, rodY + 4);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Memoria visual sutil de los pliegues ya devueltos
+      for (let i = 0; i < completed; i += 1) {
+        const f = flips[i];
+        const sx = this.xOf(f.startTip, metrics);
+        const px = this.xOf(f.pivot, metrics);
+        const ex = this.xOf(f.endTip, metrics);
+        const rx = Math.max(Math.abs(sx - px), Math.abs(ex - px));
+        const ry = clamp(rx * 0.42, 12, Math.max(18, metrics.hoverY - 22));
+        if (rx > 5) {
+          ctx.save();
+          ctx.globalAlpha = 0.24 * (1 - dropT * 0.4);
+          ctx.strokeStyle = theme.output;
+          ctx.lineWidth = 1.1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.ellipse(px, metrics.hoverY, rx, ry, 0, Math.PI, 0, false);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Pliegue inverso activo: el brazo exterior gira 180° hacia atrás (0 -> π) sobre su ancla
+      if (completed < totalFlips) {
+        const active = flips[completed];
+        const xStart = this.xOf(active.startTip, metrics);
+        const xPivot = this.xOf(active.pivot, metrics);
+        const xEnd = this.xOf(active.endTip, metrics);
+
+        const startVec = xStart - xPivot;
+        const endVec = xEnd - xPivot;
+        const lenStart = Math.abs(startVec);
+        const lenEnd = Math.abs(endVec);
+        const curLen = lenStart + (lenEnd - lenStart) * localT;
+        const dir = startVec >= 0 ? 1 : -1;
+
+        // Rotación inversa: θ va de 0 (extendido afuera) hacia π (plegado de vuelta)
+        const theta = Math.PI * localT;
+        const ry = clamp(Math.max(lenStart, lenEnd) * 0.45, 16, Math.max(22, metrics.hoverY - 18));
+
+        const tipX = xPivot + dir * curLen * Math.cos(theta);
+        const tipY = metrics.hoverY - ry * Math.sin(theta);
+
+        // Trayectoria rotacional punteada de retorno
+        if (Math.max(lenStart, lenEnd) > 6) {
+          ctx.save();
+          ctx.globalAlpha = 0.55;
+          ctx.strokeStyle = theme.output;
+          ctx.lineWidth = 1.25;
+          ctx.setLineDash([3.5, 3]);
+          ctx.beginPath();
+          ctx.ellipse(
+            xPivot,
+            metrics.hoverY,
+            Math.max(lenStart, lenEnd),
+            ry,
+            0,
+            Math.PI,
+            0,
+            false,
+          );
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Brazo rígido plegándose de vuelta hacia su ancla
+        ctx.save();
+        ctx.strokeStyle = theme.output;
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(xPivot, metrics.hoverY);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+
+        ctx.fillStyle = theme.output;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 4.5, 0, TWO_PI);
+        ctx.fill();
+
+        // Ancla de rotación destacada
+        ctx.fillStyle = theme.bg;
+        ctx.beginPath();
+        ctx.arc(xPivot, metrics.hoverY, 5.2, 0, TWO_PI);
+        ctx.fill();
+        ctx.strokeStyle = theme.output;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        if (active.label) {
+          ctx.font = `600 10px "JetBrains Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillStyle = theme.output;
+          ctx.fillText(active.label, xPivot, metrics.hoverY - ry - 6);
+        }
+        ctx.restore();
+      }
+
+      if (t > foldPhaseEnd - 0.04) {
+        this.drawDropArrow(ctx, this.xOf(result, metrics), metrics.hoverY, metrics.axisY, theme, 0.45 * dropT);
+      }
+    } else {
+      // Índice fraccionario o b = 1: transición directa hacia el factor base
+      const eased = easeOutCubic(foldT);
+      const currentVal = this.displayA + (result - this.displayA) * eased;
+      const xCurr = this.xOf(currentVal, metrics);
+
+      this.drawHopArc(
+        ctx,
+        xA,
+        xCurr,
+        metrics.hoverY,
+        theme,
+        `√`,
+        0.7,
+      );
+
+      if (t > foldPhaseEnd - 0.04) {
+        this.drawDropArrow(ctx, xCurr, metrics.hoverY, metrics.axisY, theme, 0.45 * dropT);
+      }
+
+      this.drawRigidRod(ctx, x0, xCurr, rodY, theme, 6.5);
+    }
 
     if (dropT > 0.15) {
       this.drawResultMarker(ctx, this.xOf(result, metrics), metrics.axisY, result, theme, metrics.compact, dropT);
@@ -873,8 +1081,85 @@ export class AdvancedOperationsLab {
   }
 
   /**
-   * LOGARITMO (log_b(a)): cuenta los saltos multiplicativos de base b desde 1 hasta a
-   * (#1, #2, #3...) y proyecta ese conteo [0, log_b(a)] sobre la recta numérica.
+   * Construye la secuencia de giros rotacionales por rondas desde 1 hasta la meta a
+   * para visualizar log_b(a) como el conteo de rondas de reincorporación de factor b.
+   */
+  private buildLogFlips(ev: AdvancedArithmeticResult): Array<{
+    from: number;
+    pivot: number;
+    to: number;
+    countBefore: number;
+    countAfter: number;
+    roundBadge: string;
+  }> {
+    const hops = ev.hopPoints;
+    const result = ev.result;
+    if (hops.length < 2 || result === null || Math.abs(result) < EPS) return [];
+
+    const flips: Array<{
+      from: number;
+      pivot: number;
+      to: number;
+      countBefore: number;
+      countAfter: number;
+      roundBadge: string;
+    }> = [];
+
+    const baseInt = Math.round(this.b);
+    const isSmallPositiveIntBase =
+      Math.abs(this.b - baseInt) < 1e-4 && baseInt >= 2 && baseInt <= 5 && result > 0;
+    const sign = result >= 0 ? 1 : -1;
+    let countAcc = 0;
+
+    for (let i = 0; i < hops.length - 1; i += 1) {
+      const vStart = hops[i];
+      const vEnd = hops[i + 1];
+      const isLast = i === hops.length - 2;
+      const expectedStep = sign;
+      const remaining = result - countAcc;
+      const isFullRound = !isLast || Math.abs(remaining - expectedStep) < 1e-3;
+      const nextCount = isFullRound ? countAcc + expectedStep : result;
+
+      if (isSmallPositiveIntBase && isFullRound && vStart > 0) {
+        const copies = baseInt - 1;
+        for (let copy = 1; copy <= copies; copy += 1) {
+          const anchor = vStart * copy;
+          const fracBefore = (copy - 1) / copies;
+          const fracAfter = copy / copies;
+          flips.push({
+            from: anchor - vStart,
+            pivot: anchor,
+            to: anchor + vStart,
+            countBefore: countAcc + (nextCount - countAcc) * fracBefore,
+            countAfter: countAcc + (nextCount - countAcc) * fracAfter,
+            roundBadge: copy === copies ? `#${i + 1}` : '',
+          });
+        }
+      } else {
+        const badge = isFullRound
+          ? sign > 0
+            ? `#${i + 1}`
+            : `#-${i + 1}`
+          : `#${formatNumber(result)}`;
+        flips.push({
+          from: 0,
+          pivot: vStart,
+          to: vEnd,
+          countBefore: countAcc,
+          countAfter: nextCount,
+          roundBadge: badge,
+        });
+      }
+
+      countAcc = nextCount;
+    }
+
+    return flips;
+  }
+
+  /**
+   * LOGARITMO (log_b(a)): ejecuta las mismas rondas rotacionales desde 1 hasta alcanzar
+   * la meta a, acumulando +1 por ronda en una barra contadora que desciende a [0, log_b(a)].
    */
   private drawLogChoreography(
     ctx: CanvasRenderingContext2D,
@@ -884,42 +1169,176 @@ export class AdvancedOperationsLab {
   ): void {
     const result = ev.result ?? 0;
     const t = this.stageProgress;
-    const countT = easeOutCubic(clamp(t / 0.72, 0, 1));
-    const dropT = easeOutCubic(clamp((t - 0.72) / 0.28, 0, 1));
+    const countPhaseEnd = 0.78;
+    const countT = clamp(t / countPhaseEnd, 0, 1);
+    const dropT = easeOutCubic(clamp((t - countPhaseEnd) / (1 - countPhaseEnd), 0, 1));
 
     const x0 = this.xOf(0, metrics);
+    const xA = this.xOf(this.displayA, metrics);
     this.drawUnitAnchor(ctx, metrics, theme);
 
-    // Contar los saltos multiplicativos de base b desde 1 hasta a
-    const hops = ev.hopPoints;
-    if (hops.length >= 2) {
-      const segCount = hops.length - 1;
-      const shown = Math.max(1, Math.ceil(countT * segCount));
-      for (let i = 0; i < Math.min(shown, segCount); i += 1) {
-        const stepNum = result >= 0 ? `#${i + 1}` : `#-${i + 1}`;
-        this.drawHopArc(
-          ctx,
-          this.xOf(hops[i], metrics),
-          this.xOf(hops[i + 1], metrics),
-          metrics.hoverY,
-          theme,
-          stepNum,
-          0.62,
-          0.95,
-        );
+    // Guía vertical sutil en la meta a (hasta donde deben llegar las rondas)
+    ctx.save();
+    ctx.strokeStyle = theme.axis;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath();
+    ctx.moveTo(xA, metrics.axisY - 8);
+    ctx.lineTo(xA, metrics.hoverY - 6);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    const flips = this.buildLogFlips(ev);
+    const counterHoverY = (metrics.hoverY + metrics.axisY) / 2;
+    const counterY = counterHoverY + (metrics.axisY - counterHoverY) * dropT;
+    let currentCount = result * easeOutCubic(countT);
+
+    if (flips.length > 0) {
+      const totalFlips = flips.length;
+      const exactStep = countT * totalFlips;
+      const completed = Math.min(totalFlips, Math.floor(exactStep));
+      const localT = easeOutCubic(exactStep - completed);
+
+      // Barra de exploración superior (muestra el avance rotacional hacia la meta a)
+      const exploredVal = completed > 0 ? flips[completed - 1].to : 1;
+      const xExplored = this.xOf(exploredVal, metrics);
+
+      ctx.save();
+      ctx.globalAlpha = 0.42 * (1 - dropT * 0.35);
+      this.drawRigidRod(ctx, x0, xExplored, metrics.hoverY, theme, 4.5);
+      ctx.restore();
+
+      // Memoria visual de los giros completados y etiquetas de ronda (#1, #2, #3...)
+      for (let i = 0; i < completed; i += 1) {
+        const f = flips[i];
+        const fx = this.xOf(f.from, metrics);
+        const px = this.xOf(f.pivot, metrics);
+        const tx = this.xOf(f.to, metrics);
+        const rx = Math.max(Math.abs(px - fx), Math.abs(tx - px));
+        const ry = clamp(rx * 0.42, 12, Math.max(18, metrics.hoverY - 22));
+        if (rx > 5) {
+          ctx.save();
+          ctx.globalAlpha = 0.28 * (1 - dropT * 0.35);
+          ctx.strokeStyle = theme.output;
+          ctx.lineWidth = 1.1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.ellipse(px, metrics.hoverY, rx, ry, 0, Math.PI, 0, false);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (f.roundBadge && rx > 8) {
+          ctx.save();
+          ctx.globalAlpha = 0.72 * (1 - dropT * 0.3);
+          ctx.font = `600 9.5px "JetBrains Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillStyle = theme.output;
+          ctx.fillText(f.roundBadge, tx, metrics.hoverY - 8);
+          ctx.restore();
+        }
+      }
+
+      // Giro rotacional activo avanzando hacia la meta a
+      if (completed < totalFlips) {
+        const active = flips[completed];
+        currentCount =
+          active.countBefore + (active.countAfter - active.countBefore) * localT;
+
+        const xFrom = this.xOf(active.from, metrics);
+        const xPivot = this.xOf(active.pivot, metrics);
+        const xTo = this.xOf(active.to, metrics);
+
+        const startVec = xFrom - xPivot;
+        const endVec = xTo - xPivot;
+        const lenStart = Math.abs(startVec);
+        const lenEnd = Math.abs(endVec);
+        const curLen = lenStart + (lenEnd - lenStart) * localT;
+        const dir = endVec >= 0 ? 1 : -1;
+
+        const theta = Math.PI * (1 - localT);
+        const ry = clamp(Math.max(lenStart, lenEnd) * 0.45, 16, Math.max(22, metrics.hoverY - 18));
+
+        const tipX = xPivot + dir * curLen * Math.cos(theta);
+        const tipY = metrics.hoverY - ry * Math.sin(theta);
+
+        if (Math.max(lenStart, lenEnd) > 6) {
+          ctx.save();
+          ctx.globalAlpha = 0.5;
+          ctx.strokeStyle = theme.output;
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3.5, 3]);
+          ctx.beginPath();
+          ctx.ellipse(
+            xPivot,
+            metrics.hoverY,
+            Math.max(lenStart, lenEnd),
+            ry,
+            0,
+            Math.PI,
+            0,
+            false,
+          );
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.globalAlpha = 0.75;
+        ctx.strokeStyle = theme.output;
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(xPivot, metrics.hoverY);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+
+        ctx.fillStyle = theme.output;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 4, 0, TWO_PI);
+        ctx.fill();
+
+        ctx.fillStyle = theme.bg;
+        ctx.beginPath();
+        ctx.arc(xPivot, metrics.hoverY, 4.8, 0, TWO_PI);
+        ctx.fill();
+        ctx.strokeStyle = theme.output;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        currentCount = result;
       }
     }
 
-    // Segmento del conteo log_b(a) que crece desde 0 y baja sobre la recta
-    const currentCount = result * countT;
+    // Barra contadora en Carmesí sólido: acumula +1 por cada ronda y baja a la recta en [0, log_b(a)]
     const xCount = this.xOf(currentCount, metrics);
-    const rodY = metrics.hoverY + (metrics.axisY - metrics.hoverY) * dropT;
 
-    if (t > 0.68) {
-      this.drawDropArrow(ctx, xCount, metrics.hoverY, metrics.axisY, theme, 0.45 * dropT);
+    if (t > countPhaseEnd - 0.04) {
+      this.drawDropArrow(ctx, xCount, counterHoverY, metrics.axisY, theme, 0.5 * dropT);
     }
 
-    this.drawRigidRod(ctx, x0, xCount, rodY, theme, 6.5);
+    this.drawRigidRod(ctx, x0, xCount, counterY, theme, 6.5);
+
+    // Marcas unitarias en la barra contadora (1, 2, 3...) cuando |resultado| <= 10
+    const absRes = Math.floor(Math.abs(currentCount) + 1e-6);
+    if (absRes >= 2 && absRes <= 10) {
+      const stepSign = currentCount >= 0 ? 1 : -1;
+      ctx.save();
+      ctx.strokeStyle = theme.bg;
+      ctx.lineWidth = 1.6;
+      for (let u = 1; u < absRes; u += 1) {
+        const ux = this.xOf(stepSign * u, metrics);
+        if (Math.abs(ux - x0) > 2 && Math.abs(ux - xCount) > 2) {
+          ctx.beginPath();
+          ctx.moveTo(ux, counterY - 4);
+          ctx.lineTo(ux, counterY + 4);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
 
     if (dropT > 0.15) {
       this.drawResultMarker(ctx, this.xOf(result, metrics), metrics.axisY, result, theme, metrics.compact, dropT);

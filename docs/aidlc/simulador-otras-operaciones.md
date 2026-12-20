@@ -34,16 +34,14 @@ Replicar el lenguaje visual e interactivo del simulador de `1.1` (recta numéric
 3. **Simulador Canvas 2D (`src/labs/viendo-operadores/01-numeros/otras-operaciones-basicas/`):**
    - `AdvancedOperationsLab.ts` (recta numérica plana, transparente y sin contenedor visual):
      - **Potenciación (`^`):** reincorporación discreta del segmento base mediante giros rotacionales de $180^\circ$ sobre su ancla (el extremo actual en cada instante: $1 \to 2 \to 4 \to 8$ en $2^3$), mostrando el pivote y la trayectoria punteada antes del descenso final sobre la recta.
-     - **Raíz (`√`):** muestra el radicando `[0, a]` en Tinta, revela los `b` saltos multiplicativos iguales desde `1` hasta `a`, aísla el factor base `[0, r]` y lo baja a la recta numérica.
-     - **Logaritmo (`log`):** muestra el argumento `[0, a]` en Tinta, cuenta paso a paso los saltos multiplicativos de base `b` desde `1` hasta `a` (`1, 2, 3...`) y baja ese conteo `[0, log_b(a)]` a la recta numérica.
+     - **Raíz (`√`):** devuelve en sentido inverso los mapeos rotacionales de la potenciación ($0 \to \pi$ sobre cada ancla desde $a$ hacia atrás: $8 \to 4 \to 2$ en $\sqrt[3]{8}$, o $9 \to 6 \to 3$ en $\sqrt[2]{9}$) hasta aislar el factor base $[0, r]$ y depositarlo sobre la recta numérica.
+     - **Logaritmo (`log`):** ejecuta las mismas rondas rotacionales de factor $b$ desde $1$ hasta alcanzar la meta $a$ (`#1`, `#2`, `#3`…), mientras una barra contadora en Carmesí acumula $+1$ por cada ronda completada y desciende a $[0, \log_b(a)]$ sobre la recta numérica.
      - **Valor absoluto (`|a|`):** muestra `[0, a]` en Tinta; si `a < 0`, eleva una copia Carmesí, la pliega $180^\circ$ alrededor de `0` hacia el semieje positivo y la deposita en `[0, |a|]` (si `a ≥ 0`, resalta la distancia intacta al origen).
      - **Modo híbrido fluido:** coreografía completa al abrir, cambiar de operador o pulsar **Play (`▶`)**; interpolación suave (~220 ms) al hacer scroll o escribir en `a`/`b`; seguimiento instantáneo 1:1 al arrastrar `a` sobre la recta.
      - **Casos fuera de $\mathbb{R}$ / indefinidos:** badge plano en Carmesí sobre `0` (`No real en ℝ` / `Indefinido en ℝ` / `Fuera de escala`) sin `NaN` ni cortes de escala.
    - `AdvancedOperationsSimulator.astro`:
-     - Leyenda abierta superior (`.sim-top-row`) + clasificación geométrica viva (y aviso cuando `|a|` bloquea `b`).
-     - Barra de expresión abierta sin aspecto de calculadora: `[ input a ]  [ Banda selectora vertical (^ √ log |a|) ]  [ input b ]` con etiquetas dinámicas (`base`/`exponente`, `radicando`/`índice`, `argumento`/`base`, `valor`/`bloqueado`), decimales y negativos al escribir, y scroll `±1`. Cuando `|a|` está activo, `input b` queda visualmente atenuado y deshabilitado conservando su valor guardado.
-     - Botón circular **Play (`▶`)** ubicado dentro de la esquina superior izquierda del lienzo (`.sim-play-btn.is-canvas-overlay`).
-     - Telemetría abierta (`.readout-strip` con `tabular-nums`) y píldoras rápidas sincronizadas (`Potencia ^`, `Raíz √`, `Logaritmo log`, `Valor abs. |a|`).
+     - Admite modo de operador fijo (`operator="ABS" | "POW" | "ROOT" | "LOG"`) para desplegar **4 simuladores independientes paso a paso** a lo largo de `otras-operaciones-basicas.mdx` (Valor absoluto, Potenciación, Radicación y Logaritmo), eliminando controles redundantes en cada bloque: `| [ a ] |` para Valor absoluto, `[ a ] [ símbolo plano ] [ b ]` para Potenciación, Radicación y Logaritmo, y disparo automático de la coreografía mediante `IntersectionObserver` al entrar cada bloque en pantalla.
+     - Botón circular **Play (`▶`)** ubicado dentro de la esquina superior izquierda de cada lienzo (`.sim-play-btn.is-canvas-overlay`) y telemetría abierta (`.readout-strip` con `tabular-nums`).
 4. **Estilos, integración MDX y activación de `1.2`:**
    - Añadir estilo discreto de operando bloqueado (`.num-operand-wrap.is-locked`) en `src/styles/global.css`.
    - Insertar `<AdvancedOperationsSimulator />` en `src/content/books/viendo-operadores/01-numeros/otras-operaciones-basicas.mdx`.
